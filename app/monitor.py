@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
+from banks import seed_providers, sync_directories
 from catalog import COUNTRIES, FIELDS, REQUIRED, ROOT, connect, payment_fees
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
@@ -132,6 +133,9 @@ access means withdrawals are allowed without locking funds.
 Extract only terms for an available product. If the page is ambiguous, contradictory, describes
 a discontinued offer, or does not establish that the terms apply to this product, use null.
 For card payment fees, eu_payment is a retail card purchase charged in euros inside the EU/EEA.
+local_payment is the issuer fee on an ordinary domestic retail purchase in the country's
+local currency. Use null if the source does not establish the domestic purchase fee. A zero
+foreign-currency, annual, or account fee does not establish a zero domestic purchase fee.
 foreign_payment (checking) and fx (cards) describe purchases in currencies different from the
 account or card's billing currency. Include conditional rates and minimum charges when the field
 is text. For checking accounts use the debit card sold with the listed offer. Do not use ATM,
@@ -298,6 +302,11 @@ def watch(model, interval):
     with closing(connect()) as database:
         while True:
             current_sources = sources()
+            if not scheduled and time.monotonic() >= next_scan:
+                seed_providers(database, current_sources)
+                sync_directories(database)
+                scheduled = current_sources
+                next_scan = time.monotonic() + interval
             request = database.execute("""
                 SELECT country, category, requested_at FROM refresh_requests
                 WHERE completed_at IS NULL ORDER BY requested_at, country, category LIMIT 1
@@ -315,9 +324,6 @@ def watch(model, interval):
                           request["category"], request["requested_at"]))
             elif scheduled:
                 scan(model, [scheduled.pop(0)])
-            elif time.monotonic() >= next_scan:
-                scheduled = current_sources
-                next_scan = time.monotonic() + interval
             else:
                 time.sleep(5)
 

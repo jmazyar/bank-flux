@@ -331,7 +331,8 @@
       ],
       "terms": {
         "eu_payment": "0%",
-        "foreign_payment": "0%"
+        "foreign_payment": "0%",
+        "local_payment": "0%"
       }
     }
   },
@@ -349,13 +350,13 @@
     },
     "note": "Eligible purchases of £100 or more qualify for interest-free repayment over three months.",
     "payment_fees": {
-      "url": "https://monzo.com/credit-cards/flex",
+      "url": "https://monzo.com/current-account/personal",
       "confirmation": [
-        "No fees overseas",
-        "Mastercard's exchange rate and nothing else"
+        "on your debit card or Flex Credit Card, with no foreign transaction fees"
       ],
       "terms": {
-        "eu_payment": "0%"
+        "eu_payment": "0%",
+        "local_payment": "0%"
       }
     }
   },
@@ -383,6 +384,15 @@
       "fee_waiver": false,
       "debit_cost": "Debit card included",
       "atm": "Free at Capital One, MoneyPass and Allpoint ATMs"
+    },
+    "payment_fees": {
+      "url": "https://www.capitalone.com/bank/checking-accounts/online-checking-account/",
+      "confirmation": [
+        "there are no fees to open, keep or use your 360 Checking account"
+      ],
+      "terms": {
+        "local_payment": "0%"
+      }
     }
   },
   {
@@ -492,6 +502,15 @@
       "fee_waiver": false,
       "debit_cost": "Visa Debit client card included",
       "atm": "Free at Scotiabank and participating Global ATM Alliance machines"
+    },
+    "payment_fees": {
+      "url": "https://www.tangerine.ca/en/personal/spend/chequing-account",
+      "confirmation": [
+        "No fees for daily transactions"
+      ],
+      "terms": {
+        "local_payment": "0%"
+      }
     }
   },
   {
@@ -795,5 +814,348 @@
       "debit_cost": null,
       "atm": null
     }
+  },
+  {
+    "id": "sg-dbs-my-account",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Can link a DBS Visa Debit Card",
+      "atm": null
+    },
+    "note": "DBS lists a S$2 monthly paper statement fee for customers outside its exemptions. This row is for electronic statements."
+  },
+  {
+    "id": "sg-uob-one-account",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 5,
+      "monthly_deposit": 0,
+      "min_balance": 1000,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    },
+    "note": "The fee applies below a monthly average daily balance of S$1,000.",
+    "references": [
+      {
+        "label": "UOB One account features",
+        "url": "https://www.uob.com.sg/personal/save/everyday-accounts/one-account.page"
+      }
+    ]
+  },
+  {
+    "id": "sg-sc-jumpstart",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Cashback Mastercard debit card has no annual fee",
+      "atm": null
+    },
+    "note": "A savings account with a debit card for everyday spending. Applicants must be aged 18 to 26."
+  },
+  {
+    "id": "sg-dbs-live-fresh",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 196.2,
+      "apr": "27.8% p.a., compounded",
+      "fx": null,
+      "cash": null,
+      "repayment": null,
+      "rewards": null
+    },
+    "note": "The principal card fee is waived for the first year.",
+    "payment_fees": {
+      "url": "https://www.dbs.com.sg/personal/cards/cards-terms-conditions.page",
+      "confirmation": [
+        "Total administrative fee 3.25%"
+      ],
+      "terms": {
+        "eu_payment": "3.25%",
+        "fx": 3.25
+      }
+    }
+  },
+  {
+    "id": "sg-sc-simply-cash",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 196.2,
+      "apr": null,
+      "fx": null,
+      "cash": null,
+      "repayment": null,
+      "rewards": "1.5% cashback on eligible purchases"
+    },
+    "note": "The principal card fee is waived for the first year.",
+    "payment_fees": {
+      "url": "https://www.sc.com/sg/pricing-guide/",
+      "confirmation": [
+        "foreign currency transactions",
+        "prevailing fee of 2.5%",
+        "prevailing charge of 1%"
+      ],
+      "terms": {
+        "eu_payment": "3.50%",
+        "fx": 3.5
+      }
+    }
+  },
+  {
+    "id": "sg-gxs-main-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0.88,
+      "ongoing": 0.88,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Withdraw or transfer available funds",
+      "protection": "Eligible SGD deposits up to S$100,000 per depositor per scheme member (SDIC)"
+    },
+    "note": "The estimate uses the Main Account rate. Saving Pockets and time-bound Boost Pockets have separate rates.",
+    "references": [
+      {
+        "label": "Savings account terms",
+        "url": "https://www.gxs.com.sg/savings-account"
+      }
+    ]
+  },
+  {
+    "id": "hk-hang-seng-integrated",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": null,
+      "atm": null
+    },
+    "note": "This is the ordinary Integrated Account. Other account tiers have separate terms."
+  },
+  {
+    "id": "hk-mox-everyday",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Mox Card available",
+      "atm": "JETCO and Mastercard ATMs support HKD cash withdrawals"
+    },
+    "references": [
+      {
+        "label": "Everyday account features",
+        "url": "https://mox.com/faqs/faq-account/"
+      }
+    ]
+  },
+  {
+    "id": "hk-welab-core",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Virtual debit card included",
+      "atm": null
+    }
+  },
+  {
+    "id": "hk-mox-credit",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "apr": "35.99% purchase APR",
+      "fx": null,
+      "cash": null,
+      "repayment": null,
+      "rewards": "Cashback or Asia Miles under the selected rewards scheme"
+    },
+    "payment_fees": {
+      "url": "https://mox.com/static/250523_Mox_Credit_Key_Facts_Statement_EN.pdf",
+      "confirmation": [
+        "1.95% of every transaction",
+        "currency other than Hong Kong dollars"
+      ],
+      "terms": {
+        "eu_payment": "1.95%",
+        "fx": 1.95
+      }
+    }
+  },
+  {
+    "id": "hk-sc-smart",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "apr": null,
+      "fx": 0,
+      "cash": "No cash advance fee; interest can still apply",
+      "repayment": null,
+      "rewards": "Up to 5% cashback at designated merchants, subject to qualifying spend"
+    },
+    "note": "The bank rebates its 1.95% fee on eligible foreign-currency retail transactions.",
+    "payment_fees": {
+      "url": "https://www.sc.com/hk/credit-cards/smart/",
+      "confirmation": [
+        "Waive 1.95% fee",
+        "foreign currency retail transaction"
+      ],
+      "terms": {
+        "eu_payment": "0% after rebate on eligible purchases"
+      }
+    }
+  },
+  {
+    "id": "hk-hsbc-hkd-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0.001,
+      "ongoing": 0.001,
+      "promo_months": 0,
+      "promo_cap": null,
+      "min_interest_balance": 5000,
+      "access": true,
+      "withdrawals": "Withdraw or transfer available funds",
+      "protection": "Eligible deposits up to HK$800,000 per depositor per scheme member (DPS)"
+    },
+    "note": "Balances below HK$5,000 earn 0%. The calculator excludes any relationship bonus."
+  },
+  {
+    "id": "de-norwegian-visa",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "eu_payment": "0%",
+      "cash": "No Bank Norwegian withdrawal fee",
+      "apr": "24.4% effective p.a.",
+      "repayment": "Full payment or instalments",
+      "rewards": null
+    },
+    "note": "ATM operators can charge separately."
+  },
+  {
+    "id": "de-tf-gold",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "eu_payment": "0%",
+      "cash": "No issuer withdrawal fee; interest can apply",
+      "apr": "25.09% effective p.a.",
+      "repayment": null,
+      "rewards": null
+    },
+    "note": "The bank does not charge its own purchase currency conversion fee. Card-network conversion still applies."
+  },
+  {
+    "id": "de-advanzia-gold",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "eu_payment": "0%",
+      "cash": null,
+      "apr": null,
+      "repayment": null,
+      "rewards": null
+    },
+    "note": "Cash advances can incur interest even when the withdrawal fee is zero."
+  },
+  {
+    "id": "de-easybank-visa",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "eu_payment": "0%",
+      "cash": "No issuer withdrawal fee; operator fees can apply",
+      "apr": null,
+      "repayment": null,
+      "rewards": null
+    }
+  },
+  {
+    "id": "de-awa7-visa",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "eu_payment": "0%",
+      "cash": null,
+      "apr": "21.96% effective p.a.",
+      "repayment": null,
+      "rewards": null
+    },
+    "note": "Issued by Hanseatic Bank under the awa7 brand."
+  },
+  {
+    "id": "de-dkb-tagesgeld",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 1,
+      "ongoing": 1,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Transfer to the linked account",
+      "protection": null
+    },
+    "note": "The estimate uses the standard variable rate."
+  },
+  {
+    "id": "de-consors-tagesgeld",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 1,
+      "ongoing": 1,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Transfer to the linked account",
+      "protection": null
+    },
+    "note": "The estimate uses the standard variable rate and excludes the fresh-money offer."
+  },
+  {
+    "id": "de-amex-payback",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "charge",
+      "annual_fee": 0,
+      "fx": 2,
+      "eu_payment": null,
+      "cash": "4% of withdrawal amount",
+      "apr": "Not applicable to monthly full repayment",
+      "repayment": "Statement balance collected in full",
+      "rewards": "PAYBACK points on eligible purchases"
+    },
+    "references": [
+      {
+        "label": "Card tariff",
+        "url": "https://www.americanexpress.com/content/dam/amex/de/benefits/bedingungen/Payback_Card_Informationen.pdf"
+      }
+    ]
   }
 ]

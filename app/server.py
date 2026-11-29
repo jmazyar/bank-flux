@@ -6,6 +6,7 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+from banks import seed_providers
 from catalog import COUNTRIES, FIELDS, ROOT, connect, eligible, payment_fees, seed_verified_offers
 
 FRESHNESS_HOURS = max(1, int(os.getenv("BANK_FLUX_FRESHNESS_HOURS", "48")))
@@ -43,6 +44,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"status": "ok"})
         elif request.path == "/api/markets":
             self.send_json(COUNTRIES)
+        elif request.path == "/api/banks":
+            self.banks(parse_qs(request.query))
         elif request.path == "/api/offers":
             self.offers(parse_qs(request.query))
         elif request.path == "/api/refresh":
@@ -80,6 +83,18 @@ class Handler(BaseHTTPRequestHandler):
                 WHERE country = ? AND category = ?
             """, (country, category)).fetchone()
         self.send_json(dict(row) if row else {}, 202 if enqueue and row["completed_at"] is None else 200)
+
+    def banks(self, query):
+        country = query.get("country", ["DE"])[0]
+        if country not in COUNTRIES:
+            self.send_json({"error": "Invalid country"}, 400)
+            return
+        with closing(connect()) as database:
+            rows = database.execute("""
+                SELECT name, kind, origin, source_url, recorded_at FROM banks
+                WHERE country = ? ORDER BY origin DESC, name COLLATE NOCASE
+            """, (country,)).fetchall()
+        self.send_json({"country": country, "institutions": [dict(row) for row in rows]})
 
     def offers(self, query):
         country = query.get("country", ["DE"])[0]
@@ -121,6 +136,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     with closing(connect()) as database:
+        seed_providers(database, json.loads((ROOT / "sources.json").read_text()))
         seed_verified_offers(database)
     with ThreadingHTTPServer(("0.0.0.0", 8080), Handler) as server:
         print("Bank Flux is listening on port 8080")

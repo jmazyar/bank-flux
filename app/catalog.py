@@ -19,10 +19,10 @@ FIELDS = {
     "checking": {
         "fee": "number", "monthly_deposit": "number", "min_balance": "number",
         "fee_waiver": "boolean", "debit_cost": "string", "atm": "string",
-        "eu_payment": "string", "foreign_payment": "string",
+        "eu_payment": "string", "local_payment": "string", "foreign_payment": "string",
     },
     "cards": {
-        "card_type": "string", "annual_fee": "number", "fx": "number", "eu_payment": "string",
+        "card_type": "string", "annual_fee": "number", "fx": "number", "eu_payment": "string", "local_payment": "string",
         "cash": "string", "apr": "string", "repayment": "string", "rewards": "string",
     },
     "savings": {
@@ -46,6 +46,11 @@ def connect():
     database.row_factory = sqlite3.Row
     with database:
         database.executescript("""
+            CREATE TABLE IF NOT EXISTS banks (
+                country TEXT NOT NULL, origin TEXT NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL,
+                kind TEXT NOT NULL, source_url TEXT NOT NULL, recorded_at TEXT NOT NULL,
+                PRIMARY KEY(country, origin, id)
+            );
             CREATE TABLE IF NOT EXISTS offers (
                 id TEXT PRIMARY KEY, country TEXT NOT NULL, category TEXT NOT NULL,
                 payload TEXT NOT NULL, verified_at TEXT NOT NULL

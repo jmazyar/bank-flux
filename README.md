@@ -1,6 +1,6 @@
 # Bank Flux
 
-Bank Flux compares current accounts, credit, charge and debit cards, and easy-access savings across Germany, the UK, the US, France, Canada, Singapore and Hong Kong. Use the checkboxes to filter by monthly fee, card type or fee-free purchases. The purchase columns distinguish euro transactions in the EU/EEA from transactions in a currency different from the account or card billing currency. Displayed fees are standard charges before waivers. The savings calculator estimates interest before tax.
+Bank Flux compares current accounts, credit, charge and debit cards, and easy-access savings across Germany, the UK, the US, France, Canada, Singapore and Hong Kong. Use the checkboxes to filter by monthly fee, card type or fee-free purchases. The first purchase column shows euro transactions in the EU/EEA for Germany and France, and domestic transactions in the local currency elsewhere. Foreign-currency purchases have their own column. Displayed fees are standard charges before waivers. The savings calculator estimates interest before tax.
 
 ## Run with Docker Compose
 
@@ -19,9 +19,15 @@ docker compose exec web python monitor.py status
 docker compose exec updater python monitor.py scan --source de-n26-standard
 ```
 
+## Bank directory and product discovery
+
+The updater saves a country’s institution directory before the scheduled product scan. Germany uses the Bundesbank’s current routing-code CSV and Hong Kong uses the HKMA register of authorized institutions. The other markets currently list product providers saved from the source catalog. Directory entries do not imply that an institution offers a retail product. Browse the saved records at [the bank directory API](http://localhost:8080/api/banks?country=DE).
+
+Comparison sites such as Finanzfluss help identify products to add to `app/sources.json`. The product source points to the issuer’s page or tariff for fee checks. The updater rechecks configured documents and does not search the open web for new products. To refresh only the institution lists, run `docker compose exec web python banks.py`.
+
 ## Data storage
 
-Offers, source check results and refresh requests are stored in SQLite at `/data/offers.sqlite` in Docker's `bank-flux_comparisons` volume. The database survives rebuilds and normal stops. The bundled [verified offers](app/verified_offers.json) seed missing records at startup using their original verification dates. The model cache is stored in a separate Docker volume. Calculator inputs stay in the browser.
+Bank directory entries, offers, source check results and refresh requests are stored in SQLite at `/data/offers.sqlite` in Docker's `bank-flux_comparisons` volume. The database survives rebuilds and normal stops. The bundled [verified offers](app/verified_offers.json) seed missing records at startup using their original verification dates. The model cache is stored in a separate Docker volume. Calculator inputs stay in the browser.
 
 | Setting | Default |
 | --- | --- |

@@ -3,6 +3,7 @@
 !catalog.py
 !server.py
 !monitor.py
+!banks.py
 !sources.json
 !verified_offers.json
 !static

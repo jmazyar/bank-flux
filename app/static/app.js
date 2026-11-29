@@ -29,7 +29,7 @@ const categories = {
       ["promo_months", "Intro period", "months"], ["estimate", "Est. interest", "money"],
       ["withdrawals", "Withdrawals"],
     ],
-    extra: [["promo_cap", "Introductory balance cap", "cap"], ["protection", "Deposit protection"]],
+    extra: [["promo_cap", "Introductory balance cap", "cap"], ["min_interest_balance", "Minimum balance to earn interest", "money"], ["protection", "Deposit protection"]],
     sorts: [["estimate", "Highest estimated interest"], ["rate", "Highest headline rate"], ["bank", "Provider A–Z"]],
   },
 };
@@ -80,6 +80,7 @@ function estimatedInterest(terms) {
   const balance = balanceInput.valueAsNumber;
   const months = Number(byId("period").value);
   if (!balanceInput.validity.valid || !Number.isFinite(balance) || terms.rate == null || terms.promo_months == null) return null;
+  if (terms.min_interest_balance != null && balance < terms.min_interest_balance) return 0;
   if (terms.promo_months === 0) return balance * terms.rate * months / 1200;
   if (terms.promo_cap == null) return null;
   const promoMonths = Math.min(terms.promo_months, months);
@@ -98,7 +99,7 @@ function openDialog(title, content) {
 byId("method").addEventListener("click", () => openDialog("Methodology", [
   element("p", "Current accounts show the standard monthly fee before any waiver. Use the fee filter to find accounts with no monthly fee, a waivable fee, or a fixed fee. See offer details for qualifying balance, funding and eligibility rules."),
   element("p", "Cards are grouped by credit, charge or debit. Purchase APR and cash withdrawal terms can differ. Select Details to see the available terms."),
-  element("p", "Purchase columns show card issuer fees. The EUR column is for purchases charged in euros in the EU/EEA. Foreign-currency fees apply when the purchase currency differs from the account or card billing currency. For non-euro cards, a euro purchase can fall into both columns. ATM charges are shown separately."),
+  element("p", "Purchase columns show card issuer fees. Germany and France show fees for euro purchases in the EU/EEA. The other markets show fees for domestic purchases in their local currency. Foreign-currency fees apply when the purchase currency differs from the account or card billing currency. ATM charges are shown separately."),
   element("p", "Savings estimates use simple interest before tax, with a constant balance and unchanged rates. The introductory rate applies up to its duration and cap. Any remaining balance and time use the ongoing rate. A dash indicates missing information."),
   element("p", "The update service checks configured provider documents. Offers expire when their source cannot confirm the terms or the last verification falls outside the freshness window."),
 ]));
@@ -109,6 +110,17 @@ function sourceLink(url, label) {
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   return link;
+}
+
+function marketPayment(currency = "EUR") {
+  return currency === "EUR"
+    ? {field: "eu_payment", label: "EUR (EU/EEA)", heading: "EUR purchases (EU/EEA)"}
+    : {field: "local_payment", label: currency, heading: `Domestic purchases (${currency})`};
+}
+
+function comparisonColumns(config) {
+  const payment = marketPayment(markets?.[market.value]?.currency);
+  return config.columns.map(column => column[0] === "eu_payment" ? [payment.field, payment.heading] : column);
 }
 
 function showOffer(offer, estimate) {
@@ -130,14 +142,14 @@ function showOffer(offer, estimate) {
 
   }
   const terms = element("dl");
-  for (const [field, label, kind] of [...config.columns, ...config.extra]) {
+  for (const [field, label, kind] of [...comparisonColumns(config), ...config.extra]) {
     terms.append(element("dt", label), element("dd", format(field === "estimate" ? estimate : offer.terms[field], kind, field)));
   }
   content.push(terms);
   if (offer.evidence) {
     const details = element("details");
     const evidence = element("dl");
-    for (const [field, label] of [...config.columns, ...config.extra]) {
+    for (const [field, label] of [...comparisonColumns(config), ...config.extra]) {
       if (offer.evidence[field]) evidence.append(element("dt", label), element("dd", offer.evidence[field]));
     }
     details.append(element("summary", "Source excerpts"), evidence);
@@ -177,12 +189,13 @@ function renderRows() {
   const search = byId("search").value.trim().toLocaleLowerCase();
   const cardTypes = category === "cards" ? selectedFilters("card-type") : [];
   const accountFees = category === "checking" ? selectedFilters("account-fee") : [];
-  const noEuroFee = category !== "savings" && byId("no-eu-fee").checked;
+  const payment = marketPayment(markets?.[market.value]?.currency);
+  const noMarketFee = category !== "savings" && byId("no-market-fee").checked;
   const noForeignFee = category !== "savings" && byId("no-fx-fee").checked;
   const matching = offers.filter(({bank, name, terms}) => `${bank} ${name}`.toLocaleLowerCase().includes(search)
     && (!cardTypes.length || cardTypes.includes(terms.card_type))
     && (!accountFees.length || accountFees.includes(accountFeeType(terms)))
-    && (!noEuroFee || hasNoPurchaseFee(terms.eu_payment))
+    && (!noMarketFee || hasNoPurchaseFee(terms[payment.field]))
     && (!noForeignFee || hasNoPurchaseFee(category === "cards" ? terms.fx : terms.foreign_payment)));
   const rows = matching.map(offer => ({
     offer,
@@ -198,7 +211,7 @@ function renderRows() {
     return (key === "estimate" || key === "rate" ? right - left : left - right) || byBank;
   });
   const headers = element("tr");
-  for (const label of ["Provider", ...config.columns.map(([, title]) => title), "Details"]) {
+  for (const label of ["Provider", ...comparisonColumns(config).map(([, title]) => title), "Details"]) {
     const header = element("th", label);
     header.scope = "col";
     headers.append(header);
@@ -207,7 +220,7 @@ function renderRows() {
   byId("rows").replaceChildren(...rows.map(({offer, estimate}) => {
     const row = element("tr");
     row.append(providerCell(offer));
-    for (const [field, , kind] of config.columns) {
+    for (const [field, , kind] of comparisonColumns(config)) {
       const value = field === "estimate" ? estimate : offer.terms[field];
       const label = format(value, kind, field);
       const cell = element("td");
@@ -238,6 +251,20 @@ function renderRows() {
   byId("table-note").textContent = rows.length ? note : "";
 }
 
+function showLatestVerification() {
+  const latest = offers.reduce((date, offer) => {
+    const verified = offer.verified_at;
+    return verified && (!date || Date.parse(verified) > Date.parse(date)) ? verified : date;
+  }, null);
+  const label = byId("latest-verification");
+  label.hidden = !latest;
+  if (latest) {
+    const stamp = byId("latest-verification-date");
+    stamp.dateTime = latest;
+    stamp.textContent = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"}).format(new Date(latest));
+  }
+}
+
 const sourceMessage = "Open an offer for its provider terms and verification date.";
 let refreshPoll;
 
@@ -249,6 +276,7 @@ async function update(resetRefresh = true) {
   byId("comparison-title").textContent = config.heading;
   byId("comparison-description").textContent = config.description;
   byId("currency").textContent = country.currency;
+  byId("market-fee-label").textContent = `No fee in ${marketPayment(country.currency).label}`;
   byId("country-name").textContent = country.name;
   byId("market-flag").textContent = country.flag;
   byId("country-flag").textContent = country.flag;
@@ -269,6 +297,7 @@ async function update(resetRefresh = true) {
   loading = true;
   error = "";
   offers = [];
+  showLatestVerification();
   renderRows();
   try {
     const data = await getJSON(`/api/offers?${query}`);
@@ -279,6 +308,7 @@ async function update(resetRefresh = true) {
     error = exception.message;
   }
   loading = false;
+  showLatestVerification();
   renderRows();
 }
 

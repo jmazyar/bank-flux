@@ -79,6 +79,12 @@ h2 { font-size: 1.8rem; margin: 0; letter-spacing: -.04em; }
 input { padding: 8px; border: 0; background: transparent; min-width: 0; }
 .search-control input { width: 100%; }
 .sort-control { margin-left: auto; }
+.filter-panel { display: flex; flex-wrap: wrap; gap: 12px 22px; padding: 0 16px 13px; }
+.checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; min-inline-size: 0; border: 0; }
+.checkbox-group legend { color: var(--muted); font-size: .875rem; font-weight: 650; margin-bottom: 5px; padding: 0; }
+.checkbox-group label { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; font-size: .875rem; cursor: pointer; }
+.checkbox-group label:has(input:checked) { background: #e8f4ee; border-color: #77ad94; }
+.checkbox-group input { margin: 0; width: 15px; height: 15px; accent-color: #17694c; cursor: pointer; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; min-width: 700px; }
 thead { background: #f2f6f3; color: #40574e; }

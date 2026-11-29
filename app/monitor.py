@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import subprocess
 import time
 from contextlib import closing
@@ -13,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
-from catalog import COUNTRIES, FIELDS, REQUIRED, ROOT, connect
+from catalog import COUNTRIES, FIELDS, REQUIRED, ROOT, connect, payment_fees
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 OLLAMA = "http://ollama:11434/api"
@@ -128,6 +129,13 @@ Savings: rate is the headline annual rate. ongoing is the annual rate after the 
 promo_months is zero only for explicitly non-promotional rates. promo_cap is the maximum
 balance that receives the introductory rate (zero only if explicitly unlimited).
 access means withdrawals are allowed without locking funds.
+Extract only terms for an available product. If the page is ambiguous, contradictory, describes
+a discontinued offer, or does not establish that the terms apply to this product, use null.
+For card payment fees, eu_payment is a retail card purchase charged in euros inside the EU/EEA.
+foreign_payment (checking) and fx (cards) describe purchases in currencies different from the
+account or card's billing currency. Include conditional rates and minimum charges when the field
+is text. For checking accounts use the debit card sold with the listed offer. Do not use ATM,
+cash advance, merchant conversion, or bank transfer charges for card purchases.
 Prefer current standard terms and disregard expired promotions.
 Document:
 {text[:32000]}"""
@@ -136,6 +144,37 @@ Document:
         "options": {"temperature": 0, "num_ctx": 16384},
     }, 300)
     return json.loads(result["response"])
+
+
+def supports_number(value, quote, field):
+    for token in re.findall(r"\d+(?:[., ]\d+)*", quote):
+        compact = token.replace(" ", "")
+        decimal = compact.replace(",", ".")
+        if "." in compact and "," in compact:
+            grouping = "," if compact.rfind(".") > compact.rfind(",") else "."
+            decimal = compact.replace(grouping, "").replace(",", ".")
+        candidates = [decimal]
+        if field in {"monthly_deposit", "min_balance", "promo_cap"} and re.fullmatch(
+            r"\d{1,3}(?:[.,]\d{3})+", compact
+        ):
+            candidates.append(re.sub(r"[.,]", "", compact))
+        if re.fullmatch(r"\d+(?:\.\d+)?", decimal) and float(decimal) == value:
+            return True
+        if len(candidates) > 1 and float(candidates[1]) == value:
+            return True
+    if value != 0:
+        return False
+    text = quote.casefold()
+    signals = {
+        "fee": r"\b(?:free|no (?:monthly |maintenance |service )?(?:fee|charge)|kostenlos|gebührenfrei|gratuit|sans frais)\b",
+        "annual_fee": r"\b(?:free|no annual (?:fee|charge)|kostenlos|gebührenfrei|gratuit|sans frais)\b",
+        "fx": r"\b(?:no (?:foreign |conversion |transaction |exchange )*(?:fee|charge)|gebührenfrei|sans frais)\b",
+        "monthly_deposit": r"\b(?:no (?:minimum |monthly |recurring |direct )*(?:deposit|funding)|ohne mindestgeldeingang|kein(?:en)? mindestgeldeingang)\b",
+        "min_balance": r"\b(?:no minimum balance|keinen? mindestkontostand|ohne mindestguthaben|sans solde minimum)\b",
+        "promo_months": r"\b(?:base rate|standard rate|ongoing rate|regular rate|basiszins|standardzins|taux de base)\b",
+        "promo_cap": r"\b(?:no (?:maximum|cap|limit)|unlimited|ohne obergrenze|sans plafond)\b",
+    }
+    return field in signals and bool(re.search(signals[field], text))
 
 
 def validate(source, result, text):
@@ -157,6 +196,8 @@ def validate(source, result, text):
         quote = evidence[field]
         if not valid or not isinstance(quote, str) or not 4 <= len(normalize(quote)) <= 800 or normalize(quote) not in text:
             raise ValueError(f"Invalid value or missing verbatim evidence for {field}")
+        if kind == "number" and not supports_number(value, normalize(quote), field):
+            raise ValueError(f"Provider excerpt does not substantiate {field}")
     missing = [field for field in REQUIRED[category] if terms[field] is None]
     if missing:
         raise ValueError(f"Missing required terms: {', '.join(missing)}")
@@ -168,6 +209,8 @@ def validate(source, result, text):
             terms[key] is not None and terms[key] > 100 for key in ("rate", "ongoing")
         ):
             raise ValueError("Invalid savings rate or promotion duration")
+        if months > 0 and (terms["ongoing"] is None or terms["promo_cap"] is None):
+            raise ValueError("Introductory rates require ongoing rates and eligibility caps")
         if months == 0 and terms["ongoing"] not in (None, terms["rate"]):
             raise ValueError("Headline and ongoing rates conflict")
     return {**{key: source[key] for key in ("bank", "name", "url")},
@@ -188,6 +231,20 @@ def publish(database, source_id, country, category, payload):
     )
 
 
+def check_payment_fees(database, source, document):
+    details = payment_fees().get(source["id"])
+    if not details:
+        return
+    try:
+        text = document if source["url"] == details["url"] else fetch_source(details["url"])
+        matches = all(normalize(anchor).casefold() in text.casefold() for anchor in details["confirmation"])
+        status = "verified" if matches else "unconfirmed"
+    except (ValueError, OSError, subprocess.SubprocessError):
+        status = "unconfirmed"
+    with database:
+        save_check(database, "payments:" + source["id"], None, status)
+
+
 def check_source(database, source, model):
     source_id = source["id"]
     digest = None
@@ -195,37 +252,37 @@ def check_source(database, source, model):
         text = fetch_source(source["url"])
         digest = hashlib.sha256((json.dumps(source, sort_keys=True) + text).encode()).hexdigest()
         previous = database.execute("SELECT * FROM checks WHERE source_id = ?", (source_id,)).fetchone()
-        existing = database.execute(
-            "SELECT status FROM reviews WHERE source_id = ? AND digest = ?", (source_id, digest),
-        ).fetchone()
-        if previous and previous["digest"] == digest and existing:
-            with database:
-                if existing["status"] == "approved":
-                    database.execute("UPDATE offers SET verified_at = ? WHERE id = ?", (now(), source_id))
-                save_check(database, source_id, digest, existing["status"])
-            return existing["status"]
-        offer = validate(source, extract(source, text, model), text)
-        payload = json.dumps(offer, sort_keys=True)
         published = database.execute("SELECT payload FROM offers WHERE id = ?", (source_id,)).fetchone()
-        same_terms = published and json.loads(published["payload"]) == offer
-        status = "approved" if same_terms else "pending"
+        previous_offer = json.loads(published["payload"]) if published else None
+        # Explicit source excerpts pin the verified terms for supported products.
+        # A changed excerpt must pass extraction and validation before publication.
+        same_document = previous and previous["digest"] == digest and previous["status"] == "verified"
+        anchors = source.get("confirmation", [])
+        if previous_offer and same_document:
+            offer = previous_offer
+        elif previous_offer and anchors and all(normalize(anchor).casefold() in text.casefold() for anchor in anchors):
+            if previous_offer.get("confirmation") not in (None, anchors):
+                raise ValueError("Source confirmation rules changed")
+            offer = {**previous_offer, **{key: source[key] for key in ("bank", "name", "url")},
+                     "confirmation": anchors}
+        else:
+            if anchors and previous_offer:
+                raise ValueError("The provider text no longer matches the published terms")
+            offer = validate(source, extract(source, text, model), text)
+            if previous_offer and previous_offer["terms"] == offer["terms"]:
+                offer = {**previous_offer, **offer}
         with database:
-            database.execute("""
-                INSERT INTO reviews (source_id, digest, country, category, payload, created_at, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(source_id, digest) DO UPDATE SET
-                    payload = excluded.payload, status = excluded.status, created_at = excluded.created_at
-            """, (source_id, digest, source["country"], source["category"], payload, now(), status))
-            save_check(database, source_id, digest, status)
-            if same_terms:
-                publish(database, source_id, source["country"], source["category"], payload)
-        print(f"{source_id}: {status}")
-        return status
+            publish(database, source_id, source["country"], source["category"],
+                    json.dumps(offer, ensure_ascii=False, sort_keys=True))
+            save_check(database, source_id, digest, "verified")
+        check_payment_fees(database, source, text)
+        print(f"{source_id}: verified")
+        return "verified"
     except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as error:
         with database:
-            save_check(database, source_id, digest, "error", str(error)[:500])
+            save_check(database, source_id, digest, "unconfirmed", str(error)[:500])
         print(f"{source_id}: {error}")
-        return "error"
+        return "unconfirmed"
 
 
 def scan(model, selected):
@@ -265,49 +322,18 @@ def watch(model, interval):
                 time.sleep(5)
 
 
-def review(command, review_id):
-    with closing(connect()) as database, database:
-        if command in ("queue", "status"):
-            query = (
-                """SELECT reviews.id, reviews.source_id, reviews.country, reviews.category,
-                          reviews.payload, reviews.created_at FROM reviews
-                   JOIN checks ON checks.source_id = reviews.source_id AND checks.digest = reviews.digest
-                   WHERE reviews.status = 'pending' AND checks.status = 'pending' ORDER BY reviews.id"""
-                if command == "queue" else "SELECT * FROM checks ORDER BY source_id"
-            )
-            for row in database.execute(query):
-                item = dict(row)
-                if "payload" in item:
-                    item["payload"] = json.loads(item["payload"])
-                print(json.dumps(item, ensure_ascii=False, indent=2))
-            return
-        database.execute("BEGIN IMMEDIATE")
-        row = database.execute("""
-            SELECT reviews.* FROM reviews
-            JOIN checks ON checks.source_id = reviews.source_id AND checks.digest = reviews.digest
-            WHERE reviews.id = ? AND reviews.status = 'pending' AND checks.status = 'pending'
-        """, (review_id,)).fetchone()
-        if not row:
-            raise SystemExit("No current pending review with that ID")
-        status = "approved" if command == "approve" else "rejected"
-        if status == "approved":
-            publish(database, row["source_id"], row["country"], row["category"], row["payload"])
-        database.execute("UPDATE reviews SET status = ? WHERE id = ?", (status, review_id))
-        save_check(database, row["source_id"], row["digest"], status)
-        print(f"Review {review_id}: {status}")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     subcommands = parser.add_subparsers(dest="command", required=True)
     subcommands.add_parser("watch")
     subcommands.add_parser("scan").add_argument("--source")
-    subcommands.add_parser("queue")
     subcommands.add_parser("status")
-    for name in ("approve", "reject"):
-        subcommands.add_parser(name).add_argument("id", type=int)
     args = parser.parse_args()
-    if args.command in ("watch", "scan"):
+    if args.command == "status":
+        with closing(connect()) as database:
+            for check in database.execute("SELECT * FROM checks ORDER BY source_id"):
+                print(json.dumps(dict(check), ensure_ascii=False))
+    else:
         model = os.getenv("BANK_FLUX_MODEL", "qwen2.5:3b")
         ollama("pull", {"model": model, "stream": False}, 1800)
         if args.command == "scan":
@@ -318,5 +344,3 @@ if __name__ == "__main__":
         else:
             interval = max(60, int(os.getenv("BANK_FLUX_INTERVAL", "86400")))
             watch(model, interval)
-    else:
-        review(args.command, getattr(args, "id", None))

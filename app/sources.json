@@ -1,5 +1,5 @@
 [
-  {"id":"de-n26-standard","country":"DE","category":"checking","bank":"N26","name":"Standard","url":"https://n26.com/en-de/free-bank-account/"},
+  {"id":"de-n26-standard","country":"DE","category":"checking","bank":"N26","name":"Standard","url":"https://n26.com/en-de/free-bank-account/","confirmation":["no account maintenance fees or minimum deposit amounts"]},
   {"id":"de-hanseatic-genialcard","country":"DE","category":"cards","bank":"Hanseatic Bank","name":"GenialCard","url":"https://www.hanseaticbank.de/kreditkarte/genialcard"},
   {"id":"de-ing-extra","country":"DE","category":"savings","bank":"ING","name":"Extra-Konto","url":"https://www.ing.de/sparen-anlegen/sparen/tagesgeld/"},
   {"id":"uk-monzo-current","country":"UK","category":"checking","bank":"Monzo","name":"Personal Current Account","url":"https://monzo.com/current-account/personal"},
@@ -26,11 +26,21 @@
   {"id":"hk-za-card","country":"HK","category":"cards","bank":"ZA Bank","name":"ZA Card","url":"https://bank.za.group/en/faqs/Individuals/ZA_Card/About_ZA_Card/66ceccd7f8d2035ba7c92c8c"},
   {"id":"hk-za-savings","country":"HK","category":"savings","bank":"ZA Bank","name":"ZA Savings (HKD)","url":"https://bank.za.group/en/deposit"},
   {"id":"hk-mox-savings","country":"HK","category":"savings","bank":"Mox Bank","name":"Mox Account (HKD)","url":"https://mox.com/faqs/faq-account/"},
-  {"id":"de-ing-girokonto","country":"DE","category":"checking","bank":"ING","name":"Girokonto","url":"https://www.ing.de/girokonto/konditionen/"},
+  {"id":"de-ing-girokonto","country":"DE","category":"checking","bank":"ING","name":"Girokonto","url":"https://www.ing.de/girokonto/konditionen/","confirmation":["von mindestens 1.000 € im Kalendermonat kostenlos","4,90 € monatlich"]},
   {"id":"uk-nationwide-flexplus","country":"UK","category":"checking","bank":"Nationwide","name":"FlexPlus","url":"https://www.nationwide.co.uk/current-accounts/flexplus/"},
   {"id":"us-chase-total","country":"US","category":"checking","bank":"Chase","name":"Total Checking","url":"https://www.chase.com/personal/checking/total-checking"},
   {"id":"fr-hello-prime","country":"FR","category":"checking","bank":"Hello bank!","name":"Hello Prime","url":"https://www.hellobank.fr/faq/l-ouverture-de-compte-est-elle-payante"},
   {"id":"ca-td-unlimited","country":"CA","category":"checking","bank":"TD Canada Trust","name":"Unlimited Chequing Account","url":"https://www.td.com/ca/en/personal-banking/products/bank-accounts/chequing-accounts/unlimited-chequing-account"},
   {"id":"sg-ocbc-360-everyday","country":"SG","category":"checking","bank":"OCBC","name":"360 Account","url":"https://www.ocbc.com/personal-banking/deposits/360-savings-account"},
-  {"id":"hk-hsbc-one-non-hkid","country":"HK","category":"checking","bank":"HSBC","name":"HSBC One (new non-HKID applicants)","url":"https://www.hsbc.com.hk/accounts/products/one/"}
+  {"id":"hk-hsbc-one-non-hkid","country":"HK","category":"checking","bank":"HSBC","name":"HSBC One (new non-HKID applicants)","url":"https://www.hsbc.com.hk/accounts/products/one/"},
+  {"id":"de-c24-smart","country":"DE","category":"checking","bank":"C24 Bank","name":"Smartkonto","url":"https://hilfe.c24.de/hc/de/articles/360015697440-Welche-Kontomodelle-werden-angeboten-und-wie-unterscheiden-sie-sich","confirmation":["C24 Smartkonto ist ein kostenloses Girokonto"]},
+  {"id":"de-santander-bestgiro","country":"DE","category":"checking","bank":"Openbank by Santander","name":"BestGiro","url":"https://www.santander.de/privatkunden/konten-und-karten/konten/kostenloses-girokonto/","confirmation":["0 € Kontoführungsgebühr, kein Mindestgeldeingang"]},
+  {"id":"de-norisbank-top","country":"DE","category":"checking","bank":"norisbank","name":"Top-Girokonto","url":"https://www.norisbank.de/girokonto/produkte/kontofuehrungsgebuehren.html","confirmation":["weniger als 500 Euro beträgt","Kontoführungsentgelt von 3,90 Euro"]},
+  {"id":"de-dkb-girokonto","country":"DE","category":"checking","bank":"DKB","name":"Girokonto","url":"https://www.dkb.de/privatkunden/girokonto/aktivstatus","confirmation":["700 Euro","4,50 Euro im Monat"]},
+  {"id":"de-comdirect-aktiv","country":"DE","category":"checking","bank":"comdirect","name":"Girokonto Aktiv","url":"https://finanzheldinnen.comdirect.de/cms/docs/cori12090.pdf","confirmation":["700 Euro monatlicher Geldeingang","4,90 EUR"]},
+  {"id":"de-consors-essential","country":"DE","category":"checking","bank":"Consorsbank","name":"Girokonto Essential","url":"https://www.consorsbank.de/web/Girokonto","confirmation":["mindestens 700 Euro im Monat","Sonst 4 Euro monatlich"]},
+  {"id":"de-1822-girodirekt","country":"DE","category":"checking","bank":"1822direkt","name":"GiroDirekt","url":"https://www.1822direkt.de/girokonto","confirmation":["weniger als 700 €","4,90 € monatlich"]},
+  {"id":"de-postbank-giropur","country":"DE","category":"checking","bank":"Postbank","name":"Giro pur","url":"https://www.postbank.de/privatkunden/produkte/konten-karten/girokonten/giro-pur.html","confirmation":["900 Euro Geldeingang und digitaler Nutzung","5,90 € / Monat"]},
+  {"id":"de-commerzbank-girokonto","country":"DE","category":"checking","bank":"Commerzbank","name":"GiroKonto","url":"https://www.commerzbank.de/privatkunden/girokonten/girokonto-eroeffnen/","confirmation":["Kontoführungsgebühr von 4,90","50.000"]},
+  {"id":"de-deutsche-aktiv","country":"DE","category":"checking","bank":"Deutsche Bank","name":"AktivKonto","url":"https://www.deutsche-bank.de/pk/konto-und-karte/konten-im-ueberblick/konten-im-vergleich.html","confirmation":["AktivKonto","6,90 EUR monatl."]}
 ]

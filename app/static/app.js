@@ -2,10 +2,11 @@ const byId = id => document.getElementById(id);
 const categories = {
   checking: {
     heading: "Current accounts",
-    description: "Compare monthly fees, waiver conditions, debit cards and ATM access.",
+    description: "Compare account fees, card purchase fees and ATM access.",
     columns: [
       ["fee", "Monthly fee", "money"], ["fee_waiver", "Fee can be waived", "bool"],
-      ["debit_cost", "Debit card"], ["atm", "ATM withdrawals"],
+      ["debit_cost", "Debit card"], ["eu_payment", "EUR purchases (EU/EEA)"],
+      ["foreign_payment", "Foreign-currency purchases"], ["atm", "ATM withdrawals"],
     ],
     extra: [["monthly_deposit", "Monthly funding threshold", "money"], ["min_balance", "Balance threshold", "money"]],
     sorts: [["bank", "Provider A–Z"], ["fee", "Monthly fee"]],
@@ -15,7 +16,7 @@ const categories = {
     description: "Compare credit, charge and debit cards by annual fee, foreign purchase fees and repayment terms.",
     columns: [
       ["card_type", "Card type", "type"], ["annual_fee", "Annual fee", "money"],
-      ["fx", "Foreign purchase fee", "percent"], ["apr", "Purchase APR"], ["rewards", "Rewards"],
+      ["eu_payment", "EUR purchases (EU/EEA)"], ["fx", "Foreign-currency purchases", "percent"], ["apr", "Purchase APR"], ["rewards", "Rewards"],
     ],
     extra: [["cash", "Cash withdrawal fees"], ["repayment", "Repayment options"]],
     sorts: [["annual_fee", "Lowest annual fee"], ["fx", "Lowest foreign purchase fee"], ["bank", "Provider A–Z"]],
@@ -97,8 +98,9 @@ function openDialog(title, content) {
 byId("method").addEventListener("click", () => openDialog("Methodology", [
   element("p", "Current accounts show the standard monthly fee before any waiver. Use the fee filter to find accounts with no monthly fee, a waivable fee, or a fixed fee. See offer details for qualifying balance, funding and eligibility rules."),
   element("p", "Cards are grouped by credit, charge or debit. Purchase APR and cash withdrawal terms can differ. Select Details to see the available terms."),
+  element("p", "Purchase columns show card issuer fees. The EUR column is for purchases charged in euros in the EU/EEA. Foreign-currency fees apply when the purchase currency differs from the account or card billing currency. For non-euro cards, a euro purchase can fall into both columns. ATM charges are shown separately."),
   element("p", "Savings estimates use simple interest before tax, with a constant balance and unchanged rates. The introductory rate applies up to its duration and cap. Any remaining balance and time use the ongoing rate. A dash indicates missing information."),
-  element("p", "The update service reads configured provider documents and proposes terms with supporting excerpts. Reviewed offers show a provider source and a verification date. Changes are published after review."),
+  element("p", "The update service checks configured provider documents. Offers expire when their source cannot confirm the terms or the last verification falls outside the freshness window."),
 ]));
 
 function sourceLink(url, label) {
@@ -125,9 +127,7 @@ function showOffer(offer, estimate) {
       }
       content.push(references);
     }
-    if (["pending", "error", "rejected"].includes(offer.source_status)) {
-      content.push(element("p", "The latest source check did not confirm these terms. See the provider for current terms."));
-    }
+
   }
   const terms = element("dl");
   for (const [field, label, kind] of [...config.columns, ...config.extra]) {
@@ -164,14 +164,26 @@ function accountFeeType(terms) {
   return terms.fee === 0 ? "free" : "paid";
 }
 
+function selectedFilters(name) {
+  return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(input => input.value);
+}
+
+function hasNoPurchaseFee(value) {
+  return value === 0 || (typeof value === "string" && /^0%(?: \((?:Visa debit|Welcome debit)\))?$/.test(value));
+}
+
 function renderRows() {
   const config = categories[category];
   const search = byId("search").value.trim().toLocaleLowerCase();
-  const filterType = category === "cards" ? byId("card-type").value : "";
-  const feeFilter = category === "checking" ? byId("account-fee").value : "";
-  const matching = offers.filter(offer => `${offer.bank} ${offer.name}`.toLocaleLowerCase().includes(search)
-    && (!filterType || offer.terms.card_type === filterType)
-    && (!feeFilter || accountFeeType(offer.terms) === feeFilter));
+  const cardTypes = category === "cards" ? selectedFilters("card-type") : [];
+  const accountFees = category === "checking" ? selectedFilters("account-fee") : [];
+  const noEuroFee = category !== "savings" && byId("no-eu-fee").checked;
+  const noForeignFee = category !== "savings" && byId("no-fx-fee").checked;
+  const matching = offers.filter(({bank, name, terms}) => `${bank} ${name}`.toLocaleLowerCase().includes(search)
+    && (!cardTypes.length || cardTypes.includes(terms.card_type))
+    && (!accountFees.length || accountFees.includes(accountFeeType(terms)))
+    && (!noEuroFee || hasNoPurchaseFee(terms.eu_payment))
+    && (!noForeignFee || hasNoPurchaseFee(category === "cards" ? terms.fx : terms.foreign_payment)));
   const rows = matching.map(offer => ({
     offer,
     estimate: category === "savings" ? estimatedInterest(offer.terms) : null,
@@ -220,13 +232,13 @@ function renderRows() {
   empty.hidden = !!rows.length;
   empty.textContent = loading ? "Loading offers…" : error || (offers.length
     ? "No offers match your filters."
-    : "No reviewed offers are available for this market and category yet.");
+    : "No currently verified offers are available for this market and category.");
   byId("count").textContent = loading ? "Loading…" : error ? "Offers unavailable" : `${rows.length} ${rows.length === 1 ? "offer" : "offers"}`;
   const note = category === "savings" ? "Estimated interest before tax" : "All fees in local currency";
   byId("table-note").textContent = rows.length ? note : "";
 }
 
-const reviewMessage = "Reviewed offers. Open an offer for its provider terms and verification date.";
+const sourceMessage = "Open an offer for its provider terms and verification date.";
 let refreshPoll;
 
 async function update(resetRefresh = true) {
@@ -240,12 +252,14 @@ async function update(resetRefresh = true) {
   byId("country-name").textContent = country.name;
   byId("market-flag").textContent = country.flag;
   byId("country-flag").textContent = country.flag;
+  byId("german-catalog").hidden = market.value !== "DE" || category !== "checking";
+  byId("purchase-filters").hidden = category === "savings";
   byId("fee-control").hidden = category !== "checking";
   byId("type-control").hidden = category !== "cards";
   byId("savings-controls").hidden = category !== "savings";
   byId("balance-label").textContent = `Balance (${country.currency})`;
   document.querySelectorAll(".tab").forEach(tab => tab.setAttribute("aria-pressed", tab.dataset.category === category));
-  if (resetRefresh) byId("refresh-status").textContent = reviewMessage;
+  if (resetRefresh) byId("refresh-status").textContent = sourceMessage;
   if (sort.dataset.category !== category) {
     sort.replaceChildren(...config.sorts.map(([value, label]) => new Option(label, value)));
     sort.dataset.category = category;
@@ -288,10 +302,9 @@ async function refreshSources(enqueue) {
       return;
     }
     const results = JSON.parse(data.result);
-    if (results.pending) status.textContent = "Source check finished. Proposed changes are awaiting review.";
-    else if (results.error) status.textContent = "Some provider terms could not be confirmed. See offer details and provider links.";
-    else if (results.rejected) status.textContent = "Source check finished. Some proposals were rejected.";
-    else status.textContent = "Source check finished. No new changes are awaiting review.";
+    if (results.unconfirmed) status.textContent = "Source check finished. Offers with unconfirmed terms are hidden.";
+    else if (results.verified) status.textContent = "Source check finished. Verified offers are up to date.";
+    else status.textContent = "Source check finished. No new confirmations were available.";
     update(false);
   } catch {
     if (market.value === selectedMarket && category === selectedCategory) {
@@ -310,9 +323,10 @@ try {
     update();
   }));
   byId("refresh").addEventListener("click", () => refreshSources(true));
-  for (const id of ["search", "sort", "account-fee", "card-type", "balance", "period"]) {
+  for (const id of ["search", "sort", "balance", "period"]) {
     byId(id).addEventListener("input", renderRows);
   }
+  byId("purchase-filters").addEventListener("change", renderRows);
   update();
 } catch (exception) {
   error = exception.message;

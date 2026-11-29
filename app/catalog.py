@@ -1,6 +1,7 @@
 import json
 import os
 import sqlite3
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -18,9 +19,10 @@ FIELDS = {
     "checking": {
         "fee": "number", "monthly_deposit": "number", "min_balance": "number",
         "fee_waiver": "boolean", "debit_cost": "string", "atm": "string",
+        "eu_payment": "string", "foreign_payment": "string",
     },
     "cards": {
-        "card_type": "string", "annual_fee": "number", "fx": "number",
+        "card_type": "string", "annual_fee": "number", "fx": "number", "eu_payment": "string",
         "cash": "string", "apr": "string", "repayment": "string", "rewards": "string",
     },
     "savings": {
@@ -58,27 +60,30 @@ def connect():
                 completed_at INTEGER, result TEXT,
                 PRIMARY KEY(country, category)
             );
-            CREATE TABLE IF NOT EXISTS reviews (
-                id INTEGER PRIMARY KEY, source_id TEXT NOT NULL, digest TEXT NOT NULL,
-                country TEXT NOT NULL, category TEXT NOT NULL, payload TEXT NOT NULL,
-                created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
-                UNIQUE(source_id, digest)
-            );
         """)
     return database
 
 
-def seed_reviewed_offers(database):
+@lru_cache(maxsize=1)
+def payment_fees():
+    return {
+        offer["id"]: dict(offer["payment_fees"], verified_at=offer["verified_at"])
+        for offer in json.loads((ROOT / "verified_offers.json").read_text())
+        if "payment_fees" in offer
+    }
+
+
+def seed_verified_offers(database):
     sources = {source["id"]: source for source in json.loads((ROOT / "sources.json").read_text())}
-    reviewed = json.loads((ROOT / "reviewed_offers.json").read_text())
+    verified = json.loads((ROOT / "verified_offers.json").read_text())
     rows = []
-    for offer in reviewed:
+    for offer in verified:
         source = sources[offer["id"]]
-        payload = {key: value for key, value in offer.items() if key not in ("id", "verified_at")}
+        payload = {key: value for key, value in offer.items() if key not in ("id", "verified_at", "payment_fees")}
         payload.update({key: source[key] for key in ("bank", "name", "url")})
         rows.append((source["id"], source["country"], source["category"],
                      json.dumps(payload, ensure_ascii=False), offer["verified_at"]))
-    # Preserve changes published through the review workflow, including ineligible offers.
+    # Keep the latest observation already stored for this offer.
     with database:
         database.executemany("""
             INSERT INTO offers (id, country, category, payload, verified_at) VALUES (?, ?, ?, ?, ?)

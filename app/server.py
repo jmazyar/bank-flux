@@ -1,14 +1,19 @@
 import json
+import os
 import time
+from datetime import datetime, timedelta, timezone
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-from catalog import COUNTRIES, FIELDS, ROOT, connect, eligible, seed_reviewed_offers
+from catalog import COUNTRIES, FIELDS, ROOT, connect, eligible, payment_fees, seed_verified_offers
+
+FRESHNESS_HOURS = max(1, int(os.getenv("BANK_FLUX_FRESHNESS_HOURS", "48")))
 
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
+    "/favicon.png": ("favicon.png", "image/png"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }
 
@@ -84,22 +89,39 @@ class Handler(BaseHTTPRequestHandler):
             return
         with closing(connect()) as database:
             rows = database.execute(
-                """SELECT offers.payload, offers.verified_at, checks.status AS source_status
+                """SELECT offers.id, offers.payload, offers.verified_at,
+                           payment_check.status AS payment_status, payment_check.checked_at AS payment_checked_at
                 FROM offers LEFT JOIN checks ON checks.source_id = offers.id
-                WHERE offers.country = ? AND offers.category = ? ORDER BY offers.id""",
-                (country, category),
+                LEFT JOIN checks AS payment_check ON payment_check.source_id = 'payments:' || offers.id
+                WHERE offers.country = ? AND offers.category = ?
+                AND julianday(offers.verified_at) >= julianday('now') - ? / 24.0
+                AND (checks.status IS NULL OR checks.status IN ('verified', 'approved'))
+                ORDER BY offers.id""",
+                (country, category, FRESHNESS_HOURS),
             ).fetchall()
         offers = []
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=FRESHNESS_HOURS)
         for row in rows:
             offer = json.loads(row["payload"])
+            supplemental = payment_fees().get(row["id"])
+            if supplemental and row["payment_status"] in (None, "verified"):
+                date = row["payment_checked_at"] or supplemental["verified_at"]
+                checked = datetime.fromisoformat(date)
+                if checked.tzinfo is None:
+                    checked = checked.replace(tzinfo=timezone.utc)
+                fields = {key: value for key, value in supplemental["terms"].items() if offer["terms"].get(key) is None}
+                if fields and checked >= cutoff:
+                    offer["terms"].update(fields)
+                    offer["references"] = [*offer.get("references", []),
+                                           {"label": "Card payment fees", "url": supplemental["url"]}]
             if eligible(category, offer["terms"]):
-                offers.append(dict(offer, verified_at=row["verified_at"], source_status=row["source_status"]))
+                offers.append(dict(offer, verified_at=row["verified_at"]))
         self.send_json({"offers": offers})
 
 
 if __name__ == "__main__":
     with closing(connect()) as database:
-        seed_reviewed_offers(database)
+        seed_verified_offers(database)
     with ThreadingHTTPServer(("0.0.0.0", 8080), Handler) as server:
         print("Bank Flux is listening on port 8080")
         server.serve_forever()

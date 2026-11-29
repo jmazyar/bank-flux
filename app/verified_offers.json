@@ -10,7 +10,18 @@
       "debit_cost": "No annual fee",
       "atm": "Free at Trust and Standard Chartered ATMs"
     },
-    "note": "This savings account supports everyday debit payments and ATM withdrawals."
+    "note": "This savings account supports everyday debit payments and ATM withdrawals.",
+    "payment_fees": {
+      "url": "https://trustbank.sg/legal/key-facts-sheet-and-product-terms-savings-account/",
+      "confirmation": [
+        "If you use your debit card to pay in a foreign currency",
+        "no fee from Trust"
+      ],
+      "terms": {
+        "eu_payment": "0%",
+        "foreign_payment": "0%"
+      }
+    }
   },
   {
     "id": "sg-mari-everyday",
@@ -42,6 +53,16 @@
       "apr": "18.9–29.9% personalised EIR",
       "repayment": "Minimum payment or full statement balance",
       "rewards": "Cashback, miles or stockback depending on mode"
+    },
+    "payment_fees": {
+      "url": "https://trustbank.sg/legal/trust-freedom-credit-card-key-facts-sheet/",
+      "confirmation": [
+        "Foreign currency transactions",
+        "no fee from Trust"
+      ],
+      "terms": {
+        "eu_payment": "0%"
+      }
     }
   },
   {
@@ -157,7 +178,17 @@
         "label": "Card benefits and eligibility",
         "url": "https://www.hsbc.com.hk/credit-cards/products/red/"
       }
-    ]
+    ],
+    "payment_fees": {
+      "url": "https://dco-ccntb.hsbc.com.hk/pws-etb/red-credit-card.html",
+      "confirmation": [
+        "1.95% of every card transaction",
+        "currencies other than Hong Kong dollars"
+      ],
+      "terms": {
+        "eu_payment": "1.95%"
+      }
+    }
   },
   {
     "id": "hk-za-card",
@@ -232,6 +263,17 @@
       "fee_waiver": false,
       "debit_cost": "Virtual card included",
       "atm": "Two free ATM withdrawals per month in Germany"
+    },
+    "payment_fees": {
+      "url": "https://n26.com/en-de/foreign-transaction-fees",
+      "confirmation": [
+        "make card payments overseas for free",
+        "no foreign transaction fees on top"
+      ],
+      "terms": {
+        "eu_payment": "0%",
+        "foreign_payment": "0%"
+      }
     }
   },
   {
@@ -245,6 +287,16 @@
       "apr": "19.92% effective for instalments",
       "repayment": "Full balance or instalments",
       "rewards": null
+    },
+    "payment_fees": {
+      "url": "https://www.hanseaticbank.de/kreditkarte/genialcard",
+      "confirmation": [
+        "Bezahlen weltweit",
+        "gebührenfrei"
+      ],
+      "terms": {
+        "eu_payment": "0%"
+      }
     }
   },
   {
@@ -271,6 +323,16 @@
       "fee_waiver": false,
       "debit_cost": "Debit card included",
       "atm": "Free allowance depends on how you use the account"
+    },
+    "payment_fees": {
+      "url": "https://monzo.com/current-account/personal",
+      "confirmation": [
+        "on your debit card or Flex Credit Card, with no foreign transaction fees"
+      ],
+      "terms": {
+        "eu_payment": "0%",
+        "foreign_payment": "0%"
+      }
     }
   },
   {
@@ -285,7 +347,17 @@
       "repayment": "Full balance or instalments",
       "rewards": null
     },
-    "note": "Eligible purchases of £100 or more qualify for interest-free repayment over three months."
+    "note": "Eligible purchases of £100 or more qualify for interest-free repayment over three months.",
+    "payment_fees": {
+      "url": "https://monzo.com/credit-cards/flex",
+      "confirmation": [
+        "No fees overseas",
+        "Mastercard's exchange rate and nothing else"
+      ],
+      "terms": {
+        "eu_payment": "0%"
+      }
+    }
   },
   {
     "id": "uk-monzo-savings",
@@ -324,6 +396,15 @@
       "apr": "18.74–28.74% variable after introductory offer",
       "repayment": "Minimum payment or full statement balance",
       "rewards": "1.5% cash back on purchases"
+    },
+    "payment_fees": {
+      "url": "https://www.capitalone.com/credit-cards/quicksilver/",
+      "confirmation": [
+        "no annual, hidden or foreign transaction fees"
+      ],
+      "terms": {
+        "eu_payment": "0%"
+      }
     }
   },
   {
@@ -351,7 +432,18 @@
       "debit_cost": "Welcome debit card available",
       "atm": "Euro withdrawals free with physical Welcome card"
     },
-    "note": "This comparison uses the account with the current Welcome card. Other card versions may charge an inactivity fee."
+    "note": "This comparison uses the account with the current Welcome card. Other card versions may charge an inactivity fee.",
+    "payment_fees": {
+      "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome",
+      "confirmation": [
+        "les paiements sont gratuits",
+        "partout dans le monde"
+      ],
+      "terms": {
+        "eu_payment": "0% (Welcome debit)",
+        "foreign_payment": "0% (Welcome debit)"
+      }
+    }
   },
   {
     "id": "fr-bourso-welcome",
@@ -364,6 +456,16 @@
       "apr": "Not applicable",
       "repayment": "Debited from linked account",
       "rewards": null
+    },
+    "payment_fees": {
+      "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome",
+      "confirmation": [
+        "les paiements sont gratuits",
+        "partout dans le monde"
+      ],
+      "terms": {
+        "eu_payment": "0%"
+      }
     }
   },
   {
@@ -403,6 +505,15 @@
       "apr": "20.95% on purchases",
       "repayment": null,
       "rewards": "2% in eligible selected categories and 0.5% elsewhere"
+    },
+    "payment_fees": {
+      "url": "https://www.tangerine.ca/en/personal/spend/credit-cards/money-back-credit-card",
+      "confirmation": [
+        "foreign currency conversion fee of 2.50%"
+      ],
+      "terms": {
+        "eu_payment": "2.50%"
+      }
     }
   },
   {
@@ -430,6 +541,18 @@
       "fee_waiver": true,
       "debit_cost": "Visa debit included",
       "atm": null
+    },
+    "payment_fees": {
+      "url": "https://www.ing.de/girokonto/konditionen/",
+      "confirmation": [
+        "in Ländern mit Eurowährung",
+        "Einsatz der VISA Card",
+        "2,20%"
+      ],
+      "terms": {
+        "eu_payment": "0% (Visa debit)",
+        "foreign_payment": "2.20% (Visa debit)"
+      }
     }
   },
   {
@@ -506,6 +629,169 @@
       "monthly_deposit": 0,
       "min_balance": 10000,
       "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    }
+  },
+  {
+    "id": "de-c24-smart",
+    "verified_at": "2026-11-29",
+    "note": "The Smartkonto has no monthly account fee.",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": null,
+      "atm": null
+    }
+  },
+  {
+    "id": "de-santander-bestgiro",
+    "verified_at": "2026-11-29",
+    "note": "New BestGiro customers qualify for six issuer fee-free ATM withdrawals per month. Operators may charge separately.",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": null,
+      "atm": null
+    }
+  },
+  {
+    "id": "de-norisbank-top",
+    "verified_at": "2026-11-29",
+    "note": "The fee applies for a calendar month in which qualifying incoming payments total less than €500.",
+    "terms": {
+      "fee": 3.9,
+      "monthly_deposit": 500,
+      "min_balance": 0,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    }
+  },
+  {
+    "id": "de-dkb-girokonto",
+    "verified_at": "2026-11-29",
+    "note": "A qualifying monthly credit of €700 can waive the fee. DKB also lists other eligibility routes.",
+    "terms": {
+      "fee": 4.5,
+      "monthly_deposit": 700,
+      "min_balance": 0,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    },
+    "payment_fees": {
+      "url": "https://www.dkb.de/privatkunden/karten/debitkarte",
+      "confirmation": [
+        "in Euro: kostenlos",
+        "in Fremdwährung: 2,20",
+        "weltweit in allen Währungen kostenlos"
+      ],
+      "terms": {
+        "eu_payment": "0%",
+        "foreign_payment": "0% with Aktivstatus, otherwise 2.20%"
+      }
+    }
+  },
+  {
+    "id": "de-comdirect-aktiv",
+    "verified_at": "2026-11-29",
+    "note": "Qualifying incoming payments of €700 per month are one way to waive the fee. comdirect lists alternatives in the account conditions.",
+    "terms": {
+      "fee": 4.9,
+      "monthly_deposit": 700,
+      "min_balance": 0,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    },
+    "payment_fees": {
+      "url": "https://www.comdirect.de/faq/unterschied-visakarten",
+      "confirmation": [
+        "Ländern mit Euro als offizieller Landeswährung sind jederzeit kostenlos",
+        "1,75 %"
+      ],
+      "terms": {
+        "eu_payment": "0% (Visa debit)",
+        "foreign_payment": "1.75% (Visa debit)"
+      }
+    }
+  },
+  {
+    "id": "de-consors-essential",
+    "verified_at": "2026-11-29",
+    "note": "The fee is waived with at least €700 in qualifying monthly credits or if the account holder is under 31.",
+    "terms": {
+      "fee": 4,
+      "monthly_deposit": 700,
+      "min_balance": 0,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    }
+  },
+  {
+    "id": "de-1822-girodirekt",
+    "verified_at": "2026-11-29",
+    "note": "The fee is waived with a qualifying monthly credit of €700 or for customers under 30.",
+    "terms": {
+      "fee": 4.9,
+      "monthly_deposit": 700,
+      "min_balance": 0,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    },
+    "payment_fees": {
+      "url": "https://www.1822direkt.de/fileadmin/Home/Dokumente/PDF/Entgeltinformation_GiroDirekt.pdf",
+      "confirmation": [
+        "Einsatz der Debitkarte zum Bezahlen in Fremdwährung",
+        "mind. 1,50 EUR"
+      ],
+      "terms": {
+        "foreign_payment": "1.75%, min. €1.50 (Sparkassen-Card)"
+      }
+    }
+  },
+  {
+    "id": "de-postbank-giropur",
+    "verified_at": "2026-11-29",
+    "note": "The fee is waived from €900 monthly incoming payments with digital account use.",
+    "terms": {
+      "fee": 5.9,
+      "monthly_deposit": 900,
+      "min_balance": 0,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    }
+  },
+  {
+    "id": "de-commerzbank-girokonto",
+    "verified_at": "2026-11-29",
+    "note": "Eligible assets of €50,000 can waive the standard fee. This is an asset threshold across qualifying holdings.",
+    "terms": {
+      "fee": 4.9,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    }
+  },
+  {
+    "id": "de-deutsche-aktiv",
+    "verified_at": "2026-11-29",
+    "note": "The comparison displays the regular AktivKonto charge.",
+    "terms": {
+      "fee": 6.9,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
       "debit_cost": null,
       "atm": null
     }

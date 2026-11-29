@@ -10,6 +10,8 @@ services:
   web:
     <<: *app
     init: true
+    environment:
+      BANK_FLUX_FRESHNESS_HOURS: "${BANK_FLUX_FRESHNESS_HOURS:-48}"
     ports:
       - "${BANK_FLUX_BIND:-127.0.0.1}:${BANK_FLUX_PORT:-8080}:8080"
     restart: unless-stopped

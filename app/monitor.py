@@ -1,4 +1,5 @@
 import argparse
+import fcntl
 import hashlib
 import json
 import math
@@ -8,6 +9,7 @@ import time
 from contextlib import closing
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
@@ -226,7 +228,9 @@ def scan(model, source_id):
     selected = [source for source in sources() if source_id in (None, source["id"])]
     if not selected:
         raise SystemExit("No matching source")
-    with closing(connect()) as database:
+    database_file = Path(os.getenv("BANK_FLUX_DB", str(ROOT / "offers.sqlite")))
+    with database_file.with_suffix(".scan.lock").open("a") as lock, closing(connect()) as database:
+        fcntl.flock(lock, fcntl.LOCK_EX)
         for source in selected:
             check_source(database, source, model)
 

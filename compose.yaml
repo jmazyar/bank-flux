@@ -1,5 +1,5 @@
 x-app: &app
-  build: .
+  build: ./app
   image: bank-flux:local
   volumes:
     - comparisons:/data
@@ -26,7 +26,7 @@ services:
       BANK_FLUX_INTERVAL: "${BANK_FLUX_INTERVAL:-86400}"
     volumes:
       - comparisons:/data
-      - ./sources.json:/app/sources.json:ro
+      - ./app/sources.json:/app/sources.json:ro
     depends_on:
       ollama:
         condition: service_healthy

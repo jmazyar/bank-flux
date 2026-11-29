@@ -19,7 +19,7 @@ docker compose logs -f updater
 
 Compose runs the web server, updater and an internal Ollama service. The updater downloads the configured model on first startup and checks each source on startup and every 24 hours by default. The first model download is required for AI checks. SQLite offers, review history and the model cache persist in Compose volumes. No hosted API key is required.
 
-The editable [sources.json](sources.json) contains one starter provider document per country and category. Add provider URLs to broaden coverage. Keep each source ID unique and stable. The worker reads text from HTML and text-based PDFs. JavaScript-only pages, blocked pages and scanned PDFs may require a different provider document. The monitor checks configured URLs and does not discover providers.
+The editable [sources.json](app/sources.json) contains one starter provider document per country and category. Add provider URLs to broaden coverage. Keep each source ID unique and stable. The worker reads text from HTML and text-based PDFs. JavaScript-only pages, blocked pages and scanned PDFs may require a different provider document. The monitor checks configured URLs and does not discover providers.
 
 The model proposes structured terms with a verbatim supporting excerpt for each value. The worker validates the schema, required fields and existence of each excerpt. New offers and changed proposals require a reviewer to confirm that the excerpt supports the proposed value and that the complete provider terms apply to the named product. Unchanged approved documents can refresh the verification date automatically. Failed checks and pending changes leave the last reviewed offer visible with its check status in **View details**.
 
@@ -43,4 +43,4 @@ docker compose exec updater python monitor.py scan --source de-n26-standard
 | `BANK_FLUX_MODEL` | `qwen2.5:3b` |
 | `BANK_FLUX_INTERVAL` | `86400` seconds |
 
-Set overrides in your shell or in a local `.env` file. Stop the app with `docker compose --profile ai down`. Named volumes survive a normal stop.
+Set overrides in your shell or save them in `app/.env` and use `docker compose --env-file app/.env`. Stop the app with `docker compose --profile ai down`. Named volumes survive a normal stop.

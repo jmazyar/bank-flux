@@ -1,3 +1,5 @@
+name: bank-flux
+
 x-app: &app
   build: ./app
   image: bank-flux:local

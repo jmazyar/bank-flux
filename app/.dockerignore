@@ -4,5 +4,6 @@
 !server.py
 !monitor.py
 !sources.json
+!reviewed_offers.json
 !static
 !static/**

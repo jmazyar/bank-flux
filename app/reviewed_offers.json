@@ -1,0 +1,513 @@
+[
+  {
+    "id": "sg-trust-everyday",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "No annual fee",
+      "atm": "Free at Trust and Standard Chartered ATMs"
+    },
+    "note": "This savings account supports everyday debit payments and ATM withdrawals."
+  },
+  {
+    "id": "sg-mari-everyday",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Virtual debit card included",
+      "atm": null
+    },
+    "note": "This savings account supports everyday debit payments and PayNow transfers.",
+    "references": [
+      {
+        "label": "Debit card terms",
+        "url": "https://www.maribank.sg/help-centre/article/10037-what-is-mari-savings-account"
+      }
+    ]
+  },
+  {
+    "id": "sg-trust-freedom",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "cash": "8% for cash advances over S$5",
+      "apr": "18.9–29.9% personalised EIR",
+      "repayment": "Minimum payment or full statement balance",
+      "rewards": "Cashback, miles or stockback depending on mode"
+    }
+  },
+  {
+    "id": "sg-mari-credit",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "cash": "2% for eligible overseas ATM withdrawals",
+      "apr": "27.99% nominal p.a.",
+      "repayment": "Minimum payment or full statement balance",
+      "rewards": null
+    },
+    "note": "Transactions in SGD processed overseas carry a separate 1% fee."
+  },
+  {
+    "id": "sg-trust-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0.05,
+      "ongoing": 0.05,
+      "promo_months": 0,
+      "promo_cap": null,
+      "withdrawals": "Withdraw or transfer from the main balance",
+      "protection": "Eligible SGD deposits up to S$100,000 per depositor per scheme member (SDIC)",
+      "access": true
+    },
+    "note": "The estimate uses the base rate. Bonuses depend on the plan and qualifying activity.",
+    "references": [
+      {
+        "label": "Savings account terms",
+        "url": "https://trustbank.sg/legal/key-facts-sheet-and-product-terms-savings-account/"
+      }
+    ]
+  },
+  {
+    "id": "sg-mari-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0.88,
+      "ongoing": 0.88,
+      "promo_months": 0,
+      "promo_cap": null,
+      "withdrawals": "Available balance can be transferred out",
+      "protection": "Eligible SGD deposits up to S$100,000 per depositor per scheme member (SDIC)",
+      "access": true
+    },
+    "note": "The estimate uses the base rate. Welcome, subscription and salary bonuses have separate terms.",
+    "references": [
+      {
+        "label": "Account features and deposit insurance",
+        "url": "https://www.maribank.sg/product/mari-savings-account"
+      }
+    ]
+  },
+  {
+    "id": "hk-za-current",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "No annual fee",
+      "atm": "Free at eligible local ATMs within shared monthly limit"
+    },
+    "references": [
+      {
+        "label": "Linked Visa debit card",
+        "url": "https://bank.za.group/en/faqs/Individuals/ZA_Card/About_ZA_Card/66ceccd7f8d2035ba7c92c8c"
+      },
+      {
+        "label": "ATM charges and limits",
+        "url": "https://bank.za.group/en/faqs/Individuals/ZA_Card/ATM/6650360fb359be4a195230b1"
+      }
+    ]
+  },
+  {
+    "id": "hk-hsbc-one-hkid",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "No annual fee on HSBC Mastercard Debit Card",
+      "atm": null
+    },
+    "note": "The fee-free terms shown apply when opening the account with a Hong Kong Identity Card. Separate terms apply to new non-HKID applicants.",
+    "references": [
+      {
+        "label": "Debit card summary",
+        "url": "https://forms.hsbc.com.hk/content/dam/hsbc/hk/docs/one/hsbc-one-summary-of-key-terms.pdf"
+      }
+    ]
+  },
+  {
+    "id": "hk-hsbc-red",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 1.95,
+      "cash": "1%, minimum HK$150",
+      "apr": "35.42% at account opening",
+      "repayment": "Minimum payment or full statement balance",
+      "rewards": "Up to 4% online and up to 8% at designated merchants"
+    },
+    "note": "The annual fee is waived without a spending requirement. Minimum annual income is HK$120,000.",
+    "references": [
+      {
+        "label": "Card benefits and eligibility",
+        "url": "https://www.hsbc.com.hk/credit-cards/products/red/"
+      }
+    ]
+  },
+  {
+    "id": "hk-za-card",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "debit",
+      "annual_fee": 0,
+      "fx": null,
+      "cash": "ATM fees depend on location, currency and monthly volume",
+      "apr": "Not applicable",
+      "repayment": "Debited from linked current account",
+      "rewards": null
+    },
+    "references": [
+      {
+        "label": "ATM charges and limits",
+        "url": "https://bank.za.group/en/faqs/Individuals/ZA_Card/ATM/6650360fb359be4a195230b1"
+      }
+    ]
+  },
+  {
+    "id": "hk-za-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0.01,
+      "ongoing": 0.01,
+      "promo_months": 0,
+      "promo_cap": null,
+      "withdrawals": "Deposit and withdraw at any time",
+      "protection": "Eligible deposits up to HK$800,000 per depositor per scheme member (DPS)",
+      "access": true
+    },
+    "note": "The estimate uses the HKD base rate and excludes rate-up coupons.",
+    "references": [
+      {
+        "label": "Hong Kong deposit protection",
+        "url": "https://www.hkma.gov.hk/eng/smart-consumers/frequently-asked-questions/"
+      }
+    ]
+  },
+  {
+    "id": "hk-mox-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0.001,
+      "ongoing": 0.001,
+      "promo_months": 0,
+      "promo_cap": null,
+      "withdrawals": "Available HKD balance accessible by transfer or via supported ATMs",
+      "protection": "Eligible deposits up to HK$800,000 per depositor per scheme member (DPS)",
+      "access": true
+    },
+    "note": "The estimate uses the HKD base rate and excludes bonus missions and separate savings products.",
+    "references": [
+      {
+        "label": "Account and deposit protection terms",
+        "url": "https://mox.com/static/241217_Accounts_Cards_Schedule.pdf"
+      },
+      {
+        "label": "Hong Kong deposit protection",
+        "url": "https://www.hkma.gov.hk/eng/smart-consumers/frequently-asked-questions/"
+      }
+    ]
+  },
+  {
+    "id": "de-n26-standard",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Virtual card included",
+      "atm": "Two free ATM withdrawals per month in Germany"
+    }
+  },
+  {
+    "id": "de-hanseatic-genialcard",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "cash": "€3.95 at German ATMs; no issuer fee abroad",
+      "apr": "19.92% effective for instalments",
+      "repayment": "Full balance or instalments",
+      "rewards": null
+    }
+  },
+  {
+    "id": "de-ing-extra",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 3.75,
+      "ongoing": 0.75,
+      "promo_months": 4,
+      "promo_cap": 250000,
+      "access": true,
+      "withdrawals": "Transfer out to the linked reference account",
+      "protection": "German statutory deposit protection"
+    },
+    "note": "Standalone introductory rate for a first Extra-Konto if you have not held one in the past 12 months. The estimate assumes you qualify and excludes the separate bundled rate."
+  },
+  {
+    "id": "uk-monzo-current",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Debit card included",
+      "atm": "Free allowance depends on how you use the account"
+    }
+  },
+  {
+    "id": "uk-monzo-flex",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "cash": null,
+      "apr": "29% representative variable APR",
+      "repayment": "Full balance or instalments",
+      "rewards": null
+    },
+    "note": "Eligible purchases of £100 or more qualify for interest-free repayment over three months."
+  },
+  {
+    "id": "uk-monzo-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 2.8,
+      "ongoing": 2.8,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Instant transfers to the Monzo current account",
+      "protection": "Eligible deposits protected by FSCS up to £120,000 per person"
+    },
+    "note": "Variable AER for the free Monzo plan."
+  },
+  {
+    "id": "us-capitalone-checking",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Debit card included",
+      "atm": "Free at Capital One, MoneyPass and Allpoint ATMs"
+    }
+  },
+  {
+    "id": "us-capitalone-quicksilver",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "cash": null,
+      "apr": "18.74–28.74% variable after introductory offer",
+      "repayment": "Minimum payment or full statement balance",
+      "rewards": "1.5% cash back on purchases"
+    }
+  },
+  {
+    "id": "us-capitalone-performance",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 3.2,
+      "ongoing": 3.2,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Transfers to linked accounts",
+      "protection": "Eligible deposits covered by FDIC insurance"
+    },
+    "note": "The published annual percentage yield (APY) is variable."
+  },
+  {
+    "id": "fr-bourso-account",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Welcome debit card available",
+      "atm": "Euro withdrawals free with physical Welcome card"
+    },
+    "note": "This comparison uses the account with the current Welcome card. Other card versions may charge an inactivity fee."
+  },
+  {
+    "id": "fr-bourso-welcome",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "debit",
+      "annual_fee": 0,
+      "fx": 0,
+      "cash": "One free foreign-currency withdrawal per month, then 1.69%",
+      "apr": "Not applicable",
+      "repayment": "Debited from linked account",
+      "rewards": null
+    }
+  },
+  {
+    "id": "fr-bourso-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 1.5,
+      "ongoing": 1.5,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Withdraw anytime while keeping at least €10",
+      "protection": null
+    },
+    "note": "Gross variable rate. A BoursoBank current account is required. The estimate excludes the paid Metal-plan bonus."
+  },
+  {
+    "id": "ca-tangerine-chequing",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Visa Debit client card included",
+      "atm": "Free at Scotiabank and participating Global ATM Alliance machines"
+    }
+  },
+  {
+    "id": "ca-tangerine-card",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 2.5,
+      "cash": "C$3.50 in Canada or C$5 abroad",
+      "apr": "20.95% on purchases",
+      "repayment": null,
+      "rewards": "2% in eligible selected categories and 0.5% elsewhere"
+    }
+  },
+  {
+    "id": "ca-eq-personal",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 1.0,
+      "ongoing": 1.0,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Transfer funds out from the Personal Account",
+      "protection": "Eligible deposits covered by CDIC insurance"
+    },
+    "note": "The estimate uses the variable base rate and excludes the bonus for qualifying direct deposits."
+  },
+  {
+    "id": "de-ing-girokonto",
+    "verified_at": "2026-11-29",
+    "note": "The standard monthly fee is waived with €1,000 in qualifying monthly credits. Account holders under 28 also qualify for free account maintenance.",
+    "terms": {
+      "fee": 4.9,
+      "monthly_deposit": 1000,
+      "min_balance": 0,
+      "fee_waiver": true,
+      "debit_cost": "Visa debit included",
+      "atm": null
+    }
+  },
+  {
+    "id": "uk-nationwide-flexplus",
+    "verified_at": "2026-11-29",
+    "note": "The monthly charge covers a packaged account with travel and mobile phone insurance and breakdown cover, subject to the policy terms.",
+    "terms": {
+      "fee": 18,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Visa debit included",
+      "atm": "No Nationwide fees abroad; operator fees may apply"
+    }
+  },
+  {
+    "id": "us-chase-total",
+    "verified_at": "2026-11-29",
+    "note": "Qualifying electronic deposits of at least US$500 per statement period or a balance of at least US$1,500 at the start of each day can waive the fee. Chase lists other qualifying balance or account options.",
+    "terms": {
+      "fee": 15,
+      "monthly_deposit": 500,
+      "min_balance": 1500,
+      "fee_waiver": true,
+      "debit_cost": "Debit card included",
+      "atm": "Access to Chase ATMs"
+    }
+  },
+  {
+    "id": "fr-hello-prime",
+    "verified_at": "2026-11-29",
+    "note": "The standard price is €5 a month outside promotions. Eligibility requires at least €1,500 in monthly net income before tax.",
+    "terms": {
+      "fee": 5,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Hello Prime card included",
+      "atm": null
+    }
+  },
+  {
+    "id": "ca-td-unlimited",
+    "verified_at": "2026-11-29",
+    "note": "Maintain a daily balance of C$4,000 throughout the month to qualify for the monthly fee waiver.",
+    "terms": {
+      "fee": 17.95,
+      "monthly_deposit": 0,
+      "min_balance": 4000,
+      "fee_waiver": true,
+      "debit_cost": "TD Access Card with Visa Debit",
+      "atm": "No TD ATM fee in Canada; operator fees may apply"
+    }
+  },
+  {
+    "id": "sg-ocbc-360-everyday",
+    "verified_at": "2026-11-29",
+    "note": "The fall-below fee is waived for the first year. After that, a S$3,000 average daily balance waives it. The opening deposit is S$1,000.",
+    "terms": {
+      "fee": 2,
+      "monthly_deposit": 0,
+      "min_balance": 3000,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    }
+  },
+  {
+    "id": "hk-hsbc-one-non-hkid",
+    "verified_at": "2026-11-29",
+    "note": "For accounts opened without an HKID from 1 January 2026, an average total relationship balance of HK$10,000 maintained for three consecutive months waives the below-balance fee.",
+    "terms": {
+      "fee": 100,
+      "monthly_deposit": 0,
+      "min_balance": 10000,
+      "fee_waiver": true,
+      "debit_cost": null,
+      "atm": null
+    }
+  }
+]

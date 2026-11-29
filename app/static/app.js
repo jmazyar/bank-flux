@@ -1,13 +1,13 @@
 const byId = id => document.getElementById(id);
 const categories = {
   checking: {
-    heading: "Free current accounts",
-    description: "Accounts with no monthly fee, minimum incoming payment or balance requirement.",
+    heading: "Current accounts",
+    description: "Compare monthly fees, waiver conditions, debit cards and ATM access.",
     columns: [
-      ["fee", "Monthly fee", "money"], ["monthly_deposit", "Min. monthly deposit", "money"],
+      ["fee", "Monthly fee", "money"], ["fee_waiver", "Fee can be waived", "bool"],
       ["debit_cost", "Debit card"], ["atm", "ATM withdrawals"],
     ],
-    extra: [["min_balance", "Minimum balance", "money"], ["fee_waiver", "Conditional fee waiver", "bool"]],
+    extra: [["monthly_deposit", "Monthly funding threshold", "money"], ["min_balance", "Balance threshold", "money"]],
     sorts: [["bank", "Provider A–Z"], ["fee", "Monthly fee"]],
   },
   cards: {
@@ -34,7 +34,6 @@ const categories = {
 };
 const params = new URLSearchParams(location.search);
 let category = Object.hasOwn(categories, params.get("category")) ? params.get("category") : "checking";
-let mode = params.get("mode") === "live" ? "live" : "demo";
 let markets;
 let offers = [];
 let requestVersion = 0;
@@ -96,27 +95,39 @@ function openDialog(title, content) {
 }
 
 byId("method").addEventListener("click", () => openDialog("Methodology", [
-  element("p", "Current accounts qualify when the monthly fee, required recurring deposit and minimum balance are all zero, without conditions for waiving an account fee. A debit card can carry its own fee."),
+  element("p", "Current accounts show the standard monthly fee before any waiver. Use the fee filter to find accounts with no monthly fee, a waivable fee, or a fixed fee. See offer details for qualifying balance, funding and eligibility rules."),
   element("p", "Cards are grouped by credit, charge or debit. Purchase APR and cash withdrawal terms can differ. Select Details to see the available terms."),
   element("p", "Savings estimates use simple interest before tax, with a constant balance and unchanged rates. The introductory rate applies up to its duration and cap. Any remaining balance and time use the ongoing rate. A dash indicates missing information."),
-  element("p", "The update service reads configured provider documents and proposes terms with supporting excerpts. Reviewed offers show a provider source and a verification date. Sample offers are fictional."),
+  element("p", "The update service reads configured provider documents and proposes terms with supporting excerpts. Reviewed offers show a provider source and a verification date. Changes are published after review."),
 ]));
+
+function sourceLink(url, label) {
+  const link = element("a", label);
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
 
 function showOffer(offer, estimate) {
   const config = categories[category];
   const content = [element("p", offer.name)];
   if (offer.verified_at) {
-    const date = new Intl.DateTimeFormat("en", {dateStyle: "medium"}).format(new Date(offer.verified_at));
-    const source = element("a", "Provider terms");
-    source.href = offer.url;
-    source.target = "_blank";
-    source.rel = "noopener noreferrer";
-    content.push(element("p", `Last verified ${date}`), source);
+    const date = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"}).format(new Date(offer.verified_at));
+    content.push(element("p", `Last verified ${date}`), sourceLink(offer.url, "Provider terms"));
+    if (offer.note) content.push(element("p", offer.note));
+    if (offer.references?.length) {
+      const references = element("ul");
+      for (const {url, label} of offer.references) {
+        const item = element("li");
+        item.append(sourceLink(url, label));
+        references.append(item);
+      }
+      content.push(references);
+    }
     if (["pending", "error", "rejected"].includes(offer.source_status)) {
       content.push(element("p", "The latest source check did not confirm these terms. See the provider for current terms."));
     }
-  } else {
-    content.push(element("p", "This is a fictional sample offer."));
   }
   const terms = element("dl");
   for (const [field, label, kind] of [...config.columns, ...config.extra]) {
@@ -147,12 +158,20 @@ function providerCell(offer) {
   return cell;
 }
 
+function accountFeeType(terms) {
+  if (terms.fee_waiver === true) return "waivable";
+  if (terms.fee_waiver !== false || terms.fee == null) return "";
+  return terms.fee === 0 ? "free" : "paid";
+}
+
 function renderRows() {
   const config = categories[category];
   const search = byId("search").value.trim().toLocaleLowerCase();
   const filterType = category === "cards" ? byId("card-type").value : "";
+  const feeFilter = category === "checking" ? byId("account-fee").value : "";
   const matching = offers.filter(offer => `${offer.bank} ${offer.name}`.toLocaleLowerCase().includes(search)
-    && (!filterType || offer.terms.card_type === filterType));
+    && (!filterType || offer.terms.card_type === filterType)
+    && (!feeFilter || accountFeeType(offer.terms) === feeFilter));
   const rows = matching.map(offer => ({
     offer,
     estimate: category === "savings" ? estimatedInterest(offer.terms) : null,
@@ -207,7 +226,11 @@ function renderRows() {
   byId("table-note").textContent = rows.length ? note : "";
 }
 
-async function update() {
+const reviewMessage = "Reviewed offers. Open an offer for its provider terms and verification date.";
+let refreshPoll;
+
+async function update(resetRefresh = true) {
+  if (resetRefresh) clearTimeout(refreshPoll);
   const currentRequest = ++requestVersion;
   const config = categories[category];
   const country = markets[market.value];
@@ -217,22 +240,17 @@ async function update() {
   byId("country-name").textContent = country.name;
   byId("market-flag").textContent = country.flag;
   byId("country-flag").textContent = country.flag;
+  byId("fee-control").hidden = category !== "checking";
   byId("type-control").hidden = category !== "cards";
   byId("savings-controls").hidden = category !== "savings";
   byId("balance-label").textContent = `Balance (${country.currency})`;
   document.querySelectorAll(".tab").forEach(tab => tab.setAttribute("aria-pressed", tab.dataset.category === category));
-  byId("dataset-description").replaceChildren(
-    element("strong", mode === "demo" ? "Sample data." : "Reviewed offers."),
-    document.createTextNode(mode === "demo"
-      ? " These fictional offers illustrate the comparison."
-      : " Open an offer for its source, terms and verification date."),
-  );
-  byId("dataset-switch").textContent = mode === "demo" ? "View reviewed offers" : "View sample data";
+  if (resetRefresh) byId("refresh-status").textContent = reviewMessage;
   if (sort.dataset.category !== category) {
     sort.replaceChildren(...config.sorts.map(([value, label]) => new Option(label, value)));
     sort.dataset.category = category;
   }
-  const query = new URLSearchParams({country: market.value, category, mode});
+  const query = new URLSearchParams({country: market.value, category});
   history.replaceState(null, "", `?${query}`);
   loading = true;
   error = "";
@@ -250,20 +268,49 @@ async function update() {
   renderRows();
 }
 
+async function refreshSources(enqueue) {
+  clearTimeout(refreshPoll);
+  const selectedMarket = market.value;
+  const selectedCategory = category;
+  const query = new URLSearchParams({country: selectedMarket, category: selectedCategory});
+  const status = byId("refresh-status");
+  if (enqueue) status.textContent = "Requesting a source check…";
+  try {
+    const response = await fetch(`/api/refresh?${query}`, enqueue
+      ? {method: "POST", headers: {"X-Bank-Flux": "refresh"}}
+      : {});
+    if (!response.ok) throw new Error("Source check request failed.");
+    const data = await response.json();
+    if (market.value !== selectedMarket || category !== selectedCategory) return;
+    if (!data.completed_at) {
+      status.textContent = "Source check queued. The AI updater processes requests when running.";
+      refreshPoll = setTimeout(() => refreshSources(false), 10000);
+      return;
+    }
+    const results = JSON.parse(data.result);
+    if (results.pending) status.textContent = "Source check finished. Proposed changes are awaiting review.";
+    else if (results.error) status.textContent = "Some provider terms could not be confirmed. See offer details and provider links.";
+    else if (results.rejected) status.textContent = "Source check finished. Some proposals were rejected.";
+    else status.textContent = "Source check finished. No new changes are awaiting review.";
+    update(false);
+  } catch {
+    if (market.value === selectedMarket && category === selectedCategory) {
+      status.textContent = "Could not load the source check status.";
+    }
+  }
+}
+
 try {
   markets = await getJSON("/api/markets");
   market.replaceChildren(...Object.entries(markets).map(([code, country]) => new Option(country.name, code)));
   market.value = Object.hasOwn(markets, params.get("country")) ? params.get("country") : "DE";
-  market.addEventListener("change", update);
+  market.addEventListener("change", () => update());
   document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
     category = tab.dataset.category;
     update();
   }));
-  byId("dataset-switch").addEventListener("click", () => {
-    mode = mode === "demo" ? "live" : "demo";
-    update();
-  });
-  for (const id of ["search", "sort", "card-type", "balance", "period"]) {
+  byId("refresh").addEventListener("click", () => refreshSources(true));
+  for (const id of ["search", "sort", "account-fee", "card-type", "balance", "period"]) {
     byId(id).addEventListener("input", renderRows);
   }
   update();

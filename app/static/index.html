@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <div class="shell topbar-inner">
-      <a class="brand" href="/" aria-label="Bank Flux home"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>bank<span class="brand-accent">flux</span></a>
+      <a class="brand" href="/" aria-label="Bank Flux home"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Bank <span class="brand-accent">Flux</span></span></a>
       <div class="top-actions">
         <button class="plain" id="method" type="button">Methodology</button>
         <label class="market-control"><span id="market-flag" aria-hidden="true">🇩🇪</span><select id="market" aria-label="Country"><option value="DE">Germany</option></select></label>
@@ -34,17 +34,26 @@
         <button class="tab" type="button" data-category="savings" aria-pressed="false"><span class="tab-icon savings-icon" aria-hidden="true"></span>Easy-access savings</button>
       </nav>
       <div class="section-heading">
-        <div><h2 id="comparison-title">Free current accounts</h2><p id="comparison-description">Accounts with no monthly fee, minimum incoming payment or balance requirement.</p></div>
+        <div><h2 id="comparison-title">Current accounts</h2><p id="comparison-description">Compare monthly fees, waiver conditions, debit cards and ATM access.</p></div>
         <p class="market-tag"><span id="country-flag" aria-hidden="true">🇩🇪</span><span id="country-name">Germany</span><span class="currency" id="currency">EUR</span></p>
       </div>
       <div class="dataset">
         <span class="info-icon" aria-hidden="true">i</span>
-        <p id="dataset-description"><strong>Sample data.</strong> These fictional offers illustrate the comparison.</p>
-        <button type="button" class="plain" id="dataset-switch">View reviewed offers</button>
+        <p id="refresh-status" role="status">Reviewed offers. Open an offer for its provider terms and verification date.</p>
+        <button type="button" class="plain" id="refresh">Check for updates</button>
       </div>
       <div class="table-panel">
         <div class="controls">
           <label class="search-control"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" aria-label="Find a provider or product" placeholder="Find a provider or product"></label>
+          <label class="field" id="fee-control" hidden>
+            <span>Monthly fee</span>
+            <select id="account-fee">
+              <option value="">All accounts</option>
+              <option value="free">No monthly fee</option>
+              <option value="waivable">Waivable monthly fee</option>
+              <option value="paid">Fixed monthly fee</option>
+            </select>
+          </label>
           <label class="field" id="type-control" hidden><span>Card type</span><select id="card-type"><option value="">All types</option><option value="credit">Credit</option><option value="charge">Charge</option><option value="debit">Debit</option></select></label>
           <div id="savings-controls" hidden>
             <label class="field"><span id="balance-label">Balance</span><input id="balance" type="number" min="0" max="1000000000" step="any" value="10000"></label>

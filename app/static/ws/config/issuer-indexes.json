@@ -75,5 +75,54 @@
     "category": "checking",
     "url": "https://www.hsbc.com.hk/accounts/",
     "product_path": "/accounts/products/(?:one|premier|personal-integrated-account)"
+  },
+  {
+    "country": "AU",
+    "bank": "Bankwest",
+    "category": "cards",
+    "url": "https://www.bankwest.com.au/credit-cards",
+    "product_path": "/credit-cards/(?:no-annual-fee|low-rate|rewards)"
+  },
+  {
+    "country": "NZ",
+    "bank": "ASB",
+    "category": "cards",
+    "url": "https://www.asb.co.nz/credit-cards.html",
+    "product_path": "/credit-cards/[a-z0-9-]+\\.html"
+  },
+  {
+    "country": "ES",
+    "bank": "Openbank by Santander",
+    "category": "checking",
+    "url": "https://www.openbank.es/cuentas-bancarias-y-depositos/",
+    "product_path": "/cuenta-online-sin-comisiones"
+  },
+  {
+    "country": "IE",
+    "bank": "AIB",
+    "category": "cards",
+    "url": "https://aib.ie/our-products/credit-cards",
+    "product_path": "/our-products/credit-cards/[^/]+"
+  },
+  {
+    "country": "NZ",
+    "bank": "ANZ New Zealand",
+    "category": "cards",
+    "url": "https://www.anz.co.nz/personal/credit-cards/",
+    "product_path": "/personal/credit-cards/[^/]+"
+  },
+  {
+    "country": "CH",
+    "bank": "PostFinance",
+    "category": "savings",
+    "url": "https://www.postfinance.ch/en/private/paying-saving/accounts.html",
+    "product_path": "/en/private/paying-saving/accounts/[^/]*savings[^/]*\\.html"
+  },
+  {
+    "country": "CH",
+    "bank": "Swisscard",
+    "category": "cards",
+    "url": "https://www.swisscard.ch/en/private-customers/products",
+    "product_path": "/en/private-customers/products/[^/]+"
   }
 ]

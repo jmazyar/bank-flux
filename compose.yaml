@@ -4,7 +4,7 @@ x-app: &app
   build: ./app
   image: bank-flux:local
   volumes:
-    - comparisons:/data
+    - comparisons:/app/static/ws/data
     - ws:/app/static/ws
 
 services:
@@ -41,7 +41,17 @@ services:
     image: ollama/ollama:0.6.8
     profiles: [ai]
     volumes:
-      - models:/root/.ollama
+      - models:/app/static/ws/ollama
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ -d /root/.ollama ] && [ ! -L /root/.ollama ]; then
+          rmdir /root/.ollama
+        fi
+        if [ ! -L /root/.ollama ]; then
+          ln -s /app/static/ws/ollama /root/.ollama
+        fi
+        exec /bin/ollama serve
     healthcheck:
       test: ["CMD", "ollama", "list"]
       interval: 10s

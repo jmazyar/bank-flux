@@ -77,7 +77,10 @@
   },
   "ING": {
     "home": "https://www.ing.de/",
-    "logo": "ing.ico"
+    "logo": "ing.ico",
+    "market_homes": {
+      "ES": "https://www.ing.es/"
+    }
   },
   "MariBank": {
     "home": "https://www.maribank.sg/",
@@ -105,7 +108,10 @@
   },
   "Openbank by Santander": {
     "home": "https://www.openbank.de/",
-    "logo": "openbank-by-santander.png"
+    "logo": "openbank-by-santander.png",
+    "market_homes": {
+      "ES": "https://www.openbank.es/"
+    }
   },
   "Postbank": {
     "home": "https://www.postbank.de/",
@@ -154,5 +160,48 @@
   "norisbank": {
     "home": "https://www.norisbank.de/",
     "logo": "norisbank.png"
+  },
+  "CommBank": {
+    "home": "https://www.commbank.com.au/"
+  },
+  "Bankwest": {
+    "home": "https://www.bankwest.com.au/",
+    "logo": "bankwest.png"
+  },
+  "Macquarie Bank": {
+    "home": "https://www.macquarie.com.au/",
+    "logo": "macquarie-bank.png"
+  },
+  "Kiwibank": {
+    "home": "https://www.kiwibank.co.nz/",
+    "logo": "kiwibank.png"
+  },
+  "ASB": {
+    "home": "https://www.asb.co.nz/"
+  },
+  "AIB": {
+    "home": "https://aib.ie/"
+  },
+  "Bank of Ireland": {
+    "home": "https://personalbanking.bankofireland.com/",
+    "logo": "bank-of-ireland.png"
+  },
+  "Westpac NZ": {
+    "home": "https://www.westpac.co.nz/"
+  },
+  "ANZ New Zealand": {
+    "home": "https://www.anz.co.nz/"
+  },
+  "neon": {
+    "home": "https://www.neon-free.ch/en/",
+    "logo": "neon.png"
+  },
+  "PostFinance": {
+    "home": "https://www.postfinance.ch/en/private.html",
+    "logo": "postfinance.png"
+  },
+  "Swisscard": {
+    "home": "https://www.swisscard.ch/en/",
+    "logo": "swisscard.png"
   }
 }

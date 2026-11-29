@@ -1157,5 +1157,326 @@
         "url": "https://www.americanexpress.com/content/dam/amex/de/benefits/bedingungen/Payback_Card_Informationen.pdf"
       }
     ]
+  },
+  {
+    "id": "au-commbank-smart-access",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 4,
+      "monthly_deposit": 2000,
+      "min_balance": 0,
+      "fee_waiver": true,
+      "debit_cost": "Debit Mastercard included",
+      "atm": "Free withdrawals at CommBank ATMs"
+    },
+    "note": "The A$4 monthly fee can be waived with A$2,000 in eligible monthly deposits or under other eligibility rules."
+  },
+  {
+    "id": "au-bankwest-zero-platinum",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "apr": "18.99% p.a. ongoing purchase rate",
+      "cash": "3%, with a minimum of A$4",
+      "repayment": "Minimum or full statement balance",
+      "rewards": null
+    },
+    "note": "This is the Platinum card. The standard Zero Mastercard has different foreign transaction terms."
+  },
+  {
+    "id": "au-macquarie-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 5.5,
+      "ongoing": 5.5,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Withdraw or transfer available funds",
+      "protection": "Eligible deposits up to A$250,000 per account holder per institution",
+      "standard_rate_cap": 2000000,
+      "above_cap_rate": 4.85
+    },
+    "note": "The ongoing variable rate applies to the first A$2 million. The portion above that earns 4.85% p.a. The estimate excludes introductory rates."
+  },
+  {
+    "id": "nz-kiwibank-free-up",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "EFTPOS or Visa Debit available",
+      "atm": null
+    },
+    "note": "Some branch and service transactions carry fees."
+  },
+  {
+    "id": "nz-asb-visa-light",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": null,
+      "apr": "13.50% p.a. purchase interest",
+      "cash": null,
+      "repayment": null,
+      "rewards": null
+    },
+    "note": "Eligible purchases of NZ$1,000 or more can qualify for the separate Smart Rate offer."
+  },
+  {
+    "id": "nz-kiwibank-online-call",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 1.9,
+      "ongoing": 1.9,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Withdraw or transfer available funds",
+      "protection": null
+    },
+    "references": [
+      {
+        "label": "Online Call product",
+        "url": "https://www.kiwibank.co.nz/personal-banking/investments/savings-accounts/online-call/"
+      }
+    ]
+  },
+  {
+    "id": "es-openbank-current",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Open Debit free for the first account holder",
+      "atm": "Free at eligible Santander and Euro Automatic Cash ATMs in Spain"
+    }
+  },
+  {
+    "id": "es-openbank-open-credit",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": null,
+      "apr": null,
+      "cash": "3.90%, minimum €3.90, at eligible euro-area ATMs",
+      "repayment": "Full monthly payment or instalments",
+      "rewards": null
+    }
+  },
+  {
+    "id": "es-ing-cuenta-naranja",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0.3,
+      "ongoing": 0.3,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Withdraw or transfer available funds",
+      "protection": null
+    },
+    "note": "This is the standard rate. A separate rate can apply with a qualifying Cuenta NÓMINA."
+  },
+  {
+    "id": "ie-boi-personal-current",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 6,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Visa Debit available",
+      "atm": "Euro ATM withdrawals included",
+      "eu_payment": "0% additional issuer fee"
+    },
+    "note": "The €6 monthly maintenance fee includes standard euro card purchases."
+  },
+  {
+    "id": "ie-aib-click-visa",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 30,
+      "fx": null,
+      "apr": "9.11% variable purchase rate; 13.8% representative APR",
+      "cash": null,
+      "repayment": null,
+      "rewards": null
+    },
+    "note": "The €30 annual amount is government stamp duty. AIB charges no separate annual bank fee."
+  },
+  {
+    "id": "ie-boi-demand",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0.1,
+      "ongoing": 0.1,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Withdraw or transfer available funds",
+      "protection": null
+    },
+    "references": [
+      {
+        "label": "Account features",
+        "url": "https://personalbanking.bankofireland.com/save-and-invest/savings/instant-access-and-notice-accounts/demand-deposit-account/features-and-benefits/"
+      }
+    ]
+  },
+  {
+    "id": "au-commbank-netbank-saver",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 2.5,
+      "ongoing": 2.5,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "Transfer available funds to a linked account",
+      "protection": null
+    },
+    "note": "The estimate uses the standard rate effective 13 November 2026 and excludes introductory rates."
+  },
+  {
+    "id": "nz-westpac-everyday",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Debit card has no annual fee",
+      "atm": null
+    }
+  },
+  {
+    "id": "nz-westpac-fee-free",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "apr": "12.90% p.a. purchase interest",
+      "repayment": null,
+      "rewards": null,
+      "cash": null
+    }
+  },
+  {
+    "id": "nz-anz-serious-saver",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0.05,
+      "ongoing": 0.05,
+      "promo_months": 0,
+      "promo_cap": null,
+      "access": true,
+      "withdrawals": "One free withdrawal per month; NZ$5 for months with two or more",
+      "protection": null
+    },
+    "note": "The estimate uses the standard rate and excludes the premium earned by meeting savings conditions."
+  },
+  {
+    "id": "ie-boi-classic",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 30,
+      "fx": 2.25,
+      "apr": "16.12% variable purchase rate; 22.1% representative APR",
+      "repayment": null,
+      "rewards": null,
+      "cash": null,
+      "eu_payment": "0%"
+    },
+    "note": "The €30 annual amount is government stamp duty. The bank charges no separate annual fee."
+  },
+  {
+    "id": "nz-anz-go",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "Visa Debit available",
+      "atm": null,
+      "local_payment": "0%"
+    }
+  },
+  {
+    "id": "nz-anz-low-rate-visa",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "fx": 0,
+      "apr": null,
+      "repayment": null,
+      "cash": null,
+      "rewards": null
+    }
+  },
+  {
+    "id": "ch-neon-free",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false,
+      "debit_cost": "CHF 20 one-time card fee",
+      "atm": "CHF 2.50 at Swiss ATMs; 1.5% abroad",
+      "foreign_payment": "0.35%"
+    },
+    "note": "Hypothekarbank Lenzburg issues the debit card.",
+    "references": [
+      {
+        "label": "Cash withdrawal fees",
+        "url": "https://www.neon-free.ch/faq/wo-kann-ich-geld-abheben"
+      }
+    ]
+  },
+  {
+    "id": "ch-postfinance-smart",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "fee": 5,
+      "min_balance": 25000,
+      "fee_waiver": true,
+      "atm": "Free at PostFinance; CHF 2 at other Swiss banks"
+    },
+    "note": "The monthly package fee is waived with CHF 25,000 in invested assets, a PostFinance mortgage, or PostFinance life insurance."
+  },
+  {
+    "id": "ch-swisscard-cashback",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "card_type": "Credit",
+      "annual_fee": 0,
+      "rewards": "Up to 1% cashback"
+    },
+    "note": "The card pair includes an American Express card and a Visa or Mastercard."
+  },
+  {
+    "id": "ch-postfinance-savings",
+    "verified_at": "2026-11-29",
+    "terms": {
+      "rate": 0,
+      "ongoing": 0,
+      "promo_months": 0,
+      "access": true,
+      "withdrawals": "Up to CHF 100,000 per calendar year without notice. Three months’ notice above the limit. Ten free withdrawals per year, then CHF 8 each."
+    }
   }
 ]

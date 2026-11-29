@@ -34,7 +34,7 @@ for provider in PROVIDERS.values():
 def provider_metadata(offer, country):
     provider = PROVIDERS.get(offer["bank"], {})
     source = urlsplit(offer["url"])
-    home = provider.get("home", f"https://{source.netloc}/")
+    home = provider.get("market_homes", {}).get(country) or provider.get("home", f"https://{source.netloc}/")
     if offer["bank"] == "Standard Chartered" and country in ("SG", "HK"):
         home = f"https://www.sc.com/{country.lower()}/"
     logo = provider.get("logo")
@@ -60,7 +60,15 @@ class Handler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         if request.path in ASSETS:
             filename, mime = ASSETS[request.path]
-            self.respond((ROOT / "static" / filename).read_bytes(), mime)
+            asset = ROOT / "static" / filename
+            try:
+                if request.path.startswith("/logos/") and asset.resolve().parent != (workspace() / "logos").resolve():
+                    raise FileNotFoundError
+                body = asset.read_bytes()
+            except OSError:
+                self.send_json({"error": "Page not found"}, 404)
+            else:
+                self.respond(body, mime)
         elif request.path == "/api/health":
             with closing(connect()) as database:
                 database.execute("SELECT 1 FROM offers")

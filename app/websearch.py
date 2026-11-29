@@ -11,6 +11,11 @@ from workspace import workspace
 
 SEARCH_ENDPOINT = "https://api.search.brave.com/res/v1/web/search"
 MARKET_QUERIES = {
+    "AU": "Australia transaction accounts credit cards savings accounts fees interest bank",
+    "NZ": "New Zealand everyday accounts credit cards online savings interest fees",
+    "ES": "España cuenta corriente tarjeta crédito cuenta ahorro comisiones",
+    "CH": "Switzerland Privatkonto Kontogebühren Kreditkarte Jahresgebühr Sparkonto Zinsen Rückzugslimite",
+    "IE": "Ireland current account credit cards instant access savings fees rates",
     "DE": "Deutschland Girokonto Kreditkarte Tagesgeld Konditionen",
     "UK": "UK current account credit card easy access savings fees",
     "US": "US checking account credit card savings account rates fees",

@@ -8,6 +8,11 @@ from workspace import load_config
 
 ROOT = Path(__file__).resolve().parent
 COUNTRIES = {
+    "CH": {"name": "Switzerland", "currency": "CHF", "flag": "🇨🇭"},
+    "AU": {"name": "Australia", "currency": "AUD", "flag": "🇦🇺"},
+    "NZ": {"name": "New Zealand", "currency": "NZD", "flag": "🇳🇿"},
+    "ES": {"name": "Spain", "currency": "EUR", "flag": "🇪🇸"},
+    "IE": {"name": "Ireland", "currency": "EUR", "flag": "🇮🇪"},
     "DE": {"name": "Germany", "currency": "EUR", "flag": "🇩🇪"},
     "UK": {"name": "United Kingdom", "currency": "GBP", "flag": "🇬🇧"},
     "US": {"name": "United States", "currency": "USD", "flag": "🇺🇸"},

@@ -81,7 +81,12 @@ function estimatedInterest(terms) {
   const months = Number(byId("period").value);
   if (!balanceInput.validity.valid || !Number.isFinite(balance) || terms.rate == null || terms.promo_months == null) return null;
   if (terms.min_interest_balance != null && balance < terms.min_interest_balance) return 0;
-  if (terms.promo_months === 0) return balance * terms.rate * months / 1200;
+  if (terms.promo_months === 0) {
+    const rateBalance = Math.min(balance, terms.standard_rate_cap ?? balance);
+    const excess = balance - rateBalance;
+    if (excess > 0 && terms.above_cap_rate == null) return null;
+    return (rateBalance * terms.rate + excess * (terms.above_cap_rate ?? 0)) * months / 1200;
+  }
   if (terms.promo_cap == null) return null;
   const promoMonths = Math.min(terms.promo_months, months);
   const promoBalance = terms.promo_cap === 0 ? balance : Math.min(balance, terms.promo_cap);
@@ -99,7 +104,7 @@ function openDialog(title, content) {
 byId("method").addEventListener("click", () => openDialog("Methodology", [
   element("p", "Current accounts show the standard monthly fee before any waiver. Use the fee filter to find accounts with no monthly fee, a waivable fee, or a fixed fee. See offer details for qualifying balance, funding and eligibility rules."),
   element("p", "Cards are grouped by credit, charge or debit. Purchase APR and cash withdrawal terms can differ. Select Details to see the available terms."),
-  element("p", "Purchase columns show card issuer fees. Germany and France show fees for euro purchases in the EU/EEA. The other markets show fees for domestic purchases in their local currency. Foreign-currency fees apply when the purchase currency differs from the account or card billing currency. ATM charges are shown separately."),
+  element("p", "Purchase columns show card issuer fees. Euro-area markets show fees for euro purchases in the EU/EEA. The other markets show fees for domestic purchases in their local currency. Foreign-currency fees apply when the purchase currency differs from the account or card billing currency. ATM charges are shown separately."),
   element("p", "Savings estimates use simple interest before tax, with a constant balance and unchanged rates. The introductory rate applies up to its duration and cap. Any remaining balance and time use the ongoing rate. A dash indicates missing information."),
   element("p", "The update service checks configured provider documents. Offers expire when their source cannot confirm the terms or the last verification falls outside the freshness window."),
 ]));
@@ -365,7 +370,9 @@ async function refreshSources(enqueue) {
 
 try {
   markets = await getJSON("/api/markets");
-  market.replaceChildren(...Object.entries(markets).map(([code, country]) => new Option(country.name, code)));
+  const sortedMarkets = Object.entries(markets).sort(([, first], [, second]) =>
+    first.name.localeCompare(second.name, "en"));
+  market.replaceChildren(...sortedMarkets.map(([code, country]) => new Option(country.name, code)));
   market.value = Object.hasOwn(markets, params.get("country")) ? params.get("country") : "DE";
   market.addEventListener("change", () => update());
   document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {

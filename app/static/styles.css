@@ -96,6 +96,8 @@ th:first-child, td:first-child { padding-left: 16px; }
 .provider { display: flex; align-items: center; gap: 11px; min-width: 180px; }
 .provider strong, .provider small { display: block; }
 .provider small { margin-top: 3px; color: var(--muted); font-size: .82rem; }
+.offer-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.provider-logo { display: block; width: 34px; height: 34px; flex: none; object-fit: contain; background: white; border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
 .provider-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; font-size: .83rem; font-weight: 750; background: #e4f1e7; color: #165e42; flex: none; }
 tr:nth-child(2n) .provider-mark { background: #e9edf8; color: #3c4d80; }
 tr:nth-child(3n) .provider-mark { background: #f2eaf4; color: #704c76; }

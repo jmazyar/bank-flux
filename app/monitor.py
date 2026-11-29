@@ -14,16 +14,26 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
-from banks import seed_providers, sync_directories
+from banks import download, seed_providers, sync_directories
+from discovery import discover_products, save_bank_snapshots
+from workspace import initialize_workspace, load_config
+from websearch import condition_urls, search_enabled, searched_products
 from catalog import COUNTRIES, FIELDS, REQUIRED, ROOT, connect, payment_fees
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 OLLAMA = "http://ollama:11434/api"
+MODEL_REVISION = ""
+CHECK_POLICY_VERSION = 1
 
 
 class HTTPSOnly(HTTPRedirectHandler):
+    def __init__(self, restricted_host=None):
+        self.restricted_host = restricted_host
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if urlsplit(newurl).scheme != "https":
+        if urlsplit(newurl).scheme != "https" or (
+            self.restricted_host and urlsplit(newurl).netloc != self.restricted_host
+        ):
             raise ValueError("Source redirected away from HTTPS")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -56,7 +66,7 @@ def now():
 
 
 def sources():
-    items = json.loads((ROOT / "sources.json").read_text())
+    items = load_config("sources.json")
     ids = set()
     for source in items:
         if source["id"] in ids or source["country"] not in COUNTRIES or source["category"] not in FIELDS:
@@ -68,8 +78,8 @@ def sources():
     return items
 
 
-def fetch_source(url):
-    opener = build_opener(HTTPSOnly())
+def fetch_source(url, restricted_host=None):
+    opener = build_opener(HTTPSOnly(restricted_host))
     with opener.open(Request(url, headers={"User-Agent": "BankFlux/1.0 (public product terms monitor)"}), timeout=30) as response:
         body = response.read(MAX_SOURCE_BYTES + 1)
         content_type = response.headers.get_content_type()
@@ -101,7 +111,7 @@ def ollama(path, payload, timeout):
         return json.load(response)
 
 
-def extract(source, text, model):
+def extract(source, text, model, database=None):
     fields = FIELDS[source["category"]]
     quote = {"type": ["string", "null"]}
     schema = {
@@ -143,11 +153,24 @@ cash advance, merchant conversion, or bank transfer charges for card purchases.
 Prefer current standard terms and disregard expired promotions.
 Document:
 {text[:32000]}"""
-    result = ollama("generate", {
+    payload = {
         "model": model, "prompt": prompt, "format": schema, "stream": False,
         "options": {"temperature": 0, "num_ctx": 16384},
-    }, 300)
-    return json.loads(result["response"])
+    }
+    key = hashlib.sha256(json.dumps([MODEL_REVISION, source["url"], payload], sort_keys=True).encode()).hexdigest()
+    if database is not None:
+        cached = database.execute("SELECT payload FROM extractions WHERE cache_key = ?", (key,)).fetchone()
+        if cached:
+            return json.loads(cached["payload"])
+    result = json.loads(ollama("generate", payload, 300)["response"])
+    if database is not None and isinstance(result, dict) and all(
+        isinstance(result.get(key), dict) and set(result[key]) == set(fields)
+        for key in ("terms", "evidence")
+    ):
+        with database:
+            database.execute("INSERT OR IGNORE INTO extractions VALUES (?, ?, ?)",
+                             (key, json.dumps(result, ensure_ascii=False), now()))
+    return result
 
 
 def supports_number(value, quote, field):
@@ -181,7 +204,7 @@ def supports_number(value, quote, field):
     return field in signals and bool(re.search(signals[field], text))
 
 
-def validate(source, result, text):
+def validate(source, result, text, *, complete=True):
     category = source["category"]
     terms = result["terms"]
     evidence = result["evidence"]
@@ -203,11 +226,11 @@ def validate(source, result, text):
         if kind == "number" and not supports_number(value, normalize(quote), field):
             raise ValueError(f"Provider excerpt does not substantiate {field}")
     missing = [field for field in REQUIRED[category] if terms[field] is None]
-    if missing:
+    if complete and missing:
         raise ValueError(f"Missing required terms: {', '.join(missing)}")
-    if category == "cards" and terms["card_type"] not in ("credit", "charge", "debit"):
+    if category == "cards" and terms["card_type"] not in (None, "credit", "charge", "debit"):
         raise ValueError("Unsupported card type")
-    if category == "savings":
+    if complete and category == "savings":
         months = terms["promo_months"]
         if not months == int(months) or months > 120 or any(
             terms[key] is not None and terms[key] > 100 for key in ("rate", "ongoing")
@@ -249,18 +272,125 @@ def check_payment_fees(database, source, document):
         save_check(database, "payments:" + source["id"], None, status)
 
 
-def check_source(database, source, model):
+def missing_columns(source, terms):
+    missing = []
+    euro_market = COUNTRIES[source["country"]]["currency"] == "EUR"
+    for field in FIELDS[source["category"]]:
+        if field == ("local_payment" if euro_market else "eu_payment"):
+            continue
+        if field == "promo_cap" and terms.get("promo_months") == 0:
+            continue
+        if terms.get(field) is None:
+            missing.append(field)
+    return missing
+
+
+def research_terms(source, primary, model, missing, references=(), *, complete, use_search, database=None):
+    documents = [(source["url"], primary[:15000])]
+    for url in condition_urls(source, missing, references, download, use_search):
+        try:
+            text = fetch_source(url, restricted_host=urlsplit(source["url"]).netloc)
+            if text != primary:
+                documents.append((url, text[:7000]))
+        except (ValueError, OSError, subprocess.SubprocessError):
+            continue
+    if len(documents) == 1:
+        return None
+    combined = "\n".join(f"Provider document {index}: {text}" for index, (_, text) in enumerate(documents, 1))
+    offer = validate(source, extract(source, combined, model, database), combined, complete=complete)
+    evidence_urls = {}
+    for field, quote in offer["evidence"].items():
+        if not quote:
+            continue
+        url = next((url for url, text in documents if normalize(quote) in text), None)
+        if url is None:
+            raise ValueError(f"No provider document supports {field}")
+        evidence_urls[field] = url
+    return dict(offer, evidence_urls=evidence_urls)
+
+
+def research_missing(source, document, model, offer, database=None):
+    missing = missing_columns(source, offer["terms"])
+    if not missing:
+        return
+    previous = offer.pop("column_conditions", None)
+    try:
+        found = research_terms(source, document, model, missing, offer.get("references", ()),
+                               complete=False, use_search=True, database=database)
+        if not found:
+            return
+        if any(offer["terms"].get(field) is not None and value is not None
+               and value != offer["terms"][field] for field, value in found["terms"].items()):
+            return
+        terms = {field: found["terms"][field] for field in missing if found["terms"].get(field) is not None}
+        if terms:
+            offer["column_conditions"] = {
+                "checked_at": now(), "terms": terms,
+                "evidence": {field: found["evidence"][field] for field in terms},
+                "urls": {field: found["evidence_urls"][field] for field in terms},
+            }
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as error:
+        print(f'{source["id"]} supplemental conditions: {error}')
+        # Temporary transport failures leave previously verified evidence to expire normally.
+        if isinstance(error, OSError) and previous:
+            offer["column_conditions"] = previous
+
+
+def recent_seconds():
+    minutes = max(0, int(os.getenv("BANK_FLUX_RECHECK_MINUTES", "360")))
+    freshness = max(1, int(os.getenv("BANK_FLUX_FRESHNESS_HOURS", "48"))) * 3600
+    return min(minutes * 60, freshness // 2)
+
+
+def recent(timestamp, maximum_age):
+    return bool(timestamp and time.time() - datetime.fromisoformat(timestamp).timestamp() < maximum_age)
+
+
+def source_version(source, model):
+    metadata = [CHECK_POLICY_VERSION, model, MODEL_REVISION, search_enabled(),
+                source, FIELDS[source["category"]], payment_fees().get(source["id"])]
+    return hashlib.sha256(json.dumps(metadata, sort_keys=True).encode()).hexdigest()
+
+
+def remember_source(database, source_id, version, status, researched_at=None):
+    database.execute("""
+        INSERT INTO source_work VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(source_id) DO UPDATE SET version = excluded.version, status = excluded.status,
+            checked_at = excluded.checked_at, researched_at = excluded.researched_at
+    """, (source_id, version, status, now(), researched_at))
+
+
+def check_source(database, source, model, research=False, force=False):
     source_id = source["id"]
+    version = source_version(source, model)
+    work = database.execute("SELECT * FROM source_work WHERE source_id = ? AND version = ?",
+                            (source_id, version)).fetchone()
+    window = recent_seconds()
+    if not force and work and work["status"] == "verified" and recent(work["checked_at"], window):
+        if not research or recent(work["researched_at"], window):
+            print(f"{source_id}: reused recent verification")
+            return "reused"
+    if not force and work and work["status"] == "unconfirmed" and recent(work["checked_at"], min(window, 900)):
+        return "unconfirmed"
     digest = None
     try:
-        text = fetch_source(source["url"])
-        digest = hashlib.sha256((json.dumps(source, sort_keys=True) + text).encode()).hexdigest()
+        if source_id.startswith("discovered-"):
+            text = fetch_source(source["url"], restricted_host=urlsplit(source["url"]).netloc)
+        else:
+            text = fetch_source(source["url"])
+        digest = hashlib.sha256((version + text).encode()).hexdigest()
+        last_work = database.execute("SELECT version FROM source_work WHERE source_id = ?", (source_id,)).fetchone()
+        legacy_digest = None
+        if last_work is None:
+            legacy_digest = hashlib.sha256((json.dumps(source, sort_keys=True) + text).encode()).hexdigest()
         previous = database.execute("SELECT * FROM checks WHERE source_id = ?", (source_id,)).fetchone()
         published = database.execute("SELECT payload FROM offers WHERE id = ?", (source_id,)).fetchone()
         previous_offer = json.loads(published["payload"]) if published else None
         # Explicit source excerpts pin the verified terms for supported products.
         # A changed excerpt must pass extraction and validation before publication.
-        same_document = previous and previous["digest"] == digest and previous["status"] == "verified"
+        same_document = previous and previous["status"] == "verified" and (
+            previous["digest"] == digest or (legacy_digest and previous["digest"] == legacy_digest)
+        )
         anchors = source.get("confirmation", [])
         if previous_offer and same_document:
             offer = previous_offer
@@ -272,28 +402,73 @@ def check_source(database, source, model):
         else:
             if anchors and previous_offer:
                 raise ValueError("The provider text no longer matches the published terms")
-            offer = validate(source, extract(source, text, model), text)
+            try:
+                offer = validate(source, extract(source, text, model, database), text)
+            except ValueError:
+                offer = research_terms(source, text, model, missing_columns(source, {}), complete=True,
+                                       use_search=research, database=database)
+                if offer is None:
+                    raise
+                digest = None
             if previous_offer and previous_offer["terms"] == offer["terms"]:
                 offer = {**previous_offer, **offer}
+        researched_at = work["researched_at"] if work and same_document else None
+        if research:
+            research_missing(source, text, model, offer, database)
+            researched_at = now()
         with database:
             publish(database, source_id, source["country"], source["category"],
                     json.dumps(offer, ensure_ascii=False, sort_keys=True))
             save_check(database, source_id, digest, "verified")
         check_payment_fees(database, source, text)
+        with database:
+            remember_source(database, source_id, version, "verified", researched_at)
         print(f"{source_id}: verified")
         return "verified"
     except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as error:
         with database:
             save_check(database, source_id, digest, "unconfirmed", str(error)[:500])
+            remember_source(database, source_id, version, "unconfirmed")
         print(f"{source_id}: {error}")
         return "unconfirmed"
 
 
-def scan(model, selected):
+def scan(model, selected, research=False, force=False):
     database_file = Path(os.getenv("BANK_FLUX_DB", str(ROOT / "offers.sqlite")))
     with database_file.with_suffix(".scan.lock").open("a") as lock, closing(connect()) as database:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return [check_source(database, source, model) for source in selected]
+        return [check_source(database, source, model, research=research, force=force) for source in selected]
+
+
+def prepare_sources(database, search=False):
+    configured = sources()
+    sync_directories(database)
+    discovered = discover_products(configured, download)
+    if search:
+        discovered += searched_products(configured + discovered)
+    selected = configured + discovered
+    seed_providers(database, selected)
+    save_bank_snapshots(database)
+    return selected
+
+
+def refresh_all(database, model, requested_at):
+    selected = prepare_sources(database, search=True)
+    summary = {"web_search": search_enabled(), "total": len(selected), "processed": 0, "verified": 0, "reused": 0, "unconfirmed": 0}
+    for source in selected:
+        [status] = scan(model, [source], research=True)
+        summary[status] += 1
+        summary["processed"] += 1
+        with database:
+            database.execute("""
+                UPDATE refresh_requests SET result = ?
+                WHERE country = 'ALL' AND category = 'all' AND requested_at = ?
+            """, (json.dumps(summary), requested_at))
+    with database:
+        database.execute("""
+            UPDATE refresh_requests SET completed_at = ?, result = ?
+            WHERE country = 'ALL' AND category = 'all' AND requested_at = ?
+        """, (int(time.time()), json.dumps(summary), requested_at))
 
 
 def watch(model, interval):
@@ -301,52 +476,54 @@ def watch(model, interval):
     scheduled = []
     with closing(connect()) as database:
         while True:
-            current_sources = sources()
-            if not scheduled and time.monotonic() >= next_scan:
-                seed_providers(database, current_sources)
-                sync_directories(database)
-                scheduled = current_sources
-                next_scan = time.monotonic() + interval
             request = database.execute("""
-                SELECT country, category, requested_at FROM refresh_requests
-                WHERE completed_at IS NULL ORDER BY requested_at, country, category LIMIT 1
+                SELECT requested_at FROM refresh_requests
+                WHERE country = 'ALL' AND category = 'all' AND completed_at IS NULL
             """).fetchone()
             if request:
-                selected = [source for source in current_sources
-                            if source["country"] == request["country"] and source["category"] == request["category"]]
-                results = scan(model, selected)
-                summary = {status: results.count(status) for status in set(results)}
-                with database:
-                    database.execute("""
-                        UPDATE refresh_requests SET completed_at = ?, result = ?
-                        WHERE country = ? AND category = ? AND requested_at = ?
-                    """, (int(time.time()), json.dumps(summary), request["country"],
-                          request["category"], request["requested_at"]))
+                refresh_all(database, model, request["requested_at"])
+                scheduled = []
+                next_scan = time.monotonic() + interval
             elif scheduled:
                 scan(model, [scheduled.pop(0)])
+            elif time.monotonic() >= next_scan:
+                scheduled = prepare_sources(database)
+                next_scan = time.monotonic() + interval
             else:
                 time.sleep(5)
 
 
 if __name__ == "__main__":
+    initialize_workspace()
     parser = argparse.ArgumentParser()
     subcommands = parser.add_subparsers(dest="command", required=True)
     subcommands.add_parser("watch")
     subcommands.add_parser("scan").add_argument("--source")
     subcommands.add_parser("status")
+    subcommands.add_parser("discover")
     args = parser.parse_args()
-    if args.command == "status":
+    if args.command == "discover":
+        with closing(connect()) as database:
+            print(f"{len(prepare_sources(database, search=True))} provider documents ready to check")
+    elif args.command == "status":
         with closing(connect()) as database:
             for check in database.execute("SELECT * FROM checks ORDER BY source_id"):
                 print(json.dumps(dict(check), ensure_ascii=False))
     else:
         model = os.getenv("BANK_FLUX_MODEL", "qwen2.5:3b")
         ollama("pull", {"model": model, "stream": False}, 1800)
+        try:
+            with urlopen(f"{OLLAMA}/tags", timeout=15) as response:
+                models = json.load(response).get("models", [])
+                MODEL_REVISION = next((entry.get("digest", "") for entry in models
+                                       if entry.get("name") in (model, model + ":latest")), "")
+        except (OSError, ValueError):
+            pass
         if args.command == "scan":
             selected = [source for source in sources() if args.source in (None, source["id"])]
             if not selected:
                 raise SystemExit("No matching source")
-            scan(model, selected)
+            scan(model, selected, force=True)
         else:
             interval = max(60, int(os.getenv("BANK_FLUX_INTERVAL", "86400")))
             watch(model, interval)

@@ -3,13 +3,18 @@ import os
 import time
 from datetime import datetime, timedelta, timezone
 from contextlib import closing
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from banks import seed_providers
+from workspace import initialize_workspace, load_config, workspace
 from catalog import COUNTRIES, FIELDS, ROOT, connect, eligible, payment_fees, seed_verified_offers
 
 FRESHNESS_HOURS = max(1, int(os.getenv("BANK_FLUX_FRESHNESS_HOURS", "48")))
+
+initialize_workspace()
+PROVIDERS = load_config("providers.json")
 
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -17,6 +22,24 @@ ASSETS = {
     "/favicon.png": ("favicon.png", "image/png"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }
+
+IMAGE_TYPES = {"png": "image/png", "ico": "image/x-icon", "jpg": "image/jpeg", "webp": "image/webp"}
+for provider in PROVIDERS.values():
+    if name := provider.get("logo"):
+        asset = Path(name)
+        if asset.name == name and asset.suffix.lstrip(".") in IMAGE_TYPES:
+            ASSETS["/logos/" + name] = (workspace() / "logos" / asset, IMAGE_TYPES[asset.suffix.lstrip(".")])
+
+
+def provider_metadata(offer, country):
+    provider = PROVIDERS.get(offer["bank"], {})
+    source = urlsplit(offer["url"])
+    home = provider.get("home", f"https://{source.netloc}/")
+    if offer["bank"] == "Standard Chartered" and country in ("SG", "HK"):
+        home = f"https://www.sc.com/{country.lower()}/"
+    logo = provider.get("logo")
+    return {"bank_website": home, "bank_logo": f"/logos/{logo}" if logo else None}
+
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -49,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
         elif request.path == "/api/offers":
             self.offers(parse_qs(request.query))
         elif request.path == "/api/refresh":
-            self.refresh(parse_qs(request.query))
+            self.refresh()
         else:
             self.send_json({"error": "Page not found"}, 404)
 
@@ -60,28 +83,23 @@ class Handler(BaseHTTPRequestHandler):
         elif self.headers.get("X-Bank-Flux") != "refresh":
             self.send_json({"error": "Invalid refresh request"}, 400)
         else:
-            self.refresh(parse_qs(request.query), enqueue=True)
+            self.refresh(enqueue=True)
 
-    def refresh(self, query, enqueue=False):
-        country = query.get("country", [""])[0]
-        category = query.get("category", [""])[0]
-        if country not in COUNTRIES or category not in FIELDS:
-            self.send_json({"error": "Invalid country or category"}, 400)
-            return
+    def refresh(self, enqueue=False):
         timestamp = int(time.time())
         with closing(connect()) as database, database:
             if enqueue:
                 database.execute("""
                     INSERT INTO refresh_requests (country, category, requested_at)
-                    VALUES (?, ?, ?)
+                    VALUES ('ALL', 'all', ?)
                     ON CONFLICT(country, category) DO UPDATE
                     SET requested_at = excluded.requested_at, completed_at = NULL, result = NULL
                     WHERE refresh_requests.completed_at <= ?
-                """, (country, category, timestamp, timestamp - 900))
+                """, (timestamp, timestamp - 900))
             row = database.execute("""
                 SELECT requested_at, completed_at, result FROM refresh_requests
-                WHERE country = ? AND category = ?
-            """, (country, category)).fetchone()
+                WHERE country = 'ALL' AND category = 'all'
+            """).fetchone()
         self.send_json(dict(row) if row else {}, 202 if enqueue and row["completed_at"] is None else 200)
 
     def banks(self, query):
@@ -91,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         with closing(connect()) as database:
             rows = database.execute("""
-                SELECT name, kind, origin, source_url, recorded_at FROM banks
+                SELECT name, kind, origin, recorded_at FROM banks
                 WHERE country = ? ORDER BY origin DESC, name COLLATE NOCASE
             """, (country,)).fetchall()
         self.send_json({"country": country, "institutions": [dict(row) for row in rows]})
@@ -118,6 +136,14 @@ class Handler(BaseHTTPRequestHandler):
         cutoff = datetime.now(timezone.utc) - timedelta(hours=FRESHNESS_HOURS)
         for row in rows:
             offer = json.loads(row["payload"])
+            offer.pop("confirmation", None)
+            researched = offer.pop("column_conditions", None)
+            if researched and datetime.fromisoformat(researched["checked_at"]) >= cutoff:
+                for field, value in researched["terms"].items():
+                    if offer["terms"].get(field) is None:
+                        offer["terms"][field] = value
+                        offer.setdefault("evidence", {})[field] = researched["evidence"][field]
+                        offer.setdefault("evidence_urls", {})[field] = researched["urls"][field]
             supplemental = payment_fees().get(row["id"])
             if supplemental and row["payment_status"] in (None, "verified"):
                 date = row["payment_checked_at"] or supplemental["verified_at"]
@@ -130,13 +156,13 @@ class Handler(BaseHTTPRequestHandler):
                     offer["references"] = [*offer.get("references", []),
                                            {"label": "Card payment fees", "url": supplemental["url"]}]
             if eligible(category, offer["terms"]):
-                offers.append(dict(offer, verified_at=row["verified_at"]))
+                offers.append(dict(offer, **provider_metadata(offer, country), verified_at=row["verified_at"]))
         self.send_json({"offers": offers})
 
 
 if __name__ == "__main__":
     with closing(connect()) as database:
-        seed_providers(database, json.loads((ROOT / "sources.json").read_text()))
+        seed_providers(database, load_config("sources.json"))
         seed_verified_offers(database)
     with ThreadingHTTPServer(("0.0.0.0", 8080), Handler) as server:
         print("Bank Flux is listening on port 8080")

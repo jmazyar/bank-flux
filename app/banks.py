@@ -1,17 +1,17 @@
 import csv
 import io
 import json
+import time
 from contextlib import closing
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import urlopen
 
-from catalog import COUNTRIES, ROOT, connect
+from catalog import COUNTRIES, connect
+from discovery import list_max_age
+from workspace import load_config
 
-BUNDESBANK = "https://www.bundesbank.de/de/aufgaben/unbarer-zahlungsverkehr/serviceangebot/bankleitzahlen/download-bankleitzahlen-602592"
-HKMA = "https://api.hkma.gov.hk/public/bank-svf-info/register-ais-lros"
-DIRECTORIES = {"DE": BUNDESBANK, "HK": HKMA}
 MAX_DOWNLOAD = 8 * 1024 * 1024
 
 
@@ -37,13 +37,14 @@ def download(url):
 
 
 def german_directory():
+    index = load_config("registries.json")["DE"]
     links = DownloadLinks()
-    links.feed(download(BUNDESBANK).decode("utf-8"))
-    urls = {urljoin(BUNDESBANK, href) for href in links.paths}
+    links.feed(download(index).decode("utf-8"))
+    urls = {urljoin(index, href) for href in links.paths}
     if len(urls) != 1:
         raise ValueError("Could not identify the current Bundesbank CSV")
     url = urls.pop()
-    if urlsplit(url).netloc != urlsplit(BUNDESBANK).netloc or urlsplit(url).scheme != "https":
+    if urlsplit(url).netloc != urlsplit(index).netloc or urlsplit(url).scheme != "https":
         raise ValueError("Unexpected Bundesbank CSV host")
     content = download(url).decode("cp1252")
     records = {}
@@ -59,10 +60,11 @@ def german_directory():
 
 
 def hong_kong_directory():
+    index = load_config("registries.json")["HK"]
     records = {}
     offset = 0
     for _ in range(20):
-        url = HKMA + "?" + urlencode({"lang": "en", "offset": offset})
+        url = index + "?" + urlencode({"lang": "en", "offset": offset})
         page = json.loads(download(url))["result"]["records"]
         if not page:
             break
@@ -80,13 +82,36 @@ def hong_kong_directory():
     return records
 
 
+def us_directory():
+    index = load_config("registries.json")["US"]
+    records = {}
+    offset = 0
+    for _ in range(20):
+        params = urlencode({"filters": "ACTIVE:1", "fields": "CERT,NAME", "limit": 1000,
+                            "offset": offset, "sort_by": "CERT", "sort_order": "ASC"})
+        result = json.loads(download(index + "?" + params))
+        page = result["data"]
+        for item in page:
+            row = item["data"]
+            records[str(row["CERT"])] = (row["NAME"], "FDIC-insured institution")
+        offset += len(page)
+        if len(page) < 1000:
+            break
+    else:
+        raise ValueError("FDIC pagination did not finish")
+    if len(records) < 1000 or len(records) != result["meta"]["total"]:
+        raise ValueError("Incomplete FDIC directory")
+    return records
+
+
 def save_directory(database, country, records):
     timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    index = load_config("registries.json")[country]
     with database:
         database.execute("DELETE FROM banks WHERE country = ? AND origin = 'registry'", (country,))
         database.executemany(
             "INSERT INTO banks VALUES (?, ?, ?, ?, ?, ?, ?)",
-            ((country, "registry", key, name, kind, DIRECTORIES[country], timestamp)
+            ((country, "registry", key, name, kind, index, timestamp)
              for key, (name, kind) in records.items()),
         )
 
@@ -106,8 +131,13 @@ def seed_providers(database, sources):
         )
 
 
-def sync_directories(database):
-    for country, fetch in (("DE", german_directory), ("HK", hong_kong_directory)):
+def sync_directories(database, force=False):
+    for country, fetch in (("DE", german_directory), ("HK", hong_kong_directory), ("US", us_directory)):
+        last_refresh = database.execute("""
+            SELECT MAX(recorded_at) FROM banks WHERE country = ? AND origin = 'registry'
+        """, (country,)).fetchone()[0]
+        if not force and last_refresh and time.time() - datetime.fromisoformat(last_refresh).timestamp() < list_max_age():
+            continue
         try:
             records = fetch()
             save_directory(database, country, records)
@@ -118,5 +148,5 @@ def sync_directories(database):
 
 if __name__ == "__main__":
     with closing(connect()) as database:
-        seed_providers(database, json.loads((ROOT / "sources.json").read_text()))
-        sync_directories(database)
+        seed_providers(database, load_config("sources.json"))
+        sync_directories(database, force=True)

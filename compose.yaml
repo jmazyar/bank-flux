@@ -5,6 +5,7 @@ x-app: &app
   image: bank-flux:local
   volumes:
     - comparisons:/data
+    - ws:/app/static/ws
 
 services:
   web:
@@ -28,9 +29,10 @@ services:
     environment:
       BANK_FLUX_MODEL: "${BANK_FLUX_MODEL:-qwen2.5:3b}"
       BANK_FLUX_INTERVAL: "${BANK_FLUX_INTERVAL:-86400}"
-    volumes:
-      - comparisons:/data
-      - ./app/sources.json:/app/sources.json:ro
+      BRAVE_SEARCH_API_KEY: "${BRAVE_SEARCH_API_KEY:-}"
+      BANK_FLUX_RECHECK_MINUTES: "${BANK_FLUX_RECHECK_MINUTES:-360}"
+      BANK_FLUX_FRESHNESS_HOURS: "${BANK_FLUX_FRESHNESS_HOURS:-48}"
+      BANK_FLUX_LIST_MAX_AGE_HOURS: "${BANK_FLUX_LIST_MAX_AGE_HOURS:-168}"
     depends_on:
       ollama:
         condition: service_healthy
@@ -50,3 +52,4 @@ services:
 volumes:
   comparisons:
   models:
+  ws:

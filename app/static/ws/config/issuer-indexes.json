@@ -1,0 +1,79 @@
+[
+  {
+    "country": "DE",
+    "bank": "easybank",
+    "category": "cards",
+    "url": "https://www.easybank.de/easybank-de/kreditkarten",
+    "product_path": "/easybank-de/kreditkarten/(?:easybank-kreditkarte|kreditkarte-gold|kreditkarte-platinum)"
+  },
+  {
+    "country": "UK",
+    "bank": "Nationwide",
+    "category": "checking",
+    "url": "https://www.nationwide.co.uk/current-accounts",
+    "product_path": "/current-accounts/(?:flexaccount|flexbasic|flexdirect|flexplus)"
+  },
+  {
+    "country": "US",
+    "bank": "Capital One",
+    "category": "cards",
+    "url": "https://www.capitalone.com/credit-cards/",
+    "product_path": "/credit-cards/(?:quicksilver|savor|venture|ventureone|venture-x|platinum|quicksilverone)"
+  },
+  {
+    "country": "FR",
+    "bank": "BoursoBank",
+    "category": "cards",
+    "url": "https://www.boursobank.com/banque",
+    "product_path": "/banque/carte-bancaire-(?:gratuite-welcome|gratuite-ultim|metal)"
+  },
+  {
+    "country": "CA",
+    "bank": "TD Canada Trust",
+    "category": "checking",
+    "url": "https://www.td.com/ca/en/personal-banking/products/bank-accounts/chequing-accounts",
+    "product_path": "/ca/en/personal-banking/products/bank-accounts/chequing-accounts/[^/]+"
+  },
+  {
+    "country": "SG",
+    "bank": "UOB",
+    "category": "checking",
+    "url": "https://www.uob.com.sg/personal/save/everyday-accounts/one-account.page",
+    "product_path": "/personal/save/everyday-accounts/(?!index\\.page$)[a-z0-9-]+\\.page"
+  },
+  {
+    "country": "SG",
+    "bank": "DBS",
+    "category": "cards",
+    "url": "https://www.dbs.com.sg/personal/cards/credit-cards/default.page",
+    "product_path": "/personal/cards/credit-cards/(?!default\\.page$)[a-z0-9-]+"
+  },
+  {
+    "country": "UK",
+    "bank": "Monzo",
+    "category": "savings",
+    "url": "https://monzo.com/savings-isas",
+    "product_path": "/savings-isas/(?:instant-access|select-access)"
+  },
+  {
+    "country": "US",
+    "bank": "Capital One",
+    "category": "savings",
+    "url": "https://www.capitalone.com/bank/savings-accounts/",
+    "product_path": "/bank/savings-accounts/online-performance-savings-account"
+  },
+  {
+    "country": "HK",
+    "bank": "HSBC",
+    "category": "cards",
+    "url": "https://www.hsbc.com.hk/credit-cards/",
+    "product_path": "/credit-cards/products/[a-z0-9-]+"
+  },
+  {
+    "country": "HK",
+    "bank": "HSBC",
+    "category": "checking",
+    "url": "https://www.hsbc.com.hk/accounts/",
+    "product_path": "/accounts/products/(?:one|premier|personal-integrated-account)"
+  }
+]

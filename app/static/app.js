@@ -128,7 +128,11 @@ function showOffer(offer, estimate) {
   const content = [element("p", offer.name)];
   if (offer.verified_at) {
     const date = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"}).format(new Date(offer.verified_at));
-    content.push(element("p", `Last verified ${date}`), sourceLink(offer.url, "Provider terms"));
+    content.push(element("p", `Last verified ${date}`));
+    const links = element("div", null, "offer-links");
+    if (offer.bank_website) links.append(sourceLink(offer.bank_website, "Visit bank website"));
+    links.append(sourceLink(offer.url, "Provider terms"));
+    content.push(links);
     if (offer.note) content.push(element("p", offer.note));
     if (offer.references?.length) {
       const references = element("ul");
@@ -150,7 +154,12 @@ function showOffer(offer, estimate) {
     const details = element("details");
     const evidence = element("dl");
     for (const [field, label] of [...comparisonColumns(config), ...config.extra]) {
-      if (offer.evidence[field]) evidence.append(element("dt", label), element("dd", offer.evidence[field]));
+      if (offer.evidence[field]) {
+        const description = element("dd", offer.evidence[field]);
+        const url = offer.evidence_urls?.[field];
+        if (url) description.append(document.createTextNode(" "), sourceLink(url, "Source"));
+        evidence.append(element("dt", label), description);
+      }
     }
     details.append(element("summary", "Source excerpts"), evidence);
     content.push(details);
@@ -165,7 +174,19 @@ function providerCell(offer) {
   initial.setAttribute("aria-hidden", "true");
   const label = element("div");
   label.append(element("strong", offer.bank), element("small", offer.name));
-  row.append(initial, label);
+  if (offer.bank_logo) {
+    const logo = element("img", null, "provider-logo");
+    logo.alt = "";
+    logo.width = 34;
+    logo.height = 34;
+    logo.loading = "lazy";
+    logo.addEventListener("error", () => logo.replaceWith(initial), {once: true});
+    logo.src = offer.bank_logo;
+    row.append(logo);
+  } else {
+    row.append(initial);
+  }
+  row.append(label);
   cell.append(row);
   return cell;
 }
@@ -190,11 +211,13 @@ function renderRows() {
   const cardTypes = category === "cards" ? selectedFilters("card-type") : [];
   const accountFees = category === "checking" ? selectedFilters("account-fee") : [];
   const payment = marketPayment(markets?.[market.value]?.currency);
+  const noAnnualFee = category === "cards" && byId("no-annual-fee").checked;
   const noMarketFee = category !== "savings" && byId("no-market-fee").checked;
   const noForeignFee = category !== "savings" && byId("no-fx-fee").checked;
   const matching = offers.filter(({bank, name, terms}) => `${bank} ${name}`.toLocaleLowerCase().includes(search)
     && (!cardTypes.length || cardTypes.includes(terms.card_type))
     && (!accountFees.length || accountFees.includes(accountFeeType(terms)))
+    && (!noAnnualFee || terms.annual_fee === 0)
     && (!noMarketFee || hasNoPurchaseFee(terms[payment.field]))
     && (!noForeignFee || hasNoPurchaseFee(category === "cards" ? terms.fx : terms.foreign_payment)));
   const rows = matching.map(offer => ({
@@ -265,11 +288,9 @@ function showLatestVerification() {
   }
 }
 
-const sourceMessage = "Open an offer for its provider terms and verification date.";
 let refreshPoll;
 
-async function update(resetRefresh = true) {
-  if (resetRefresh) clearTimeout(refreshPoll);
+async function update() {
   const currentRequest = ++requestVersion;
   const config = categories[category];
   const country = markets[market.value];
@@ -280,14 +301,13 @@ async function update(resetRefresh = true) {
   byId("country-name").textContent = country.name;
   byId("market-flag").textContent = country.flag;
   byId("country-flag").textContent = country.flag;
-  byId("german-catalog").hidden = market.value !== "DE" || category !== "checking";
   byId("purchase-filters").hidden = category === "savings";
   byId("fee-control").hidden = category !== "checking";
   byId("type-control").hidden = category !== "cards";
+  byId("annual-fee-control").hidden = category !== "cards";
   byId("savings-controls").hidden = category !== "savings";
   byId("balance-label").textContent = `Balance (${country.currency})`;
   document.querySelectorAll(".tab").forEach(tab => tab.setAttribute("aria-pressed", tab.dataset.category === category));
-  if (resetRefresh) byId("refresh-status").textContent = sourceMessage;
   if (sort.dataset.category !== category) {
     sort.replaceChildren(...config.sorts.map(([value, label]) => new Option(label, value)));
     sort.dataset.category = category;
@@ -314,32 +334,32 @@ async function update(resetRefresh = true) {
 
 async function refreshSources(enqueue) {
   clearTimeout(refreshPoll);
-  const selectedMarket = market.value;
-  const selectedCategory = category;
-  const query = new URLSearchParams({country: selectedMarket, category: selectedCategory});
   const status = byId("refresh-status");
   if (enqueue) status.textContent = "Requesting a source check…";
   try {
-    const response = await fetch(`/api/refresh?${query}`, enqueue
+    const response = await fetch("/api/refresh", enqueue
       ? {method: "POST", headers: {"X-Bank-Flux": "refresh"}}
       : {});
     if (!response.ok) throw new Error("Source check request failed.");
     const data = await response.json();
-    if (market.value !== selectedMarket || category !== selectedCategory) return;
+    if (!data.requested_at) return;
     if (!data.completed_at) {
-      status.textContent = "Source check queued. The AI updater processes requests when running.";
+      const progress = data.result ? JSON.parse(data.result) : null;
+      status.textContent = progress
+        ? `Checking all markets: ${progress.processed} of ${progress.total} documents processed.`
+        : "Update queued for all markets. The updater looks for products and provider terms first.";
       refreshPoll = setTimeout(() => refreshSources(false), 10000);
       return;
     }
     const results = JSON.parse(data.result);
     if (results.unconfirmed) status.textContent = "Source check finished. Offers with unconfirmed terms are hidden.";
-    else if (results.verified) status.textContent = "Source check finished. Verified offers are up to date.";
+    else if (results.verified || results.reused) status.textContent = "Source check finished. Verified offers are up to date.";
     else status.textContent = "Source check finished. No new confirmations were available.";
-    update(false);
+    if (results.reused) status.textContent += ` Reused ${results.reused} recent checks.`;
+    if (results.web_search === false) status.textContent += " Issuer discovery ran. Web search needs an API key.";
+    update();
   } catch {
-    if (market.value === selectedMarket && category === selectedCategory) {
-      status.textContent = "Could not load the source check status.";
-    }
+    status.textContent = "Could not load the source check status.";
   }
 }
 
@@ -358,6 +378,7 @@ try {
   }
   byId("purchase-filters").addEventListener("change", renderRows);
   update();
+  refreshSources(false);
 } catch (exception) {
   error = exception.message;
   loading = false;

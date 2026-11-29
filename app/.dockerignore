@@ -4,7 +4,9 @@
 !server.py
 !monitor.py
 !banks.py
-!sources.json
+!discovery.py
+!websearch.py
+!workspace.py
 !verified_offers.json
 !static
 !static/**

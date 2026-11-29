@@ -4,6 +4,8 @@ import sqlite3
 from functools import lru_cache
 from pathlib import Path
 
+from workspace import load_config
+
 ROOT = Path(__file__).resolve().parent
 COUNTRIES = {
     "DE": {"name": "Germany", "currency": "EUR", "flag": "🇩🇪"},
@@ -60,6 +62,13 @@ def connect():
                 source_id TEXT PRIMARY KEY, digest TEXT, checked_at TEXT NOT NULL,
                 status TEXT NOT NULL, detail TEXT
             );
+            CREATE TABLE IF NOT EXISTS extractions (
+                cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS source_work (
+                source_id TEXT PRIMARY KEY, version TEXT NOT NULL, status TEXT NOT NULL,
+                checked_at TEXT NOT NULL, researched_at TEXT
+            );
             CREATE TABLE IF NOT EXISTS refresh_requests (
                 country TEXT NOT NULL, category TEXT NOT NULL, requested_at INTEGER NOT NULL,
                 completed_at INTEGER, result TEXT,
@@ -79,11 +88,13 @@ def payment_fees():
 
 
 def seed_verified_offers(database):
-    sources = {source["id"]: source for source in json.loads((ROOT / "sources.json").read_text())}
+    sources = {source["id"]: source for source in load_config("sources.json")}
     verified = json.loads((ROOT / "verified_offers.json").read_text())
     rows = []
     for offer in verified:
-        source = sources[offer["id"]]
+        source = sources.get(offer["id"])
+        if source is None:
+            continue
         payload = {key: value for key, value in offer.items() if key not in ("id", "verified_at", "payment_fees")}
         payload.update({key: source[key] for key in ("bank", "name", "url")})
         rows.append((source["id"], source["country"], source["category"],

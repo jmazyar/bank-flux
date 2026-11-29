@@ -1,0 +1,158 @@
+{
+  "1822direkt": {
+    "home": "https://www.1822direkt.de/",
+    "logo": "1822direkt.png"
+  },
+  "Advanzia Bank": {
+    "home": "https://www.advanzia.com/de/privatkunden",
+    "logo": "advanzia-bank.ico"
+  },
+  "American Express": {
+    "home": "https://www.americanexpress.com/de-de/",
+    "logo": "american-express.png"
+  },
+  "Bank Norwegian": {
+    "home": "https://www.banknorwegian.de/",
+    "logo": "bank-norwegian.png"
+  },
+  "BoursoBank": {
+    "home": "https://www.boursobank.com/",
+    "logo": "boursobank.png"
+  },
+  "C24 Bank": {
+    "home": "https://www.c24.de/",
+    "logo": "c24-bank.png"
+  },
+  "Capital One": {
+    "home": "https://www.capitalone.com/",
+    "logo": "capital-one.png"
+  },
+  "Chase": {
+    "home": "https://www.chase.com/",
+    "logo": "chase.png"
+  },
+  "Commerzbank": {
+    "home": "https://www.commerzbank.de/",
+    "logo": "commerzbank.png"
+  },
+  "Consorsbank": {
+    "home": "https://www.consorsbank.de/",
+    "logo": "consorsbank.png"
+  },
+  "DBS": {
+    "home": "https://www.dbs.com.sg/personal/",
+    "logo": "dbs.ico"
+  },
+  "DKB": {
+    "home": "https://www.dkb.de/",
+    "logo": "dkb.png"
+  },
+  "Deutsche Bank": {
+    "home": "https://www.deutsche-bank.de/",
+    "logo": "deutsche-bank.png"
+  },
+  "EQ Bank": {
+    "home": "https://www.eqbank.ca/",
+    "logo": "eq-bank.png"
+  },
+  "GXS Bank": {
+    "home": "https://www.gxs.com.sg/",
+    "logo": "gxs-bank.png"
+  },
+  "HSBC": {
+    "home": "https://www.hsbc.com.hk/",
+    "logo": "hsbc.png"
+  },
+  "Hang Seng Bank": {
+    "home": "https://www.hangseng.com/",
+    "logo": "hang-seng-bank.ico"
+  },
+  "Hanseatic Bank": {
+    "home": "https://www.hanseaticbank.de/",
+    "logo": "hanseatic-bank.png"
+  },
+  "Hello bank!": {
+    "home": "https://www.hellobank.fr/",
+    "logo": "hello-bank.ico"
+  },
+  "ING": {
+    "home": "https://www.ing.de/",
+    "logo": "ing.ico"
+  },
+  "MariBank": {
+    "home": "https://www.maribank.sg/",
+    "logo": "maribank.png"
+  },
+  "Monzo": {
+    "home": "https://monzo.com/",
+    "logo": "monzo.png"
+  },
+  "Mox Bank": {
+    "home": "https://mox.com/",
+    "logo": "mox-bank.png"
+  },
+  "N26": {
+    "home": "https://n26.com/",
+    "logo": "n26.png"
+  },
+  "Nationwide": {
+    "home": "https://www.nationwide.co.uk/",
+    "logo": "nationwide.png"
+  },
+  "OCBC": {
+    "home": "https://www.ocbc.com/personal-banking/",
+    "logo": "ocbc.ico"
+  },
+  "Openbank by Santander": {
+    "home": "https://www.openbank.de/",
+    "logo": "openbank-by-santander.png"
+  },
+  "Postbank": {
+    "home": "https://www.postbank.de/",
+    "logo": "postbank.png"
+  },
+  "Standard Chartered": {
+    "home": "https://www.sc.com/",
+    "logo": "standard-chartered.png"
+  },
+  "TD Canada Trust": {
+    "home": "https://www.td.com/ca/en/personal-banking/",
+    "logo": "td-canada-trust.ico"
+  },
+  "TF Bank": {
+    "home": "https://tfbank.de/",
+    "logo": "tf-bank.png"
+  },
+  "Tangerine": {
+    "home": "https://www.tangerine.ca/",
+    "logo": "tangerine.png"
+  },
+  "Trust Bank": {
+    "home": "https://trustbank.sg/",
+    "logo": "trust-bank.png"
+  },
+  "UOB": {
+    "home": "https://www.uob.com.sg/personal/",
+    "logo": "uob.ico"
+  },
+  "WeLab Bank": {
+    "home": "https://www.welab.bank/",
+    "logo": "welab-bank.png"
+  },
+  "ZA Bank": {
+    "home": "https://bank.za.group/",
+    "logo": "za-bank.png"
+  },
+  "comdirect": {
+    "home": "https://www.comdirect.de/",
+    "logo": "comdirect.ico"
+  },
+  "easybank": {
+    "home": "https://www.easybank.de/",
+    "logo": "easybank.png"
+  },
+  "norisbank": {
+    "home": "https://www.norisbank.de/",
+    "logo": "norisbank.png"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "DE": "https://www.bundesbank.de/de/aufgaben/unbarer-zahlungsverkehr/serviceangebot/bankleitzahlen/download-bankleitzahlen-602592",
+  "HK": "https://api.hkma.gov.hk/public/bank-svf-info/register-ais-lros",
+  "US": "https://api.fdic.gov/banks/institutions"
+}

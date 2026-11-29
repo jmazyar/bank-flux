@@ -46,7 +46,6 @@
           <button type="button" class="plain" id="refresh">Check for updates</button>
         </div>
       </div>
-      <p id="german-catalog" hidden><a href="https://kontenvergleich.bafin.de/de" target="_blank" rel="noopener noreferrer">Browse all accounts reported to BaFin</a></p>
       <div class="table-panel">
         <div class="controls">
           <label class="search-control"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" aria-label="Find a provider or product" placeholder="Find a provider or product"></label>
@@ -62,6 +61,10 @@
             <label><input type="checkbox" name="account-fee" value="free"> No monthly fee</label>
             <label><input type="checkbox" name="account-fee" value="waivable"> Waivable</label>
             <label><input type="checkbox" name="account-fee" value="paid"> Fixed fee</label>
+          </fieldset>
+          <fieldset class="checkbox-group" id="annual-fee-control" hidden>
+            <legend>Annual fee</legend>
+            <label><input type="checkbox" id="no-annual-fee"> No annual fee</label>
           </fieldset>
           <fieldset class="checkbox-group" id="type-control" hidden>
             <legend>Card type</legend>

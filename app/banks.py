@@ -116,16 +116,18 @@ def save_directory(database, country, records):
         )
 
 
-def seed_providers(database, sources):
+def seed_providers(database, sources, *, replace=True):
     providers = {}
     for source in sources:
         key = (source["country"], source["bank"].casefold())
         providers.setdefault(key, (source["bank"], source.get("discovery_url", source["url"])))
     timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with database:
-        database.execute("DELETE FROM banks WHERE origin = 'catalog'")
+        if replace:
+            database.execute("DELETE FROM banks WHERE origin = 'catalog'")
         database.executemany(
-            "INSERT INTO banks VALUES (?, ?, ?, ?, ?, ?, ?)",
+            """INSERT INTO banks VALUES (?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(country, origin, id) DO NOTHING""",
             ((country, "catalog", key, name, "Product provider", url, timestamp)
              for (country, key), (name, url) in providers.items()),
         )

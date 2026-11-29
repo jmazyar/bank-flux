@@ -1,12 +1,8 @@
 import json
-import os
 import sqlite3
 from functools import lru_cache
-from pathlib import Path
 
-from workspace import load_config
-
-ROOT = Path(__file__).resolve().parent
+from workspace import ROOT, database_path, load_config
 COUNTRIES = {
     "CH": {"name": "Switzerland", "currency": "CHF", "flag": "🇨🇭"},
     "AU": {"name": "Australia", "currency": "AUD", "flag": "🇦🇺"},
@@ -49,7 +45,7 @@ def eligible(category, terms):
 
 
 def connect():
-    database = sqlite3.connect(os.getenv("BANK_FLUX_DB", str(ROOT / "offers.sqlite")), timeout=15)
+    database = sqlite3.connect(database_path(), timeout=15)
     database.row_factory = sqlite3.Row
     with database:
         database.executescript("""

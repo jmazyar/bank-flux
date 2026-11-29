@@ -8,8 +8,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from banks import seed_providers
-from workspace import initialize_workspace, load_config, workspace
-from catalog import COUNTRIES, FIELDS, ROOT, connect, eligible, payment_fees, seed_verified_offers
+from workspace import ROOT, initialize_workspace, load_config, workspace
+from catalog import COUNTRIES, FIELDS, connect, eligible, payment_fees, seed_verified_offers
 
 FRESHNESS_HOURS = max(1, int(os.getenv("BANK_FLUX_FRESHNESS_HOURS", "48")))
 
@@ -38,8 +38,8 @@ def provider_metadata(offer, country):
     if offer["bank"] == "Standard Chartered" and country in ("SG", "HK"):
         home = f"https://www.sc.com/{country.lower()}/"
     logo = provider.get("logo")
-    return {"bank_website": home, "bank_logo": f"/logos/{logo}" if logo else None}
-
+    logo_url = f"/logos/{logo}"
+    return {"bank_website": home, "bank_logo": logo_url if logo_url in ASSETS else None}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -170,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     with closing(connect()) as database:
-        seed_providers(database, load_config("sources.json"))
+        seed_providers(database, load_config("sources.json"), replace=False)
         seed_verified_offers(database)
     with ThreadingHTTPServer(("0.0.0.0", 8080), Handler) as server:
         print("Bank Flux is listening on port 8080")

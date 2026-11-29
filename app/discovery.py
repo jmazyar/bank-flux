@@ -2,14 +2,13 @@ import hashlib
 import json
 import os
 import re
-import tempfile
 import time
 from html.parser import HTMLParser
-from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from catalog import COUNTRIES
-from workspace import load_config, workspace
+from workspace import country_workspace, load_config, write_json
+
 
 def issuer_hubs():
     return [
@@ -52,17 +51,6 @@ def read_snapshot(path):
         return None
 
 
-def write_snapshot(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False) as temp:
-        try:
-            json.dump(data, temp, ensure_ascii=False, indent=2)
-            temp.close()
-            os.replace(temp.name, path)
-        finally:
-            Path(temp.name).unlink(missing_ok=True)
-
-
 def list_max_age():
     return max(1, int(os.getenv("BANK_FLUX_LIST_MAX_AGE_HOURS", "168"))) * 3600
 
@@ -101,13 +89,13 @@ def discover_products(configured, download):
     for hub in issuer_hubs():
         country, bank, _, index, _ = hub
         index_id = hashlib.sha256(index.encode()).hexdigest()[:10]
-        path = workspace() / country / f"products-{index_id}.json"
+        path = country_workspace(country) / f"products-{index_id}.json"
         cached = read_snapshot(path) or {}
         if time.time() - cached.get("saved_at", 0) >= list_max_age() or cached.get("index") != index:
             try:
                 products = discover_hub(hub, known, download)
                 cached = {"saved_at": int(time.time()), "index": index, "products": products}
-                write_snapshot(path, cached)
+                write_json(path, cached)
                 print(f"{country} {bank}: {len(products)} new product links")
             except (OSError, ValueError) as error:
                 print(f"{country} product discovery: {error}")
@@ -119,9 +107,9 @@ def discover_products(configured, download):
 
 def save_bank_snapshots(database):
     for country in COUNTRIES:
-        path = workspace() / country / "banks.json"
+        path = country_workspace(country) / "banks.json"
         rows = database.execute(
             "SELECT name, kind, origin, source_url, recorded_at FROM banks WHERE country = ? ORDER BY origin, name",
             (country,),
         )
-        write_snapshot(path, {"country": country, "banks": [dict(row) for row in rows]})
+        write_json(path, {"country": country, "banks": [dict(row) for row in rows]})

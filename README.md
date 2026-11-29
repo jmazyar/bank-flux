@@ -20,12 +20,12 @@ Discovery uses official directories for Germany, Hong Kong, and the US, plus con
 
 ## Data and configuration
 
-- `comparisons` stores offers, check history, and cached extractions in `/app/static/ws/data/offers.sqlite`.
-- `ws` stores private discovery settings, bank and product lists, and logos under `/app/static/ws`. Startup copies missing defaults from [app/static/ws](app/static/ws). Edit the files in the volume to change live sources.
-- `models` stores Ollama’s downloaded models under `/app/static/ws/ollama` in the Ollama container.
+Bank Flux keeps its runtime data in `app/ws/` inside this project. Git ignores the runtime files.
 
-The website serves allowlisted logo images. Database files, model files, and discovery settings are private.
+- `app/ws/data/offers.sqlite` stores offers, check history, refresh progress, and cached extractions.
+- `app/ws/config/` holds live discovery settings. Startup copies missing defaults from `app/defaults/`. Country-specific bank lists, product lists, and search caches are in `app/ws/countries/<country>/`. Logos are in `app/ws/logos/`.
+- `app/ws/ollama/.ollama/` holds downloaded models and Ollama state.
 
-Set overrides in your shell, or use `docker compose --env-file app/.env` with your Compose command. See [compose.yaml](compose.yaml) for settings.
+Only allowlisted logo images are served from this folder. If your Linux UID or GID differs from 1000, export `BANK_FLUX_UID=$(id -u)` and `BANK_FLUX_GID=$(id -g)` before starting Compose so it can write to `app/ws/`. See [compose.yaml](compose.yaml) for other settings.
 
-Stop with `docker compose stop` or `docker compose --profile ai down`. Offers and cached data survive stopping Docker and starting it again. Running `down -v` or manually removing the volumes deletes that data.
+Use `docker compose --profile ai down` to stop the stack. The files stay in `app/ws/`.

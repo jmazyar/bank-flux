@@ -6,8 +6,8 @@ import time
 from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
-from discovery import ProductLinks, canonical, issuer_hubs, read_snapshot, write_snapshot
-from workspace import workspace
+from discovery import ProductLinks, canonical, issuer_hubs, read_snapshot
+from workspace import country_workspace, write_json
 
 SEARCH_ENDPOINT = "https://api.search.brave.com/res/v1/web/search"
 MARKET_QUERIES = {
@@ -47,7 +47,7 @@ def web_search(query, country):
     if not token:
         return []
     key = hashlib.sha256(query.encode()).hexdigest()[:24]
-    path = workspace() / country / f"search-{key}.json"
+    path = country_workspace(country) / f"search-{key}.json"
     cached = read_snapshot(path) or {}
     if time.time() - cached.get("saved_at", 0) < 86400:
         return cached["results"]
@@ -57,7 +57,7 @@ def web_search(query, country):
         with urlopen(request, timeout=15) as response:
             body = json.load(response)
         results = [row["url"] for row in body.get("web", {}).get("results", []) if row.get("url")]
-        write_snapshot(path, {"saved_at": int(time.time()), "results": results})
+        write_json(path, {"saved_at": int(time.time()), "results": results})
         return results
     except (OSError, ValueError, TypeError) as error:
         print(f"{country} web search unavailable: {error}")

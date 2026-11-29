@@ -10,15 +10,14 @@ import time
 from contextlib import closing
 from datetime import datetime, timezone
 from html.parser import HTMLParser
-from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from banks import download, seed_providers, sync_directories
 from discovery import discover_products, save_bank_snapshots
-from workspace import initialize_workspace, load_config
+from workspace import database_path, initialize_workspace, load_config
 from websearch import condition_urls, search_enabled, searched_products
-from catalog import COUNTRIES, FIELDS, REQUIRED, ROOT, connect, payment_fees
+from catalog import COUNTRIES, FIELDS, REQUIRED, connect, payment_fees
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 OLLAMA = "http://ollama:11434/api"
@@ -434,7 +433,7 @@ def check_source(database, source, model, research=False, force=False):
 
 
 def scan(model, selected, research=False, force=False):
-    database_file = Path(os.getenv("BANK_FLUX_DB", str(ROOT / "offers.sqlite")))
+    database_file = database_path()
     with database_file.with_suffix(".scan.lock").open("a") as lock, closing(connect()) as database:
         fcntl.flock(lock, fcntl.LOCK_EX)
         return [check_source(database, source, model, research=research, force=force) for source in selected]

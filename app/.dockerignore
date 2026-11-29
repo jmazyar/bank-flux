@@ -10,3 +10,5 @@
 !verified_offers.json
 !static
 !static/**
+!defaults
+!defaults/**

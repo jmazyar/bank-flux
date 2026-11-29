@@ -1,11 +1,13 @@
 name: bank-flux
 
+x-user: &local-user "${BANK_FLUX_UID:-1000}:${BANK_FLUX_GID:-1000}"
+
 x-app: &app
   build: ./app
   image: bank-flux:local
+  user: *local-user
   volumes:
-    - comparisons:/app/static/ws/data
-    - ws:/app/static/ws
+    - ./app/ws:/app/ws
 
 services:
   web:
@@ -40,26 +42,15 @@ services:
   ollama:
     image: ollama/ollama:0.6.8
     profiles: [ai]
+    user: *local-user
+    environment:
+      HOME: /models
     volumes:
-      - models:/app/static/ws/ollama
-    entrypoint: ["/bin/sh", "-ec"]
-    command:
-      - |
-        if [ -d /root/.ollama ] && [ ! -L /root/.ollama ]; then
-          rmdir /root/.ollama
-        fi
-        if [ ! -L /root/.ollama ]; then
-          ln -s /app/static/ws/ollama /root/.ollama
-        fi
-        exec /bin/ollama serve
+      - ./app/ws/ollama:/models
+    command: ["serve"]
     healthcheck:
       test: ["CMD", "ollama", "list"]
       interval: 10s
       timeout: 5s
       retries: 6
     restart: unless-stopped
-
-volumes:
-  comparisons:
-  models:
-  ws:

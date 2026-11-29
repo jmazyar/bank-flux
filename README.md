@@ -1,0 +1,46 @@
+# Bank Flux
+
+Bank Flux compares fee-free current accounts, credit, charge and debit cards, and easy-access savings across Germany, the UK, the US, France and Canada. Each comparison has its own table, with search, category-specific sorting and local-currency amounts. The savings table estimates interest for a chosen balance and period.
+
+## Run with Docker Compose
+
+```sh
+docker compose up -d --build
+```
+
+Open [http://localhost:8080](http://localhost:8080). The site initially shows fictional sample offers. Select **View reviewed offers** for the real catalog. That view starts empty and fills as proposals are approved. Each published offer has a provider link, source excerpts and a verification date.
+
+## Enable scheduled AI checks
+
+```sh
+docker compose --profile ai up -d --build
+docker compose logs -f updater
+```
+
+Compose runs the web server, updater and an internal Ollama service. The updater downloads the configured model on first startup and checks each source on startup and every 24 hours by default. The first model download is required for AI checks. SQLite offers, review history and the model cache persist in Compose volumes. No hosted API key is required.
+
+The editable [sources.json](sources.json) contains one starter provider document per country and category. Add provider URLs to broaden coverage. Keep each source ID unique and stable. The worker reads text from HTML and text-based PDFs. JavaScript-only pages, blocked pages and scanned PDFs may require a different provider document. The monitor checks configured URLs and does not discover providers.
+
+The model proposes structured terms with a verbatim supporting excerpt for each value. The worker validates the schema, required fields and existence of each excerpt. New offers and changed proposals require a reviewer to confirm that the excerpt supports the proposed value and that the complete provider terms apply to the named product. Unchanged approved documents can refresh the verification date automatically. Failed checks and pending changes leave the last reviewed offer visible with its check status in **View details**.
+
+```sh
+docker compose exec web python monitor.py status
+docker compose exec web python monitor.py queue
+docker compose exec web python monitor.py approve 1
+docker compose exec web python monitor.py reject 2
+```
+
+An approved current account appears only if its monthly fee, required recurring deposit and minimum balance are zero and it has no conditional fee waiver. An approved savings account appears only when the provider confirms easy access. For a targeted check, start the AI profile and run:
+
+```sh
+docker compose exec updater python monitor.py scan --source de-n26-standard
+```
+
+| Setting | Default |
+| --- | --- |
+| `BANK_FLUX_BIND` | `127.0.0.1` |
+| `BANK_FLUX_PORT` | `8080` |
+| `BANK_FLUX_MODEL` | `qwen2.5:3b` |
+| `BANK_FLUX_INTERVAL` | `86400` seconds |
+
+Set overrides in your shell or in a local `.env` file. Stop the app with `docker compose --profile ai down`. Named volumes survive a normal stop.

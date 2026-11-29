@@ -1,0 +1,48 @@
+x-app: &app
+  build: .
+  image: bank-flux:local
+  volumes:
+    - comparisons:/data
+
+services:
+  web:
+    <<: *app
+    init: true
+    ports:
+      - "${BANK_FLUX_BIND:-127.0.0.1}:${BANK_FLUX_PORT:-8080}:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health')"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+  updater:
+    <<: *app
+    profiles: [ai]
+    init: true
+    command: ["python", "monitor.py", "watch"]
+    environment:
+      BANK_FLUX_MODEL: "${BANK_FLUX_MODEL:-qwen2.5:3b}"
+      BANK_FLUX_INTERVAL: "${BANK_FLUX_INTERVAL:-86400}"
+    volumes:
+      - comparisons:/data
+      - ./sources.json:/app/sources.json:ro
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama:0.6.8
+    profiles: [ai]
+    volumes:
+      - models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+volumes:
+  comparisons:
+  models:

@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!catalog.py
+!server.py
+!monitor.py
+!sources.json
+!static
+!static/**

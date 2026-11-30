@@ -3,8 +3,10 @@ import json
 import os
 import re
 import time
-from urllib.parse import urlencode, urljoin, urlsplit
+from html.parser import HTMLParser
+from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
+from xml.etree import ElementTree
 
 from discovery import ProductLinks, canonical, issuer_hubs, read_snapshot
 from workspace import country_workspace, load_config, write_json
@@ -26,8 +28,8 @@ MARKET_QUERIES = {
 }
 REVIEW_SITES = {
     "AU": ("finder.com.au",), "CA": ("ratehub.ca", "nerdwallet.com"), "CH": ("moneyland.ch",),
-    "DE": ("finanzfluss.de",), "ES": ("helpmycash.com",), "FR": ("moneyvox.fr",),
-    "HK": ("moneysmart.hk",), "IE": ("bonkers.ie",), "NZ": ("moneyhub.co.nz",),
+    "DE": ("finanzfluss.de", "finanztip.de"), "ES": ("helpmycash.com",), "FR": ("moneyvox.fr",),
+    "HK": ("moneysmart.hk",), "IE": ("switcher.ie", "ccpc.ie", "bonkers.ie"), "NZ": ("moneyhub.co.nz",),
     "SG": ("moneysmart.sg",), "UK": ("moneysavingexpert.com",), "US": ("nerdwallet.com",),
 }
 CONDITION_LABELS = {
@@ -70,24 +72,144 @@ def web_search(query, country):
         return []
 
 
+KEYWORD_TERMS = {
+    "AU": ("transaction account fees", "credit cards", "easy access savings accounts", "Australia"),
+    "CA": ("chequing account fees", "credit cards", "high interest savings accounts", "Canada"),
+    "CH": ("Privatkonto Gebühren", "Kreditkarten", "Sparkonten Zinsen", "Schweiz"),
+    "DE": ("Girokonto Gebühren", "Kreditkarten", "Tagesgeld Zinsen", "Deutschland"),
+    "ES": ("comisiones cuentas corrientes", "tarjetas de crédito", "cuentas de ahorro", "España"),
+    "FR": ("frais comptes courants", "cartes bancaires", "livrets d'épargne", "France"),
+    "HK": ("bank account fees", "credit cards", "easy access savings accounts", "Hong Kong"),
+    "IE": ("current account fees", "credit cards", "instant access savings accounts", "Ireland"),
+    "NZ": ("everyday bank account fees", "credit cards", "on call savings accounts", "New Zealand"),
+    "SG": ("bank account fees", "credit cards", "savings accounts", "Singapore"),
+    "UK": ("current account fees", "credit cards", "easy access savings accounts", "United Kingdom"),
+    "US": ("checking account fees", "credit cards", "high yield savings accounts", "United States"),
+}
+CATEGORY_PATHS = (
+    re.compile(r"check(?:ing)?|chequing|girokonto|privatkonto|comptes?-courant|banques?|cuentas?|bank.accounts?|current.accounts?|everyday|transaction.accounts?", re.I),
+    re.compile(r"credit.cards?|kreditkarten?|cartes?|tarjetas?", re.I),
+    re.compile(r"savings|saving.account|tagesgeld|sparkont|livret|ahorro|epargne", re.I),
+)
+KEYLESS_PAGE_BYTES = 512 * 1024
+PRODUCT_CATEGORIES = ("checking", "cards", "savings")
+_lite_resume_at = 0
+
+
+class LiteResults(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        attributes = dict(attrs)
+        href = attributes.get("href") or ""
+        if "result-link" not in (attributes.get("class") or "").split():
+            return
+        address = urlsplit(urljoin("https://lite.duckduckgo.com/", href))
+        if address.hostname in {"duckduckgo.com", "lite.duckduckgo.com"} and address.path == "/l/":
+            href = parse_qs(address.query).get("uddg", [""])[0]
+        if href:
+            self.links.append(href)
+
+
+def keyless_search(query):
+    global _lite_resume_at
+    if time.monotonic() >= _lite_resume_at:
+        try:
+            request = Request("https://lite.duckduckgo.com/lite/?" + urlencode({"q": query}),
+                              headers={"User-Agent": "BankFlux/1.0 (public discovery)"})
+            with urlopen(request, timeout=5) as response:
+                body = response.read(KEYLESS_PAGE_BYTES).decode("utf-8", "replace")
+                parser = LiteResults()
+                parser.feed(body)
+                if parser.links:
+                    return parser.links
+                if response.status == 202 or "anomaly-modal" in body:
+                    _lite_resume_at = time.monotonic() + 3600
+        except (OSError, ValueError):
+            _lite_resume_at = time.monotonic() + 3600
+    rss = "https://www.bing.com/search?" + urlencode({"q": query, "format": "rss"})
+    try:
+        with urlopen(rss, timeout=5) as response:
+            document = ElementTree.fromstring(response.read(KEYLESS_PAGE_BYTES))
+        return [link for item in document.findall("./channel/item") if (link := item.findtext("link"))]
+    except (OSError, ValueError, ElementTree.ParseError):
+        return []
+
+
+def learned_comparisons(country):
+    return read_snapshot(country_workspace(country) / "learned-comparisons.json") or {}
+
+
+def comparison_hosts(country, learned):
+    domains = REVIEW_SITES.get(country, ())
+    return {host for domain in domains for host in (domain, f"www.{domain}")} | learned.keys()
+
+
+def keyword_pages(country):
+    terms = KEYWORD_TERMS[country]
+    for category, phrase, category_path in zip(PRODUCT_CATEGORIES, terms[:3], CATEGORY_PATHS):
+        template = {"DE": "{phrase} Vergleich {market}", "CH": "{phrase} Vergleich {market}",
+                    "ES": "comparar {phrase} {market}", "FR": "comparatif {phrase} {market}"}
+        query = template.get(country, "compare {phrase} in {market}").format(phrase=phrase, market=terms[3])
+        engine = "brave" if search_enabled() else "keyless"
+        key = hashlib.sha256(f"v2:{engine}:{query}".encode()).hexdigest()[:24]
+        path = country_workspace(country) / f"keyword-pages-{key}.json"
+        cached = read_snapshot(path) or {}
+        if time.time() - cached.get("saved_at", 0) >= 86400:
+            results = web_search(query, country) if search_enabled() else keyless_search(query)
+            candidates = []
+            for url in results:
+                address = urlsplit(url)
+                if (address.scheme != "https" or not address.hostname or address.username or address.password
+                        or address.netloc.casefold() != address.hostname.casefold()
+                        or not category_path.search(address.path)):
+                    continue
+                if address.hostname in {"nerdwallet.com", "www.nerdwallet.com"}:
+                    canadian = address.path.startswith("/ca/")
+                    if canadian != (country == "CA"):
+                        continue
+                candidates.append(canonical(url))
+            cached = {"saved_at": int(time.time()), "pages": list(dict.fromkeys(candidates))}
+            write_json(path, cached)
+        yield category, cached.get("pages", [])
+
+
+def keyword_comparison_pages(country, configured, learned):
+    hosts = comparison_hosts(country, learned)
+    known = {canonical(url) for url in configured}
+    discovered = []
+    for _, results in keyword_pages(country):
+        for url in results:
+            if urlsplit(url).hostname in hosts and url not in known:
+                known.add(url)
+                discovered.append(url)
+                break
+    return discovered[:2]
+
+
 def comparison_pages(country, query, *, limit):
     domains = REVIEW_SITES.get(country, ())
     if not domains:
         return
-    scope = " OR ".join(f"site:{domain}" for domain in domains)
-    review_hosts = {host for domain in domains for host in (domain, f"www.{domain}")}
+    learned = learned_comparisons(country)
+    review_hosts = comparison_hosts(country, learned)
+    scope = " OR ".join(f"site:{domain}" for domain in (*domains, *list(learned)[-2:]))
     configured = load_config("comparison-indexes.json").get(country, [])
-    searched = web_search(f"{query} ({scope})", country)
-    checked = 0
-    for url in dict.fromkeys(configured + searched):
+    configured = [*configured, *list(learned.values())[-2:]]
+    market_search = not query or query == MARKET_QUERIES.get(country)
+    if market_search:
+        pages = keyword_comparison_pages(country, configured, learned) + configured
+    else:
+        pages = configured + web_search(f"{query} ({scope})", country)[:limit]
+    for url in dict.fromkeys(pages):
         address = urlsplit(url)
         if (address.scheme != "https" or address.username or address.password
                 or address.netloc not in review_hosts):
             continue
-        if url not in configured:
-            if checked == limit:
-                break
-            checked += 1
         yield url
 
 
@@ -170,22 +292,93 @@ def comparison_rows(source):
     return rows
 
 
+def comparison_page(country, url, download_review):
+    key = hashlib.sha256(url.encode()).hexdigest()[:24]
+    path = country_workspace(country) / f"review-links-{key}.json"
+    cached = read_snapshot(path) or {}
+    if "tables" in cached and time.time() - cached.get("saved_at", 0) < 86400:
+        return cached
+    parser = ComparisonTable()
+    try:
+        parser.feed(download_review(url))
+    except (OSError, ValueError):
+        return None
+    cached = {"saved_at": int(time.time()), "links": [
+        (urljoin(url, href), label) for href, label in parser.links
+    ], "tables": parser.tables, "rows": parser.rows[:300], "text": " ".join(" ".join(parser.text).split())[:10000]}
+    write_json(path, cached)
+    return cached
+
+
+def review_learned_comparisons(country, download_review, qualifies):
+    folder = country_workspace(country)
+    learned_path = folder / "learned-comparisons.json"
+    learned = learned_comparisons(country)
+    if not learned:
+        return [], set()
+    health_path = folder / "comparison-health.json"
+    health = read_snapshot(health_path) or {}
+    retired = []
+    missing = set()
+    for host, url in list(learned.items()):
+        page = comparison_page(country, url, download_review)
+        if page is None:
+            continue
+        previous = health.get(host, {})
+        if previous.get("saved_at") == page["saved_at"]:
+            if previous.get("misses"):
+                missing.add(url)
+            continue
+        categories = (previous["category"],) if previous.get("category") else PRODUCT_CATEGORIES
+        category = next((name for name in categories if qualifies(page, country, url, name)), None)
+        misses = 0 if category else previous.get("misses", 0) + 1
+        if misses:
+            missing.add(url)
+        if misses >= 2:
+            del learned[host]
+            health.pop(host, None)
+            retired.append(url)
+            print(f"{country}: retired comparison source {host} after two checks without usable data")
+        else:
+            health[host] = {
+                "category": category or previous.get("category"), "saved_at": page["saved_at"], "misses": misses,
+            }
+    if retired:
+        write_json(learned_path, learned)
+    write_json(health_path, health)
+    return retired, missing
+
+
+def learn_comparison_page(country, download_review, qualifies):
+    folder = country_workspace(country)
+    learned = learned_comparisons(country)
+    hosts = comparison_hosts(country, learned)
+    trials = folder / "comparison-trials.json"
+    timestamp = int(time.time())
+    attempted = {url: seen for url, seen in (read_snapshot(trials) or {}).items() if timestamp - seen < 86400}
+    for category, urls in keyword_pages(country):
+        for url in urls:
+            host = urlsplit(url).hostname
+            if not host or host in hosts or url in attempted:
+                continue
+            attempted[url] = timestamp
+            write_json(trials, attempted)
+            page = comparison_page(country, url, download_review)
+            if page and qualifies(page, country, url, category):
+                learned[host] = url
+                write_json(folder / "learned-comparisons.json", learned)
+                health_path = folder / "comparison-health.json"
+                health = read_snapshot(health_path) or {}
+                health[host] = {"category": category, "saved_at": page["saved_at"], "misses": 0}
+                write_json(health_path, health)
+                print(f"{country}: saved comparison source {host}")
+            return
+
+
 def comparison_documents(country, query, download_review, *, limit):
     for url in comparison_pages(country, query, limit=limit):
-        key = hashlib.sha256(url.encode()).hexdigest()[:24]
-        path = country_workspace(country) / f"review-links-{key}.json"
-        cached = read_snapshot(path) or {}
-        if "tables" not in cached or time.time() - cached.get("saved_at", 0) >= 86400:
-            parser = ComparisonTable()
-            try:
-                parser.feed(download_review(url))
-            except (OSError, ValueError):
-                continue
-            cached = {"saved_at": int(time.time()), "links": [
-                (urljoin(url, href), label) for href, label in parser.links
-            ], "tables": parser.tables, "rows": parser.rows[:300], "text": " ".join(" ".join(parser.text).split())[:10000]}
-            write_json(path, cached)
-        yield url, cached
+        if page := comparison_page(country, url, download_review):
+            yield url, page
 
 
 def comparison_links(country, query, download_review, *, limit):

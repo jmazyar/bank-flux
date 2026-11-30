@@ -9,7 +9,10 @@
   },
   "American Express": {
     "home": "https://www.americanexpress.com/de-de/",
-    "logo": "american-express.png"
+    "logo": "american-express.png",
+    "market_homes": {
+      "FR": "https://www.americanexpress.com/fr-fr/"
+    }
   },
   "Bank Norwegian": {
     "home": "https://www.banknorwegian.de/",
@@ -223,5 +226,47 @@
   },
   "Scotiabank": {
     "home": "https://www.scotiabank.com/ca/en/personal.html"
+  },
+  "PTSB": {
+    "home": "https://www.ptsb.ie/",
+    "market_homes": {
+      "IE": "https://www.ptsb.ie/"
+    }
+  },
+  "An Post Money": {
+    "home": "https://www.anpost.com/Money/Current-Account",
+    "market_homes": {
+      "IE": "https://www.anpost.com/Money/Current-Account"
+    }
+  },
+  "Revolut": {
+    "home": "https://www.revolut.com/en-IE/",
+    "market_homes": {
+      "IE": "https://www.revolut.com/en-IE/"
+    }
+  },
+  "Bankinter": {
+    "home": "https://www.bankinter.com/banca",
+    "market_homes": {
+      "ES": "https://www.bankinter.com/banca"
+    }
+  },
+  "Pibank": {
+    "home": "https://www.pibank.es/",
+    "market_homes": {
+      "ES": "https://www.pibank.es/"
+    }
+  },
+  "Renault Bank": {
+    "home": "https://renaultbank.es/",
+    "market_homes": {
+      "ES": "https://renaultbank.es/"
+    }
+  },
+  "Fortuneo": {
+    "home": "https://www.fortuneo.fr/",
+    "market_homes": {
+      "FR": "https://www.fortuneo.fr/"
+    }
   }
 }

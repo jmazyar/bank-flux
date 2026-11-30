@@ -14,11 +14,9 @@ Open [Bank Flux](http://localhost:8080). The updater uses local Ollama and downl
 
 ## Update offers
 
-Click **Check for updates** to scan all twelve markets. The updater refreshes stale discovery lists and checks product terms against provider documents. Offers with unconfirmed or expired terms are hidden. Individual fields without confirmed values stay blank.
+Click **Check for updates** to refresh all twelve markets from comparison portals. The same routine runs daily. It reads labeled tables directly and uses one AI call per page when a table cannot be parsed. Offers show the comparison source and check date, and fields without clear values stay blank.
 
-The daily refresh reads labeled comparison tables directly, uses one AI call per page when a table cannot be parsed, and rechecks official offers with known confirmation text. Comparison-sourced offers show the source and check date. They include only clearly stated core fees or rates. Other fields stay blank. When both sources list the same product, the official offer takes priority. Set `BANK_FLUX_DEEP_RESEARCH=1` to also run individual AI checks during **Check for updates**.
-
-Discovery uses comparison pages, issuer pages, and official directories where configured. No API key is required. Set `BRAVE_SEARCH_API_KEY` for broader search. Pages that return HTTP 403 or 429 pause for at least 24 hours. Comparison pages are cached for 24 hours. The updater reuses completed results from cached pages across restarts and waits 30 minutes before retrying failed processing. Offers expire after 48 hours by default. AI calls have a 90-second limit, adjustable with `BANK_FLUX_EXTRACT_TIMEOUT`.
+Discovery starts with separate keyword searches for current accounts, credit cards, and savings in each country. The updater tries DuckDuckGo Lite and Bing RSS without a key, caches results for 24 hours, and tries at most one unfamiliar result per country per refresh. A new source is remembered locally once it provides a readable table with at least two relevant products and clearly labeled terms. A learned source is retired after two fresh reads without qualifying data. Temporary access failures do not count. If search produces no useful results, it uses configured comparison pages. Set `BRAVE_SEARCH_API_KEY` to use Brave for keyword searches. Pages that return HTTP 403 or 429 pause for at least 24 hours. Comparison pages are cached for 24 hours. The updater reuses completed results from cached pages across restarts and waits 30 minutes before retrying failed processing. Offers expire after 48 hours by default. AI calls have a 90-second limit, adjustable with `BANK_FLUX_EXTRACT_TIMEOUT`.
 
 ### Use an NVIDIA GPU
 

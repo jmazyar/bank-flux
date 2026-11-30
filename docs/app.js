@@ -386,19 +386,20 @@ async function refreshSources(enqueue) {
     if (!data.completed_at) {
       const progress = data.result ? JSON.parse(data.result) : null;
       status.textContent = progress?.phase === "comparison"
-        ? "Reading comparison pages for all markets…"
+        ? `Reading comparison pages: ${progress.processed ?? 0} of ${progress.total ?? Object.keys(markets).length} markets checked.`
         : progress ? `Checking official documents: ${progress.processed} of ${progress.total} documents processed.`
         : "Update queued for all markets. The updater looks for products and provider terms first.";
       refreshPoll = setTimeout(() => refreshSources(false), 10000);
       return;
     }
     const results = JSON.parse(data.result);
-    if (results.unconfirmed) status.textContent = "Source check finished. Offers with unconfirmed terms are hidden.";
+    if (results.phase === "comparison") status.textContent = "Comparison refresh finished.";
+    else if (results.unconfirmed) status.textContent = "Source check finished. Offers with unconfirmed terms are hidden.";
     else if (results.verified || results.reused) status.textContent = "Source check finished. Verified offers are up to date.";
     else status.textContent = "Source check finished. No new confirmations were available.";
     if (results.comparison_offers) status.textContent += ` Found ${results.comparison_offers} offers on comparison pages.`;
     if (results.reused) status.textContent += ` Reused ${results.reused} recent checks.`;
-    if (results.web_search === false) status.textContent += " Discovery used configured comparison and issuer pages.";
+    if (results.snapshot_exported === false) status.textContent += " The static snapshot could not be generated.";
     update();
   } catch {
     status.textContent = "Could not load the source check status.";

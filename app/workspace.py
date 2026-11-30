@@ -60,6 +60,14 @@ def add_market_defaults(defaults, destination, markets, *, source_ids=None):
                 old = next(row for row in current if row.get("id") == item["id"])
                 if old.get("url") == item["url"]:
                     old.setdefault("confirmation", item["confirmation"])
+            elif item.get("id") in {"fr-bourso-account", "fr-bourso-welcome"}:
+                old = next(row for row in current if row.get("id") == item["id"])
+                old_urls = {
+                    "fr-bourso-account": "https://www.boursobank.com/banque/compte-bancaire",
+                    "fr-bourso-welcome": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome",
+                }
+                if old.get("url") == old_urls[item["id"]] and not old.get("confirmation"):
+                    old.update(url=item["url"], confirmation=item["confirmation"])
             elif item.get("id") == "ie-boi-personal-current":
                 old = next(row for row in current if row.get("id") == item["id"])
                 if old.get("confirmation") == ["€6 monthly fee", "card payments in euro", "cash withdrawals in euro"]:
@@ -135,7 +143,27 @@ def initialize_workspace():
                 if nerdwallet not in canada:
                     canada.append(nerdwallet)
                     write_json(path, comparison)
-            write_json(version, 3)
+        if current_version < 4:
+            if existing_config:
+                add_market_defaults(defaults, destination, {"IE"}, source_ids={
+                    "ie-aib-personal-current", "ie-ptsb-explore", "ie-an-post-current", "ie-revolut-standard",
+                })
+                path = destination / "config" / "comparison-indexes.json"
+                comparison = json.loads(path.read_text())
+                bundled = json.loads((defaults / "config" / "comparison-indexes.json").read_text())
+                ireland = comparison.setdefault("IE", [])
+                for url in reversed(bundled["IE"][:2]):
+                    if url not in ireland:
+                        ireland.insert(0, url)
+                write_json(path, comparison)
+        if current_version < 5:
+            if existing_config:
+                add_market_defaults(defaults, destination, {"ES", "FR"}, source_ids={
+                    "es-bankinter-digital", "es-bankinter-credit-nomina", "es-pibank-remunerada", "es-renault-contigo",
+                    "fr-bourso-account", "fr-bourso-welcome", "fr-amex-blue", "fr-hello-livret-plus",
+                    "fr-fortuneo-livret-plus",
+                })
+            write_json(version, 5)
 
         for name in (*LEGACY_MARKERS, ".initialized", "data/.initialized"):
             marker = destination / name

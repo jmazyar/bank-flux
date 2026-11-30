@@ -1549,5 +1549,147 @@
       "fee_waiver": true
     },
     "note": "The bank lists a waiver for seniors and Registered Disability Savings Plan beneficiaries."
+  },
+  {
+    "id": "ie-aib-personal-current",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 6,
+      "eu_payment": "0%",
+      "atm": "Euro ATM withdrawals covered by monthly fee"
+    },
+    "note": "Switcher reports the €6 standard monthly fee. AIB's July 2026 fee notice confirms the price.",
+    "verification_source": "comparison",
+    "references": [
+      {
+        "label": "Official provider terms",
+        "url": "https://www.aib.ie/our-products/current-accounts/changes-to-fees-and-charges"
+      }
+    ]
+  },
+  {
+    "id": "ie-ptsb-explore",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 8
+    },
+    "note": "Switcher reports the €8 monthly fee. PTSB confirms it in its published current-account information.",
+    "verification_source": "comparison",
+    "references": [
+      {
+        "label": "Official provider terms",
+        "url": "https://www.ptsb.ie/everyday-banking/current-accounts/current-account/important-information/"
+      }
+    ]
+  },
+  {
+    "id": "ie-an-post-current",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 6,
+      "fee_waiver": false,
+      "eu_payment": "0%",
+      "atm": "€0.60 per euro ATM withdrawal"
+    },
+    "note": "The standard monthly fee is €6 for customers aged 23 and over. The fee is €2 for ages 16–22."
+  },
+  {
+    "id": "ie-revolut-standard",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "fee_waiver": false
+    },
+    "note": "Switcher reports no monthly fee. Revolut confirms the Standard subscription is free. Other charges can apply.",
+    "verification_source": "comparison",
+    "references": [
+      {
+        "label": "Official provider terms",
+        "url": "https://www.revolut.com/en-IE/legal/standard-fees/"
+      }
+    ]
+  },
+  {
+    "id": "es-bankinter-digital",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "fee_waiver": false,
+      "debit_cost": "Debit card with no issuance or maintenance fee"
+    },
+    "note": "New customers only. This row compares account and card fees."
+  },
+  {
+    "id": "es-bankinter-credit-nomina",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "repayment": "Pay in full at month-end or use instalment options"
+    },
+    "note": "The fee-free terms apply with an eligible Bankinter salary, pension, professional, or youth salary account."
+  },
+  {
+    "id": "es-pibank-remunerada",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 2.02,
+      "ongoing": 2.02,
+      "promo_months": 0,
+      "access": true,
+      "withdrawals": "Withdraw by bank transfer at any time"
+    },
+    "note": "Variable annual equivalent rate (TAE). The estimate is before tax."
+  },
+  {
+    "id": "es-renault-contigo",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 2.27,
+      "ongoing": 2.27,
+      "promo_months": 0,
+      "access": true,
+      "withdrawals": "Funds available without a fixed term"
+    },
+    "note": "Variable annual equivalent rate (TAE). The fixed-term deposits on the same page are separate products."
+  },
+  {
+    "id": "fr-amex-blue",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "card_type": "charge",
+      "annual_fee": 60,
+      "repayment": "Deferred debit"
+    },
+    "note": "Free in the first year. The comparison shows the standard €60 annual cost from year two (€5/month)."
+  },
+  {
+    "id": "fr-hello-livret-plus",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 0.5,
+      "ongoing": 0.5,
+      "promo_months": 0,
+      "standard_rate_cap": 50000,
+      "above_cap_rate": 0.6,
+      "access": true,
+      "withdrawals": "Free withdrawals of €10 or more per operation"
+    },
+    "note": "Standard gross rates. The estimate excludes introductory promotions."
+  },
+  {
+    "id": "fr-fortuneo-livret-plus",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 1.8,
+      "ongoing": 1.8,
+      "promo_months": 0,
+      "standard_rate_cap": 10000000,
+      "access": true,
+      "withdrawals": "Free withdrawals from €10"
+    },
+    "note": "Standard gross rate. The estimate excludes introductory promotions."
   }
 ]

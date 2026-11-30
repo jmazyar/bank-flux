@@ -1,21 +1,44 @@
 {
-  "AU": ["https://www.finder.com.au/credit-cards/best-credit-cards"],
+  "AU": [
+    "https://www.finder.com.au/credit-cards/best-credit-cards"
+  ],
   "CA": [
     "https://www.ratehub.ca/chequing-accounts/best-chequing-accounts",
     "https://www.nerdwallet.com/ca/p/best/banking/best-chequing-accounts"
   ],
-  "CH": ["https://www.moneyland.ch/en/savingsaccount/list", "https://www.moneyland.ch/en/credit-cards-comparison"],
+  "CH": [
+    "https://www.moneyland.ch/en/savingsaccount/list",
+    "https://www.moneyland.ch/en/credit-cards-comparison"
+  ],
   "DE": [
     "https://www.finanzfluss.de/vergleich/girokonto/",
     "https://www.finanzfluss.de/vergleich/kreditkarte/",
     "https://www.finanzfluss.de/vergleich/tagesgeld/"
   ],
-  "ES": ["https://www.helpmycash.com/cuentas/comparador-de-cuentas/"],
-  "FR": ["https://www.moneyvox.fr/tarif-bancaire/banques-moins-cheres.php"],
-  "HK": ["https://www.moneysmart.hk/en/credit-cards"],
-  "IE": ["https://www.bonkers.ie/compare-credit-cards/"],
-  "NZ": ["https://www.moneyhub.co.nz/best-credit-cards.html"],
-  "SG": ["https://www.moneysmart.sg/credit-cards"],
-  "UK": ["https://www.moneysavingexpert.com/banking/compare-best-bank-accounts/"],
-  "US": ["https://www.nerdwallet.com/banking/best/high-yield-online-savings-accounts"]
+  "ES": [
+    "https://www.helpmycash.com/cuentas/comparador-de-cuentas/"
+  ],
+  "FR": [
+    "https://www.moneyvox.fr/tarif-bancaire/banques-moins-cheres.php"
+  ],
+  "HK": [
+    "https://www.moneysmart.hk/en/credit-cards"
+  ],
+  "IE": [
+    "https://switcher.ie/current-accounts/",
+    "https://www.ccpc.ie/manage-your-money/day-to-day-finances/compare-current-accounts?data=eyJ0eXBlSWQiOjEsInByb3ZpZGVyIjoiQWxsIiwiZmVhdHVyZSI6W10sInNvcnRCeSI6IiIsImNvbXBhcmUiOltdLCJzaG93Q29tcGFyZU1vZGFsIjpmYWxzZSwiZGV0YWlsTW9kYWxJZCI6IiIsInBhZ2UiOjF9",
+    "https://www.bonkers.ie/compare-credit-cards/"
+  ],
+  "NZ": [
+    "https://www.moneyhub.co.nz/best-credit-cards.html"
+  ],
+  "SG": [
+    "https://www.moneysmart.sg/credit-cards"
+  ],
+  "UK": [
+    "https://www.moneysavingexpert.com/banking/compare-best-bank-accounts/"
+  ],
+  "US": [
+    "https://www.nerdwallet.com/banking/best/high-yield-online-savings-accounts"
+  ]
 }

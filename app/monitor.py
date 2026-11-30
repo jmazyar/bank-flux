@@ -1,25 +1,29 @@
 import argparse
 import fcntl
 import hashlib
+import ipaddress
 import json
 import math
 import os
 import re
+import socket
 import sqlite3
 import subprocess
 import time
 from contextlib import closing
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from banks import download, seed_providers, sync_directories
 from discovery import discover_products, save_bank_snapshots
 from workspace import database_path, initialize_workspace, load_config
-from websearch import alternate_condition_urls, comparison_documents, comparison_rows, condition_urls, search_enabled, searched_products
+from websearch import (KEYWORD_TERMS, alternate_condition_urls, comparison_documents, comparison_rows,
+                       condition_urls, learn_comparison_page, review_learned_comparisons, search_enabled, searched_products)
 from catalog import COUNTRIES, FIELDS, REQUIRED, connect, payment_fees
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
@@ -404,14 +408,53 @@ def remember_source(database, source_id, version, status, researched_at=None):
 
 
 def fetch_review_page(url):
-    opener = build_opener(HTTPSOnly(urlsplit(url).netloc))
-    with opener.open(url, timeout=15) as response:
-        if response.headers.get_content_type() not in ("text/html", "application/xhtml+xml"):
-            raise ValueError("Comparison result is not an HTML page")
-        body = response.read(MAX_SOURCE_BYTES + 1)
-        if len(body) > MAX_SOURCE_BYTES:
-            raise ValueError("Comparison page exceeds the download limit")
-        return body.decode(response.headers.get_content_charset() or "utf-8", errors="replace")
+    address = urlsplit(url)
+    host = address.hostname
+    if (address.scheme != "https" or not host or "." not in host or address.username
+            or address.password or address.port not in (None, 443)):
+        raise ValueError("Comparison pages must use public HTTPS")
+
+    answers = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    addresses = [ipaddress.ip_address(answer[4][0]) for answer in answers]
+    if not addresses or any(not ip.is_global or ip.is_multicast for ip in addresses):
+        raise ValueError("Comparison host did not resolve exclusively to public addresses")
+
+    # Use the validated addresses for the socket while TLS verifies the original hostname.
+    def connect_public(endpoint, timeout, source_address):
+        last_error = None
+        for ip in dict.fromkeys(addresses):
+            try:
+                return socket.create_connection((str(ip), endpoint[1]), timeout, source_address)
+            except OSError as error:
+                last_error = error
+        raise last_error or OSError("No reachable public comparison address")
+
+    try:
+        for _ in range(3):
+            with closing(HTTPSConnection(host, timeout=8)) as connection:
+                connection._create_connection = connect_public
+                path = address.path or "/"
+                if address.query:
+                    path += "?" + address.query
+                connection.request("GET", path, headers={"User-Agent": "BankFlux/1.0 (public discovery)"})
+                with connection.getresponse() as response:
+                    if response.status >= 400:
+                        raise HTTPError(url, response.status, response.reason, response.headers, None)
+                    if response.status in (301, 302, 303, 307, 308):
+                        target = urlsplit(urljoin(address.geturl(), response.getheader("Location") or ""))
+                        if target.scheme != "https" or target.netloc != address.netloc:
+                            raise ValueError("Comparison page redirected to another host")
+                        address = target
+                        continue
+                    if response.headers.get_content_type() not in ("text/html", "application/xhtml+xml"):
+                        raise ValueError("Comparison result is not an HTML page")
+                    body = response.read(MAX_SOURCE_BYTES + 1)
+                    if len(body) > MAX_SOURCE_BYTES:
+                        raise ValueError("Comparison page exceeds the download limit")
+                    return body.decode(response.headers.get_content_charset() or "utf-8", errors="replace")
+    except HTTPException as error:
+        raise OSError("Comparison request failed") from error
+    raise ValueError("Too many comparison page redirects")
 
 
 CARD_ANNUAL_FEE = re.compile(
@@ -804,14 +847,68 @@ def process_comparison_page(database, country, url, page, model):
     return count
 
 
-def refresh_comparisons(database, model):
+def qualifies_comparison(page, country, url, category):
+    market = KEYWORD_TERMS[country][3]
+    country_suffix = {"UK": "uk", "US": "us"}.get(country, country.lower())
+    host = urlsplit(url).hostname or ""
+    if not host.endswith("." + country_suffix) and not re.search(
+        rf"(?<!\w){re.escape(market)}(?!\w)", page.get("text", ""), re.I,
+    ):
+        return False
+    products = {
+        (product["bank"].casefold(), product["name"].casefold())
+        for found_category, product, _, value, _, access, _ in structured_comparison_products(page, country)
+        if found_category == category and value is not None
+        and (category != "savings" or (access and re.search(r"easy.access|instant.access|withdraw(?:al|als)? anytime|jederzeit", access, re.I)))
+    }
+    return len(products) >= 2
+
+
+def recheck_saved_comparison_offers(database, page, entries):
+    if not entries:
+        return 0
+    table_text = " ".join(cell for table in page.get("tables", ()) for row in table for cell in row)
+    text = normalize(table_text + " " + page.get("text", "")).casefold()
+    checked = datetime.fromtimestamp(page["saved_at"], timezone.utc).isoformat(timespec="seconds")
+    count = 0
+    with database:
+        for source in entries:
+            row = database.execute("SELECT payload FROM offers WHERE id=?", (source["id"],)).fetchone()
+            if not row or json.loads(row["payload"]).get("verification_source") != "comparison":
+                continue
+            if all(normalize(anchor).casefold() in text for anchor in source["confirmation"]):
+                database.execute("UPDATE offers SET verified_at=? WHERE id=?", (checked, source["id"]))
+                save_check(database, source["id"], None, "verified", "Confirmed on comparison page")
+                count += 1
+            else:
+                save_check(database, source["id"], None, "unconfirmed", "Comparison page no longer matches saved terms")
+    return count
+
+
+def refresh_comparisons(database, model, progress):
+    anchored = {}
+    comparison_urls = load_config("comparison-indexes.json")
+    for source in sources():
+        if source.get("confirmation") and source["url"] in comparison_urls.get(source["country"], ()):
+            key = (source["country"], source["url"])
+            anchored.setdefault(key, []).append(source)
     offers = 0
-    for country in COUNTRIES:
-        pages = comparison_documents(
-            country, "", lambda url: fetch_with_cooldown(database, url, fetch_review_page), limit=0,
-        )
+    for processed, country in enumerate(COUNTRIES, 1):
+        def download_review(url):
+            return fetch_with_cooldown(database, url, fetch_review_page)
+
+        retired, missing = review_learned_comparisons(country, download_review, qualifies_comparison)
+        if retired:
+            with database:
+                database.executemany("DELETE FROM offers WHERE id LIKE ?",
+                                     ((comparison_page_key(country, url) + "-%",) for url in retired))
+        learn_comparison_page(country, download_review, qualifies_comparison)
+        pages = comparison_documents(country, "", download_review, limit=0)
         for url, page in pages:
-            offers += process_comparison_page(database, country, url, page, model)
+            if url not in missing:
+                offers += process_comparison_page(database, country, url, page, model)
+                offers += recheck_saved_comparison_offers(database, page, anchored.get((country, url), ()))
+        progress(processed, offers)
     return offers
 
 
@@ -829,62 +926,41 @@ def export_after_refresh():
     return True
 
 
-def routine_sources(database, model, deep):
-    comparison_offers = refresh_comparisons(database, model)
-    selected = prepare_sources(database, search=True)
-    if not deep:
-        selected = [source for source in selected if source.get("confirmation")]
-    return selected, comparison_offers
+def refresh_all(database, model, requested_at=None):
+    summary = {"phase": "comparison", "web_search": search_enabled(), "total": len(COUNTRIES),
+               "processed": 0, "comparison_offers": 0}
 
+    def progress(processed, offers):
+        summary.update(processed=processed, comparison_offers=offers)
+        if requested_at is not None:
+            with database:
+                database.execute("""
+                    UPDATE refresh_requests SET result = ?
+                    WHERE country = 'ALL' AND category = 'all' AND requested_at = ?
+                """, (json.dumps(summary), requested_at))
 
-def refresh_all(database, model, requested_at):
-    with database:
-        database.execute("""
-            UPDATE refresh_requests SET result = ?
-            WHERE country = 'ALL' AND category = 'all' AND requested_at = ?
-        """, (json.dumps({"phase": "comparison"}), requested_at))
-    deep_research = os.getenv("BANK_FLUX_DEEP_RESEARCH", "0") == "1"
-    selected, comparison_offers = routine_sources(database, model, deep_research)
-    summary = {"web_search": search_enabled(), "total": len(selected), "processed": 0, "verified": 0, "reused": 0, "unconfirmed": 0, "skipped": 0}
-    summary["comparison_offers"] = comparison_offers
-    for source in selected:
-        [status] = scan(model, [source], research=deep_research, allow_ai=deep_research)
-        summary[status] += 1
-        summary["processed"] += 1
+    progress(0, 0)
+    refresh_comparisons(database, model, progress)
+    save_bank_snapshots(database)
+    summary["snapshot_exported"] = export_after_refresh()
+    if requested_at is not None:
         with database:
             database.execute("""
-                UPDATE refresh_requests SET result = ?
+                UPDATE refresh_requests SET completed_at = ?, result = ?
                 WHERE country = 'ALL' AND category = 'all' AND requested_at = ?
-            """, (json.dumps(summary), requested_at))
-    summary["snapshot_exported"] = export_after_refresh()
-    with database:
-        database.execute("""
-            UPDATE refresh_requests SET completed_at = ?, result = ?
-            WHERE country = 'ALL' AND category = 'all' AND requested_at = ?
-        """, (int(time.time()), json.dumps(summary), requested_at))
+            """, (int(time.time()), json.dumps(summary), requested_at))
 
 
 def watch(model, interval):
     next_scan = 0
-    scheduled = []
     with closing(connect()) as database:
         while True:
             request = database.execute("""
                 SELECT requested_at FROM refresh_requests
                 WHERE country = 'ALL' AND category = 'all' AND completed_at IS NULL
             """).fetchone()
-            if request:
-                refresh_all(database, model, request["requested_at"])
-                scheduled = []
-                next_scan = time.monotonic() + interval
-            elif scheduled:
-                scan(model, [scheduled.pop(0)], allow_ai=False)
-                if not scheduled:
-                    export_after_refresh()
-            elif time.monotonic() >= next_scan:
-                scheduled, _ = routine_sources(database, model, False)
-                if not scheduled:
-                    export_after_refresh()
+            if request or time.monotonic() >= next_scan:
+                refresh_all(database, model, request["requested_at"] if request else None)
                 next_scan = time.monotonic() + interval
             else:
                 time.sleep(5)

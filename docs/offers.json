@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-11-30T20:21:41+00:00",
+  "exported_at": "2026-11-30T20:39:21+00:00",
   "markets": {
     "CH": {
       "name": "Switzerland",
@@ -119,6 +119,118 @@
           "bank_website": "https://www.swisscard.ch/en/",
           "bank_logo": "./docs/logos/swisscard.png",
           "verified_at": "2026-11-30T20:11:37+00:00"
+        },
+        {
+          "bank": "Coop",
+          "name": "Coop Supercard",
+          "url": "https://www.capitalo.ch/kreditkarte",
+          "terms": {
+            "annual_fee": 0.0
+          },
+          "evidence": {
+            "annual_fee": "Jahresgebühr | CHF 0"
+          },
+          "verification_source": "comparison",
+          "note": "Terms reported by the comparison site. Check the provider before applying.",
+          "bank_website": null,
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:36+00:00"
+        },
+        {
+          "bank": "Swiss Bankers",
+          "name": "Swiss Bankers Travel",
+          "url": "https://www.capitalo.ch/kreditkarte",
+          "terms": {
+            "annual_fee": 0.0
+          },
+          "evidence": {
+            "annual_fee": "Jahresgebühr | CHF 0"
+          },
+          "verification_source": "comparison",
+          "note": "Terms reported by the comparison site. Check the provider before applying.",
+          "bank_website": null,
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:36+00:00"
+        },
+        {
+          "bank": "Swiss Bankers",
+          "name": "Swiss Bankers Prime",
+          "url": "https://www.capitalo.ch/kreditkarte",
+          "terms": {
+            "annual_fee": 0.0
+          },
+          "evidence": {
+            "annual_fee": "Jahresgebühr | CHF 0"
+          },
+          "verification_source": "comparison",
+          "note": "Terms reported by the comparison site. Check the provider before applying.",
+          "bank_website": null,
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:36+00:00"
+        },
+        {
+          "bank": "Migros Bank",
+          "name": "Cumulus Kreditkarte Visa",
+          "url": "https://www.capitalo.ch/kreditkarte",
+          "terms": {
+            "annual_fee": 0.0
+          },
+          "evidence": {
+            "annual_fee": "Jahresgebühr | CHF 0"
+          },
+          "verification_source": "comparison",
+          "note": "Terms reported by the comparison site. Check the provider before applying.",
+          "bank_website": null,
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:36+00:00"
+        },
+        {
+          "bank": "Swisscard AECS",
+          "name": "Swisscard Kreditkarte",
+          "url": "https://www.capitalo.ch/kreditkarte",
+          "terms": {
+            "annual_fee": 0.0
+          },
+          "evidence": {
+            "annual_fee": "Jahresgebühr | CHF 0"
+          },
+          "verification_source": "comparison",
+          "note": "Terms reported by the comparison site. Check the provider before applying.",
+          "bank_website": null,
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:36+00:00"
+        },
+        {
+          "bank": "Revolut",
+          "name": "Revolut Standard",
+          "url": "https://www.capitalo.ch/kreditkarte",
+          "terms": {
+            "annual_fee": 0.0
+          },
+          "evidence": {
+            "annual_fee": "Jahresgebühr | CHF 0"
+          },
+          "verification_source": "comparison",
+          "note": "Terms reported by the comparison site. Check the provider before applying.",
+          "bank_website": "https://www.revolut.com/en-IE/",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:36+00:00"
+        },
+        {
+          "bank": "Migros Bank",
+          "name": "Migros Bank Visa Free",
+          "url": "https://www.capitalo.ch/kreditkarte",
+          "terms": {
+            "annual_fee": 0.0
+          },
+          "evidence": {
+            "annual_fee": "Jahresgebühr | CHF 0"
+          },
+          "verification_source": "comparison",
+          "note": "Terms reported by the comparison site. Check the provider before applying.",
+          "bank_website": null,
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:36+00:00"
         }
       ],
       "savings": [
@@ -154,7 +266,7 @@
           "url": "https://www.anz.com.au/personal/bank-accounts/everyday-accounts/access-advantage/",
           "bank_website": "https://www.anz.com.au/",
           "bank_logo": "./docs/logos/anz-au.png",
-          "verified_at": "2026-11-30T20:16:15+00:00"
+          "verified_at": "2026-11-30T20:22:35+00:00"
         },
         {
           "bank": "ANZ Australia",
@@ -168,7 +280,7 @@
           "url": "https://www.anz.com.au/plus/support/accounts/interest-fees-tax/fees-and-charges/",
           "bank_website": "https://www.anz.com.au/",
           "bank_logo": "./docs/logos/anz-au.png",
-          "verified_at": "2026-11-30T20:16:14+00:00"
+          "verified_at": "2026-11-30T20:22:36+00:00"
         },
         {
           "bank": "CommBank",
@@ -201,7 +313,7 @@
           "url": "https://www.nab.com.au/personal/bank-accounts/opening-a-new-personal-account",
           "bank_website": "https://www.nab.com.au/",
           "bank_logo": null,
-          "verified_at": "2026-11-30T20:16:15+00:00"
+          "verified_at": "2026-11-30T20:22:35+00:00"
         },
         {
           "bank": "Westpac Australia",
@@ -215,7 +327,7 @@
           "url": "https://www.westpac.com.au/bank-accounts/choice",
           "bank_website": "https://www.westpac.com.au/",
           "bank_logo": "./docs/logos/westpac-au.png",
-          "verified_at": "2026-11-30T20:16:14+00:00"
+          "verified_at": "2026-11-30T20:22:36+00:00"
         }
       ],
       "cards": [],
@@ -303,6 +415,21 @@
     "ES": {
       "checking": [
         {
+          "bank": "Bankinter",
+          "name": "Cuenta Digital",
+          "note": "New customers only. This row compares account and card fees.",
+          "terms": {
+            "debit_cost": "Debit card with no issuance or maintenance fee",
+            "fee": 0,
+            "fee_waiver": false,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.bankinter.com/banca/cuentas-tarjetas/cuentas/abrir-cuenta-online-remunerada-sin-comisiones",
+          "bank_website": "https://www.bankinter.com/banca",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:51+00:00"
+        },
+        {
           "bank": "Openbank by Santander",
           "name": "Cuenta Corriente Open",
           "terms": {
@@ -320,6 +447,20 @@
         }
       ],
       "cards": [
+        {
+          "bank": "Bankinter",
+          "name": "Credit card with Cuenta Nómina",
+          "note": "The fee-free terms apply with an eligible Bankinter salary, pension, professional, or youth salary account.",
+          "terms": {
+            "annual_fee": 0,
+            "card_type": "credit",
+            "repayment": "Pay in full at month-end or use instalment options"
+          },
+          "url": "https://www.bankinter.com/banca/cuentas-tarjetas/tarjetas/tarjeta-credito",
+          "bank_website": "https://www.bankinter.com/banca",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:52+00:00"
+        },
         {
           "bank": "Openbank by Santander",
           "name": "Open Credit Visa",
@@ -356,11 +497,58 @@
           "bank_website": "https://www.ing.es/",
           "bank_logo": "./docs/logos/ing.ico",
           "verified_at": "2026-11-30T20:11:09+00:00"
+        },
+        {
+          "bank": "Pibank",
+          "name": "Cuenta Remunerada",
+          "note": "Variable annual equivalent rate (TAE). The estimate is before tax.",
+          "terms": {
+            "access": true,
+            "ongoing": 2.02,
+            "promo_months": 0,
+            "rate": 2.02,
+            "withdrawals": "Withdraw by bank transfer at any time"
+          },
+          "url": "https://www.pibank.es/cuenta-remunerada/",
+          "bank_website": "https://www.pibank.es/",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:52+00:00"
+        },
+        {
+          "bank": "Renault Bank",
+          "name": "Cuenta Contigo",
+          "note": "Variable annual equivalent rate (TAE). The fixed-term deposits on the same page are separate products.",
+          "terms": {
+            "access": true,
+            "ongoing": 2.27,
+            "promo_months": 0,
+            "rate": 2.27,
+            "withdrawals": "Funds available without a fixed term"
+          },
+          "url": "https://renaultbank.es/nuestros-productos/",
+          "bank_website": "https://renaultbank.es/",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:54+00:00"
         }
       ]
     },
     "IE": {
       "checking": [
+        {
+          "bank": "An Post Money",
+          "name": "Current Account",
+          "note": "The standard monthly fee is €6 for customers aged 23 and over. The fee is €2 for ages 16–22.",
+          "terms": {
+            "atm": "€0.60 per euro ATM withdrawal",
+            "eu_payment": "0%",
+            "fee": 6,
+            "fee_waiver": false
+          },
+          "url": "https://www.anpost.com/Money/Current-Account/Fees",
+          "bank_website": "https://www.anpost.com/Money/Current-Account",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:30:48+00:00"
+        },
         {
           "bank": "Bank of Ireland",
           "name": "Personal Current Account",
@@ -378,6 +566,67 @@
           "bank_website": "https://personalbanking.bankofireland.com/",
           "bank_logo": "./docs/logos/bank-of-ireland.png",
           "verified_at": "2026-11-30T20:11:11+00:00"
+        },
+        {
+          "bank": "AIB",
+          "name": "Personal Current Account",
+          "note": "Switcher reports the €6 standard monthly fee. AIB's July 2026 fee notice confirms the price.",
+          "references": [
+            {
+              "label": "Official provider terms",
+              "url": "https://www.aib.ie/our-products/current-accounts/changes-to-fees-and-charges"
+            }
+          ],
+          "terms": {
+            "atm": "Euro ATM withdrawals covered by monthly fee",
+            "eu_payment": "0%",
+            "fee": 6
+          },
+          "url": "https://switcher.ie/current-accounts/",
+          "verification_source": "comparison",
+          "bank_website": "https://aib.ie/",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:26:58+00:00"
+        },
+        {
+          "bank": "PTSB",
+          "name": "Explore Current Account",
+          "note": "Switcher reports the €8 monthly fee. PTSB confirms it in its published current-account information.",
+          "references": [
+            {
+              "label": "Official provider terms",
+              "url": "https://www.ptsb.ie/everyday-banking/current-accounts/current-account/important-information/"
+            }
+          ],
+          "terms": {
+            "fee": 8
+          },
+          "url": "https://switcher.ie/current-accounts/",
+          "verification_source": "comparison",
+          "bank_website": "https://www.ptsb.ie/",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:26:58+00:00"
+        },
+        {
+          "bank": "Revolut",
+          "name": "Standard",
+          "note": "Switcher reports no monthly fee. Revolut confirms the Standard subscription is free. Other charges can apply.",
+          "references": [
+            {
+              "label": "Official provider terms",
+              "url": "https://www.revolut.com/en-IE/legal/standard-fees/"
+            }
+          ],
+          "terms": {
+            "fee": 0,
+            "fee_waiver": false,
+            "monthly_deposit": 0
+          },
+          "url": "https://switcher.ie/current-accounts/",
+          "verification_source": "comparison",
+          "bank_website": "https://www.revolut.com/en-IE/",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:26:58+00:00"
         }
       ],
       "cards": [
@@ -880,6 +1129,31 @@
     "FR": {
       "checking": [
         {
+          "bank": "BoursoBank",
+          "name": "Compte bancaire",
+          "note": "This comparison uses the account with the current Welcome card. Other card versions may charge an inactivity fee.",
+          "terms": {
+            "atm": "Euro withdrawals free with physical Welcome card",
+            "debit_cost": "Welcome debit card available",
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0,
+            "eu_payment": "0% (Welcome debit)",
+            "foreign_payment": "0% (Welcome debit)"
+          },
+          "url": "https://www.boursobank.com/content/brochure_tarifaire/boursorama_bt.pdf",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome"
+            }
+          ],
+          "bank_website": "https://www.boursobank.com/",
+          "bank_logo": "./docs/logos/boursobank.png",
+          "verified_at": "2026-11-30T20:36:48+00:00"
+        },
+        {
           "note": "The standard price is €5 a month outside promotions. Eligibility requires at least €1,500 in monthly net income before tax.",
           "terms": {
             "fee": 5,
@@ -897,8 +1171,83 @@
           "verified_at": "2026-11-29"
         }
       ],
-      "cards": [],
-      "savings": []
+      "cards": [
+        {
+          "bank": "American Express",
+          "name": "Blue American Express",
+          "note": "Free in the first year. The comparison shows the standard €60 annual cost from year two (€5/month).",
+          "terms": {
+            "annual_fee": 60,
+            "card_type": "charge",
+            "repayment": "Deferred debit"
+          },
+          "url": "https://www.americanexpress.com/fr-fr/carte-de-paiement/carte-blue-americanexpress/",
+          "bank_website": "https://www.americanexpress.com/fr-fr/",
+          "bank_logo": "./docs/logos/american-express.png",
+          "verified_at": "2026-11-30T20:36:56+00:00"
+        },
+        {
+          "bank": "BoursoBank",
+          "name": "Visa Welcome",
+          "terms": {
+            "annual_fee": 0,
+            "apr": "Not applicable",
+            "card_type": "debit",
+            "cash": "One free foreign-currency withdrawal per month, then 1.69%",
+            "fx": 0,
+            "repayment": "Debited from linked account",
+            "rewards": null,
+            "eu_payment": "0%"
+          },
+          "url": "https://www.boursobank.com/content/brochure_tarifaire/boursorama_bt.pdf",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome"
+            }
+          ],
+          "bank_website": "https://www.boursobank.com/",
+          "bank_logo": "./docs/logos/boursobank.png",
+          "verified_at": "2026-11-30T20:36:49+00:00"
+        }
+      ],
+      "savings": [
+        {
+          "bank": "Fortuneo",
+          "name": "Livret + (standard rate)",
+          "note": "Standard gross rate. The estimate excludes introductory promotions.",
+          "terms": {
+            "access": true,
+            "ongoing": 1.8,
+            "promo_months": 0,
+            "rate": 1.8,
+            "standard_rate_cap": 10000000,
+            "withdrawals": "Free withdrawals from €10"
+          },
+          "url": "https://www.fortuneo.fr/epargne/livret-plus",
+          "bank_website": "https://www.fortuneo.fr/",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:36:58+00:00"
+        },
+        {
+          "bank": "Hello bank!",
+          "name": "Livret Hello+ (standard rate)",
+          "note": "Standard gross rates. The estimate excludes introductory promotions.",
+          "terms": {
+            "above_cap_rate": 0.6,
+            "access": true,
+            "ongoing": 0.5,
+            "promo_months": 0,
+            "rate": 0.5,
+            "standard_rate_cap": 50000,
+            "withdrawals": "Free withdrawals of €10 or more per operation"
+          },
+          "url": "https://www.hellobank.fr/fr/offre/epargne/livret-epargne-hello-plus/",
+          "bank_website": "https://www.hellobank.fr/",
+          "bank_logo": "./docs/logos/hello-bank.ico",
+          "verified_at": "2026-11-30T20:36:57+00:00"
+        }
+      ]
     },
     "CA": {
       "checking": [
@@ -913,7 +1262,7 @@
           "url": "https://www.nbc.ca/personal/accounts/chequing/minimalist.html",
           "bank_website": "https://www.nbc.ca/",
           "bank_logo": null,
-          "verified_at": "2026-11-30T20:21:40+00:00"
+          "verified_at": "2026-11-30T20:22:39+00:00"
         },
         {
           "bank": "Scotiabank",
@@ -926,7 +1275,7 @@
           "url": "https://www.scotiabank.com/ca/en/about/contact-us/customer-care/codes-of-conduct-and-public-commitments/low-fee-retail-deposit-account.html",
           "bank_website": "https://www.scotiabank.com/ca/en/personal.html",
           "bank_logo": null,
-          "verified_at": "2026-11-30T20:21:39+00:00"
+          "verified_at": "2026-11-30T20:22:40+00:00"
         },
         {
           "bank": "Simplii Financial",
@@ -940,7 +1289,7 @@
           "url": "https://www.simplii.com/en/bank-accounts.html",
           "bank_website": "https://www.simplii.com/en/home.html",
           "bank_logo": null,
-          "verified_at": "2026-11-30T20:21:40+00:00"
+          "verified_at": "2026-11-30T20:22:37+00:00"
         },
         {
           "bank": "Tangerine",
@@ -956,7 +1305,7 @@
           "url": "https://www.tangerine.ca/en/personal/spend/chequing-account",
           "bank_website": "https://www.tangerine.ca/",
           "bank_logo": "./docs/logos/tangerine.png",
-          "verified_at": "2026-11-30T20:21:40+00:00"
+          "verified_at": "2026-11-30T20:22:34+00:00"
         },
         {
           "note": "Maintain a daily balance of C$4,000 throughout the month to qualify for the monthly fee waiver.",

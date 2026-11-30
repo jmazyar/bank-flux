@@ -203,5 +203,25 @@
   "Swisscard": {
     "home": "https://www.swisscard.ch/en/",
     "logo": "swisscard.png"
+  },
+  "NAB": {
+    "home": "https://www.nab.com.au/"
+  },
+  "ANZ Australia": {
+    "home": "https://www.anz.com.au/",
+    "logo": "anz-au.png"
+  },
+  "Westpac Australia": {
+    "home": "https://www.westpac.com.au/",
+    "logo": "westpac-au.png"
+  },
+  "Simplii Financial": {
+    "home": "https://www.simplii.com/en/home.html"
+  },
+  "National Bank of Canada": {
+    "home": "https://www.nbc.ca/"
+  },
+  "Scotiabank": {
+    "home": "https://www.scotiabank.com/ca/en/personal.html"
   }
 }

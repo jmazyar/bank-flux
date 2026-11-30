@@ -25,7 +25,7 @@ MARKET_QUERIES = {
     "HK": "Hong Kong bank account credit card savings key facts fees",
 }
 REVIEW_SITES = {
-    "AU": ("finder.com.au",), "CA": ("ratehub.ca",), "CH": ("moneyland.ch",),
+    "AU": ("finder.com.au",), "CA": ("ratehub.ca", "nerdwallet.com"), "CH": ("moneyland.ch",),
     "DE": ("finanzfluss.de",), "ES": ("helpmycash.com",), "FR": ("moneyvox.fr",),
     "HK": ("moneysmart.hk",), "IE": ("bonkers.ie",), "NZ": ("moneyhub.co.nz",),
     "SG": ("moneysmart.sg",), "UK": ("moneysavingexpert.com",), "US": ("nerdwallet.com",),
@@ -97,27 +97,55 @@ class ComparisonTable(ProductLinks):
         self.row = None
         self.cell = None
         self.rows = []
+        self.tables = []
+        self.table_depth = 0
+        self.table = None
+        self.row_spans = False
+        self.text = []
+        self.hidden = 0
 
     def handle_starttag(self, tag, attrs):
         super().handle_starttag(tag, attrs)
-        if tag == "tr":
+        if tag in ("script", "style", "svg", "noscript"):
+            self.hidden += 1
+        if tag == "table":
+            self.table_depth += 1
+            if self.table_depth == 1:
+                self.table = []
+            elif self.row is not None:
+                self.row_spans = True
+        elif tag == "tr" and self.table_depth == 1:
             self.row = []
-        elif tag in ("td", "th") and self.row is not None:
+            self.row_spans = False
+        elif tag in ("td", "th") and self.row is not None and self.table_depth == 1:
             self.cell = []
+            self.row_spans |= bool({"colspan", "rowspan"} & dict(attrs).keys())
 
     def handle_data(self, data):
         super().handle_data(data)
-        if self.cell is not None:
+        if not self.hidden and len(self.text) < 4000:
+            self.text.append(data)
+        if self.cell is not None and not self.hidden and self.table_depth == 1:
             self.cell.append(data)
 
     def handle_endtag(self, tag):
         super().handle_endtag(tag)
-        if tag in ("td", "th") and self.cell is not None:
-            self.row.append(" ".join(" ".join(self.cell).split()))
+        if tag in ("script", "style", "svg", "noscript"):
+            self.hidden = max(0, self.hidden - 1)
+        if tag == "table" and self.table_depth:
+            self.table_depth -= 1
+            if not self.table_depth:
+                if self.table and len(self.tables) < 30:
+                    self.tables.append(self.table)
+                self.table = self.row = self.cell = None
+        elif tag in ("td", "th") and self.cell is not None and self.table_depth == 1:
+            self.row.append(" ".join(" ".join(self.cell).split())[:500])
             self.cell = None
-        elif tag == "tr" and self.row is not None:
+        elif tag == "tr" and self.row is not None and self.table_depth == 1:
             if len(self.row) > 1:
                 self.rows.append(" | ".join(self.row)[:1200])
+                if not self.row_spans and len(self.table) < 300:
+                    self.table.append(self.row)
             self.row = self.cell = None
 
 
@@ -142,12 +170,12 @@ def comparison_rows(source):
     return rows
 
 
-def comparison_links(country, query, download_review, *, limit):
+def comparison_documents(country, query, download_review, *, limit):
     for url in comparison_pages(country, query, limit=limit):
         key = hashlib.sha256(url.encode()).hexdigest()[:24]
         path = country_workspace(country) / f"review-links-{key}.json"
         cached = read_snapshot(path) or {}
-        if "rows" not in cached or time.time() - cached.get("saved_at", 0) >= 86400:
+        if "tables" not in cached or time.time() - cached.get("saved_at", 0) >= 86400:
             parser = ComparisonTable()
             try:
                 parser.feed(download_review(url))
@@ -155,9 +183,14 @@ def comparison_links(country, query, download_review, *, limit):
                 continue
             cached = {"saved_at": int(time.time()), "links": [
                 (urljoin(url, href), label) for href, label in parser.links
-            ], "rows": parser.rows[:300]}
+            ], "tables": parser.tables, "rows": parser.rows[:300], "text": " ".join(" ".join(parser.text).split())[:10000]}
             write_json(path, cached)
-        yield from cached.get("links", ())
+        yield url, cached
+
+
+def comparison_links(country, query, download_review, *, limit):
+    for _, page in comparison_documents(country, query, download_review, limit=limit):
+        yield from page.get("links", ())
 
 
 def searched_products(configured, download_review):

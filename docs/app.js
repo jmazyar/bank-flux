@@ -163,10 +163,10 @@ function showOffer(offer, estimate) {
   const content = [element("p", offer.name)];
   if (offer.verified_at) {
     const date = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"}).format(new Date(offer.verified_at));
-    content.push(element("p", `Last verified ${date}`));
+    content.push(element("p", offer.verification_source === "comparison" ? `Comparison source checked ${date}` : `Last verified ${date}`));
     const links = element("div", null, "offer-links");
     if (offer.bank_website) links.append(sourceLink(offer.bank_website, "Visit bank website"));
-    links.append(sourceLink(offer.url, "Provider terms"));
+    links.append(sourceLink(offer.url, offer.verification_source === "comparison" ? "Comparison source" : "Provider terms"));
     content.push(links);
     if (offer.note) content.push(element("p", offer.note));
     if (offer.references?.length) {
@@ -209,6 +209,7 @@ function providerCell(offer) {
   initial.setAttribute("aria-hidden", "true");
   const label = element("div");
   label.append(element("strong", offer.bank), element("small", offer.name));
+  if (offer.verification_source === "comparison") label.append(element("small", "Comparison source"));
   if (offer.bank_logo) {
     const logo = element("img", null, "provider-logo");
     logo.alt = "";
@@ -303,7 +304,7 @@ function renderRows() {
   empty.hidden = !!rows.length;
   empty.textContent = loading ? "Loading offers…" : error || (offers.length
     ? "No offers match your filters."
-    : "No currently verified offers are available for this market and category.");
+    : "No current offers are available for this market and category.");
   byId("count").textContent = loading ? "Loading…" : error ? "Offers unavailable" : `${rows.length} ${rows.length === 1 ? "offer" : "offers"}`;
   const note = category === "savings" ? "Estimated interest before tax" : "All fees in local currency";
   byId("table-note").textContent = rows.length ? note : "";
@@ -384,8 +385,9 @@ async function refreshSources(enqueue) {
     if (!data.requested_at) return;
     if (!data.completed_at) {
       const progress = data.result ? JSON.parse(data.result) : null;
-      status.textContent = progress
-        ? `Checking all markets: ${progress.processed} of ${progress.total} documents processed.`
+      status.textContent = progress?.phase === "comparison"
+        ? "Reading comparison pages for all markets…"
+        : progress ? `Checking official documents: ${progress.processed} of ${progress.total} documents processed.`
         : "Update queued for all markets. The updater looks for products and provider terms first.";
       refreshPoll = setTimeout(() => refreshSources(false), 10000);
       return;
@@ -394,8 +396,9 @@ async function refreshSources(enqueue) {
     if (results.unconfirmed) status.textContent = "Source check finished. Offers with unconfirmed terms are hidden.";
     else if (results.verified || results.reused) status.textContent = "Source check finished. Verified offers are up to date.";
     else status.textContent = "Source check finished. No new confirmations were available.";
+    if (results.comparison_offers) status.textContent += ` Found ${results.comparison_offers} offers on comparison pages.`;
     if (results.reused) status.textContent += ` Reused ${results.reused} recent checks.`;
-    if (results.web_search === false) status.textContent += " Issuer discovery ran. Web search needs an API key.";
+    if (results.web_search === false) status.textContent += " Discovery used configured comparison and issuer pages.";
     update();
   } catch {
     status.textContent = "Could not load the source check status.";

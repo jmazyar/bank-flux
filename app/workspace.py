@@ -40,19 +40,26 @@ def write_json(path, data):
             Path(temp.name).unlink(missing_ok=True)
 
 
-def add_market_defaults(defaults, destination, markets):
+def add_market_defaults(defaults, destination, markets, *, source_ids=None):
     bundled = defaults / "config"
     live = destination / "config"
     added_banks = set()
-    for filename, key in (("sources.json", "id"), ("issuer-indexes.json", "url")):
+    files = [("sources.json", "id")]
+    if source_ids is None:
+        files.append(("issuer-indexes.json", "url"))
+    for filename, key in files:
         current = json.loads((live / filename).read_text())
         existing = {item[key] for item in current}
         for item in json.loads((bundled / filename).read_text()):
-            if item["country"] not in markets:
+            if item["country"] not in markets or (source_ids is not None and item[key] not in source_ids):
                 continue
             added_banks.add(item["bank"])
             if item[key] not in existing:
                 current.append(item)
+            elif item.get("id") == "ca-tangerine-chequing":
+                old = next(row for row in current if row.get("id") == item["id"])
+                if old.get("url") == item["url"]:
+                    old.setdefault("confirmation", item["confirmation"])
             elif item.get("id") == "ie-boi-personal-current":
                 old = next(row for row in current if row.get("id") == item["id"])
                 if old.get("confirmation") == ["€6 monthly fee", "card payments in euro", "cash withdrawals in euro"]:
@@ -102,7 +109,8 @@ def initialize_workspace():
                     Path(temporary.name).unlink(missing_ok=True)
 
         version = destination / ".workspace-version"
-        if not version.exists():
+        current_version = json.loads(version.read_text()) if version.exists() else 0
+        if current_version < 1:
             markets = set()
             if not (destination / ".markets-au-nz-es-ie-v3").exists():
                 markets.update(("AU", "NZ", "ES", "IE"))
@@ -110,7 +118,24 @@ def initialize_workspace():
                 markets.add("CH")
             if existing_config and markets:
                 add_market_defaults(defaults, destination, markets)
-            write_json(version, 1)
+        if current_version < 2:
+            if existing_config:
+                add_market_defaults(defaults, destination, {"AU"}, source_ids={
+                    "au-nab-classic", "au-anz-access-advantage", "au-anz-plus-everyday", "au-westpac-choice",
+                })
+        if current_version < 3:
+            if existing_config:
+                add_market_defaults(defaults, destination, {"CA"}, source_ids={
+                    "ca-tangerine-chequing", "ca-simplii-no-fee", "ca-national-bank-minimalist", "ca-scotiabank-basic",
+                })
+                path = destination / "config" / "comparison-indexes.json"
+                comparison = json.loads(path.read_text())
+                canada = comparison.setdefault("CA", [])
+                nerdwallet = "https://www.nerdwallet.com/ca/p/best/banking/best-chequing-accounts"
+                if nerdwallet not in canada:
+                    canada.append(nerdwallet)
+                    write_json(path, comparison)
+            write_json(version, 3)
 
         for name in (*LEGACY_MARKERS, ".initialized", "data/.initialized"):
             marker = destination / name

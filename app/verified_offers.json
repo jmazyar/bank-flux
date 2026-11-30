@@ -1478,5 +1478,76 @@
       "access": true,
       "withdrawals": "Up to CHF 100,000 per calendar year without notice. Three months’ notice above the limit. Ten free withdrawals per year, then CHF 8 each."
     }
+  },
+  {
+    "id": "au-nab-classic",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "fee_waiver": false,
+      "debit_cost": "NAB Visa Debit card available",
+      "atm": "No withdrawal fee at more than 4,000 ATMs in Australia"
+    },
+    "note": "NAB lists this account with no monthly fee and no minimum monthly deposit."
+  },
+  {
+    "id": "au-anz-access-advantage",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 5,
+      "monthly_deposit": 2000,
+      "fee_waiver": true,
+      "debit_cost": "ANZ Access Visa Debit card available"
+    },
+    "note": "ANZ waives the A$5 monthly account fee with A$2,000 in monthly deposits or for eligible customers."
+  },
+  {
+    "id": "au-anz-plus-everyday",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "fee_waiver": false
+    },
+    "note": "The standard account has no monthly fee. A separate fee may apply when the account is linked to a home loan as an offset."
+  },
+  {
+    "id": "au-westpac-choice",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 5,
+      "monthly_deposit": 2000,
+      "fee_waiver": true
+    },
+    "note": "Westpac waives the monthly fee with A$2,000 in monthly deposits or for other eligible customers, including those under 41 and full-time tertiary students."
+  },
+  {
+    "id": "ca-simplii-no-fee",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 0,
+      "monthly_deposit": 0,
+      "min_balance": 0,
+      "fee_waiver": false
+    }
+  },
+  {
+    "id": "ca-national-bank-minimalist",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 3.95,
+      "fee_waiver": true
+    },
+    "note": "National Bank offers the package without a fixed monthly fee to eligible groups."
+  },
+  {
+    "id": "ca-scotiabank-basic",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "fee": 3.95,
+      "fee_waiver": true
+    },
+    "note": "The bank lists a waiver for seniors and Registered Disability Savings Plan beneficiaries."
   }
 ]

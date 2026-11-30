@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from contextlib import closing
@@ -34,7 +35,8 @@ for provider in PROVIDERS.values():
 def provider_metadata(offer, country):
     provider = PROVIDERS.get(offer["bank"], {})
     source = urlsplit(offer["url"])
-    home = provider.get("market_homes", {}).get(country) or provider.get("home", f"https://{source.netloc}/")
+    fallback = None if offer.get("verification_source") == "comparison" else f"https://{source.netloc}/"
+    home = provider.get("market_homes", {}).get(country) or provider.get("home", fallback)
     if offer["bank"] == "Standard Chartered" and country in ("SG", "HK"):
         home = f"https://www.sc.com/{country.lower()}/"
     logo = provider.get("logo")
@@ -79,7 +81,11 @@ def public_offers(database, country, category):
                                        {"label": "Card payment fees", "url": supplemental["url"]}]
         if eligible(category, offer["terms"]):
             offers.append(dict(offer, **provider_metadata(offer, country), verified_at=row["verified_at"]))
-    return offers
+    unique = {}
+    for offer in sorted(offers, key=lambda row: row.get("verification_source") == "comparison"):
+        key = tuple(re.sub(r"[\W_]+", "", offer[field].casefold()) for field in ("bank", "name"))
+        unique.setdefault(key, offer)
+    return list(unique.values())
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -1,6 +1,9 @@
 {
   "AU": ["https://www.finder.com.au/credit-cards/best-credit-cards"],
-  "CA": ["https://www.ratehub.ca/chequing-accounts/best-chequing-accounts"],
+  "CA": [
+    "https://www.ratehub.ca/chequing-accounts/best-chequing-accounts",
+    "https://www.nerdwallet.com/ca/p/best/banking/best-chequing-accounts"
+  ],
   "CH": ["https://www.moneyland.ch/en/savingsaccount/list", "https://www.moneyland.ch/en/credit-cards-comparison"],
   "DE": [
     "https://www.finanzfluss.de/vergleich/girokonto/",

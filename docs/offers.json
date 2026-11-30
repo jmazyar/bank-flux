@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-11-30T19:22:28+00:00",
+  "exported_at": "2026-11-30T20:21:41+00:00",
   "markets": {
     "CH": {
       "name": "Switzerland",
@@ -87,7 +87,7 @@
           "url": "https://www.neon-free.ch/en/plans",
           "bank_website": "https://www.neon-free.ch/en/",
           "bank_logo": "./docs/logos/neon.png",
-          "verified_at": "2026-11-29T18:21:34+00:00"
+          "verified_at": "2026-11-30T20:11:35+00:00"
         },
         {
           "bank": "PostFinance",
@@ -102,7 +102,7 @@
           "url": "https://www.postfinance.ch/en/private/paying-saving/banking-packages/banking-packages-for-adults.html",
           "bank_website": "https://www.postfinance.ch/en/private.html",
           "bank_logo": "./docs/logos/postfinance.png",
-          "verified_at": "2026-11-29T18:21:33+00:00"
+          "verified_at": "2026-11-30T20:11:36+00:00"
         }
       ],
       "cards": [
@@ -118,7 +118,7 @@
           "url": "https://www.cashback-cards.ch/en",
           "bank_website": "https://www.swisscard.ch/en/",
           "bank_logo": "./docs/logos/swisscard.png",
-          "verified_at": "2026-11-29T18:21:32+00:00"
+          "verified_at": "2026-11-30T20:11:37+00:00"
         }
       ],
       "savings": [
@@ -135,12 +135,41 @@
           "url": "https://www.postfinance.ch/en/private/paying-saving/accounts/savings-account.html",
           "bank_website": "https://www.postfinance.ch/en/private.html",
           "bank_logo": "./docs/logos/postfinance.png",
-          "verified_at": "2026-11-29T18:21:32+00:00"
+          "verified_at": "2026-11-30T20:11:38+00:00"
         }
       ]
     },
     "AU": {
       "checking": [
+        {
+          "bank": "ANZ Australia",
+          "name": "Access Advantage",
+          "note": "ANZ waives the A$5 monthly account fee with A$2,000 in monthly deposits or for eligible customers.",
+          "terms": {
+            "debit_cost": "ANZ Access Visa Debit card available",
+            "fee": 5,
+            "fee_waiver": true,
+            "monthly_deposit": 2000
+          },
+          "url": "https://www.anz.com.au/personal/bank-accounts/everyday-accounts/access-advantage/",
+          "bank_website": "https://www.anz.com.au/",
+          "bank_logo": "./docs/logos/anz-au.png",
+          "verified_at": "2026-11-30T20:16:15+00:00"
+        },
+        {
+          "bank": "ANZ Australia",
+          "name": "ANZ Plus Everyday",
+          "note": "The standard account has no monthly fee. A separate fee may apply when the account is linked to a home loan as an offset.",
+          "terms": {
+            "fee": 0,
+            "fee_waiver": false,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.anz.com.au/plus/support/accounts/interest-fees-tax/fees-and-charges/",
+          "bank_website": "https://www.anz.com.au/",
+          "bank_logo": "./docs/logos/anz-au.png",
+          "verified_at": "2026-11-30T20:16:14+00:00"
+        },
         {
           "bank": "CommBank",
           "name": "Everyday Smart Access",
@@ -156,29 +185,40 @@
           "url": "https://www.commbank.com.au/banking/everyday-account-smart-access.html",
           "bank_website": "https://www.commbank.com.au/",
           "bank_logo": null,
-          "verified_at": "2026-11-29T18:11:34+00:00"
-        }
-      ],
-      "cards": [
+          "verified_at": "2026-11-30T20:10:01+00:00"
+        },
         {
-          "bank": "Bankwest",
-          "name": "Zero Platinum Mastercard",
-          "note": "This is the Platinum card. The standard Zero Mastercard has different foreign transaction terms.",
+          "bank": "NAB",
+          "name": "Classic Banking",
+          "note": "NAB lists this account with no monthly fee and no minimum monthly deposit.",
           "terms": {
-            "annual_fee": 0,
-            "apr": "18.99% p.a. ongoing purchase rate",
-            "card_type": "credit",
-            "cash": "3%, with a minimum of A$4",
-            "fx": 0,
-            "repayment": "Minimum or full statement balance",
-            "rewards": null
+            "atm": "No withdrawal fee at more than 4,000 ATMs in Australia",
+            "debit_cost": "NAB Visa Debit card available",
+            "fee": 0,
+            "fee_waiver": false,
+            "monthly_deposit": 0
           },
-          "url": "https://www.bankwest.com.au/credit-cards/no-annual-fee",
-          "bank_website": "https://www.bankwest.com.au/",
-          "bank_logo": "./docs/logos/bankwest.png",
-          "verified_at": "2026-11-29T18:11:35+00:00"
+          "url": "https://www.nab.com.au/personal/bank-accounts/opening-a-new-personal-account",
+          "bank_website": "https://www.nab.com.au/",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:16:15+00:00"
+        },
+        {
+          "bank": "Westpac Australia",
+          "name": "Choice",
+          "note": "Westpac waives the monthly fee with A$2,000 in monthly deposits or for other eligible customers, including those under 41 and full-time tertiary students.",
+          "terms": {
+            "fee": 5,
+            "fee_waiver": true,
+            "monthly_deposit": 2000
+          },
+          "url": "https://www.westpac.com.au/bank-accounts/choice",
+          "bank_website": "https://www.westpac.com.au/",
+          "bank_logo": "./docs/logos/westpac-au.png",
+          "verified_at": "2026-11-30T20:16:14+00:00"
         }
       ],
+      "cards": [],
       "savings": [
         {
           "bank": "CommBank",
@@ -196,7 +236,7 @@
           "url": "https://www.commbank.com.au/news/savings-rate-announcement.html",
           "bank_website": "https://www.commbank.com.au/",
           "bank_logo": null,
-          "verified_at": "2026-11-29T18:13:31+00:00"
+          "verified_at": "2026-11-30T20:11:14+00:00"
         }
       ]
     },
@@ -217,7 +257,7 @@
           "url": "https://www.anz.co.nz/personal/accounts/everyday-banking/go-account/",
           "bank_website": "https://www.anz.co.nz/",
           "bank_logo": null,
-          "verified_at": "2026-11-29T18:14:19+00:00"
+          "verified_at": "2026-11-30T20:11:26+00:00"
         }
       ],
       "cards": [
@@ -236,7 +276,7 @@
           "url": "https://www.anz.co.nz/personal/credit-cards/low-rate-visa/",
           "bank_website": "https://www.anz.co.nz/",
           "bank_logo": null,
-          "verified_at": "2026-11-29T18:15:02+00:00"
+          "verified_at": "2026-11-30T20:11:33+00:00"
         }
       ],
       "savings": [
@@ -256,7 +296,7 @@
           "url": "https://www.anz.co.nz/comms/changes-to-rates-fees-and-agreements/",
           "bank_website": "https://www.anz.co.nz/",
           "bank_logo": null,
-          "verified_at": "2026-11-29T18:13:32+00:00"
+          "verified_at": "2026-11-30T20:11:20+00:00"
         }
       ]
     },
@@ -276,7 +316,7 @@
           "url": "https://www.openbank.es/cuenta-online-sin-comisiones",
           "bank_website": "https://www.openbank.es/",
           "bank_logo": "./docs/logos/openbank-by-santander.png",
-          "verified_at": "2026-11-29T18:11:36+00:00"
+          "verified_at": "2026-11-30T20:11:07+00:00"
         }
       ],
       "cards": [
@@ -295,7 +335,7 @@
           "url": "https://www.openbank.es/tarjeta-credito-visa-open-credit/",
           "bank_website": "https://www.openbank.es/",
           "bank_logo": "./docs/logos/openbank-by-santander.png",
-          "verified_at": "2026-11-29T18:11:35+00:00"
+          "verified_at": "2026-11-30T20:11:08+00:00"
         }
       ],
       "savings": [
@@ -315,7 +355,7 @@
           "url": "https://www.ing.es/cuenta-naranja",
           "bank_website": "https://www.ing.es/",
           "bank_logo": "./docs/logos/ing.ico",
-          "verified_at": "2026-11-29T18:11:35+00:00"
+          "verified_at": "2026-11-30T20:11:09+00:00"
         }
       ]
     },
@@ -337,7 +377,7 @@
           "url": "https://personalbanking.bankofireland.com/bank/current-accounts/personal-current-account/features-and-benefits/",
           "bank_website": "https://personalbanking.bankofireland.com/",
           "bank_logo": "./docs/logos/bank-of-ireland.png",
-          "verified_at": "2026-11-29T18:13:32+00:00"
+          "verified_at": "2026-11-30T20:11:11+00:00"
         }
       ],
       "cards": [
@@ -358,7 +398,7 @@
           "url": "https://personalbanking.bankofireland.com/borrow/credit-cards/classic-credit-card/features-benefits/",
           "bank_website": "https://personalbanking.bankofireland.com/",
           "bank_logo": "./docs/logos/bank-of-ireland.png",
-          "verified_at": "2026-11-29T18:13:31+00:00"
+          "verified_at": "2026-11-30T20:11:21+00:00"
         }
       ],
       "savings": [
@@ -383,7 +423,7 @@
           "url": "https://personalbanking.bankofireland.com/save-and-invest/savings/interest-rates/",
           "bank_website": "https://personalbanking.bankofireland.com/",
           "bank_logo": "./docs/logos/bank-of-ireland.png",
-          "verified_at": "2026-11-29T18:11:36+00:00"
+          "verified_at": "2026-11-30T20:11:13+00:00"
         }
       ]
     },
@@ -399,19 +439,12 @@
             "fee": 4.9,
             "fee_waiver": true,
             "min_balance": 0,
-            "monthly_deposit": 700,
-            "foreign_payment": "1.75%, min. €1.50 (Sparkassen-Card)"
+            "monthly_deposit": 700
           },
           "url": "https://www.1822direkt.de/girokonto",
-          "references": [
-            {
-              "label": "Card payment fees",
-              "url": "https://www.1822direkt.de/fileadmin/Home/Dokumente/PDF/Entgeltinformation_GiroDirekt.pdf"
-            }
-          ],
           "bank_website": "https://www.1822direkt.de/",
           "bank_logo": "./docs/logos/1822direkt.png",
-          "verified_at": "2026-11-29T12:43:47+00:00"
+          "verified_at": "2026-11-30T20:09:03+00:00"
         },
         {
           "bank": "C24 Bank",
@@ -428,7 +461,7 @@
           "url": "https://hilfe.c24.de/hc/de/articles/360015697440-Welche-Kontomodelle-werden-angeboten-und-wie-unterscheiden-sie-sich",
           "bank_website": "https://www.c24.de/",
           "bank_logo": "./docs/logos/c24-bank.png",
-          "verified_at": "2026-11-29T12:43:45+00:00"
+          "verified_at": "2026-11-30T20:08:54+00:00"
         },
         {
           "bank": "comdirect",
@@ -440,20 +473,12 @@
             "fee": 4.9,
             "fee_waiver": true,
             "min_balance": 0,
-            "monthly_deposit": 700,
-            "eu_payment": "0% (Visa debit)",
-            "foreign_payment": "1.75% (Visa debit)"
+            "monthly_deposit": 700
           },
           "url": "https://finanzheldinnen.comdirect.de/cms/docs/cori12090.pdf",
-          "references": [
-            {
-              "label": "Card payment fees",
-              "url": "https://www.comdirect.de/faq/unterschied-visakarten"
-            }
-          ],
           "bank_website": "https://www.comdirect.de/",
           "bank_logo": "./docs/logos/comdirect.ico",
-          "verified_at": "2026-11-29T12:43:47+00:00"
+          "verified_at": "2026-11-30T20:09:00+00:00"
         },
         {
           "bank": "Commerzbank",
@@ -470,7 +495,7 @@
           "url": "https://www.commerzbank.de/privatkunden/girokonten/girokonto-eroeffnen/",
           "bank_website": "https://www.commerzbank.de/",
           "bank_logo": "./docs/logos/commerzbank.png",
-          "verified_at": "2026-11-29T12:43:49+00:00"
+          "verified_at": "2026-11-30T20:09:09+00:00"
         },
         {
           "bank": "Consorsbank",
@@ -487,7 +512,7 @@
           "url": "https://www.consorsbank.de/web/Girokonto",
           "bank_website": "https://www.consorsbank.de/",
           "bank_logo": "./docs/logos/consorsbank.png",
-          "verified_at": "2026-11-29T12:43:47+00:00"
+          "verified_at": "2026-11-30T20:09:02+00:00"
         },
         {
           "bank": "Deutsche Bank",
@@ -504,7 +529,7 @@
           "url": "https://www.deutsche-bank.de/pk/konto-und-karte/konten-im-ueberblick/konten-im-vergleich.html",
           "bank_website": "https://www.deutsche-bank.de/",
           "bank_logo": "./docs/logos/deutsche-bank.png",
-          "verified_at": "2026-11-29T12:43:48+00:00"
+          "verified_at": "2026-11-30T20:09:10+00:00"
         },
         {
           "bank": "DKB",
@@ -529,7 +554,7 @@
           ],
           "bank_website": "https://www.dkb.de/",
           "bank_logo": "./docs/logos/dkb.png",
-          "verified_at": "2026-11-29T12:43:46+00:00"
+          "verified_at": "2026-11-30T20:08:58+00:00"
         },
         {
           "bank": "ING",
@@ -541,20 +566,12 @@
             "fee": 4.9,
             "fee_waiver": true,
             "min_balance": 0,
-            "monthly_deposit": 1000,
-            "eu_payment": "0% (Visa debit)",
-            "foreign_payment": "2.20% (Visa debit)"
+            "monthly_deposit": 1000
           },
           "url": "https://www.ing.de/girokonto/konditionen/",
-          "references": [
-            {
-              "label": "Card payment fees",
-              "url": "https://www.ing.de/girokonto/konditionen/"
-            }
-          ],
           "bank_website": "https://www.ing.de/",
           "bank_logo": "./docs/logos/ing.ico",
-          "verified_at": "2026-11-29T12:43:53+00:00"
+          "verified_at": "2026-11-30T20:08:49+00:00"
         },
         {
           "bank": "N26",
@@ -595,7 +612,7 @@
           "url": "https://www.norisbank.de/girokonto/produkte/kontofuehrungsgebuehren.html",
           "bank_website": "https://www.norisbank.de/",
           "bank_logo": "./docs/logos/norisbank.png",
-          "verified_at": "2026-11-29T12:43:47+00:00"
+          "verified_at": "2026-11-30T20:08:57+00:00"
         },
         {
           "bank": "Postbank",
@@ -612,7 +629,7 @@
           "url": "https://www.postbank.de/privatkunden/produkte/konten-karten/girokonten/giro-pur.html",
           "bank_website": "https://www.postbank.de/",
           "bank_logo": "./docs/logos/postbank.png",
-          "verified_at": "2026-11-29T12:43:47+00:00"
+          "verified_at": "2026-11-30T20:09:05+00:00"
         },
         {
           "bank": "Openbank by Santander",
@@ -629,7 +646,7 @@
           "url": "https://www.santander.de/privatkunden/konten-und-karten/konten/kostenloses-girokonto/",
           "bank_website": "https://www.openbank.de/",
           "bank_logo": "./docs/logos/openbank-by-santander.png",
-          "verified_at": "2026-11-29T12:43:47+00:00"
+          "verified_at": "2026-11-30T20:08:57+00:00"
         }
       ],
       "cards": [
@@ -655,7 +672,7 @@
           "url": "https://www.americanexpress.com/de-de/amexcited/cards/payback-american-express-karte",
           "bank_website": "https://www.americanexpress.com/de-de/",
           "bank_logo": "./docs/logos/american-express.png",
-          "verified_at": "2026-11-29T16:47:34+00:00"
+          "verified_at": "2026-11-30T20:10:00+00:00"
         },
         {
           "bank": "Hanseatic Bank",
@@ -674,7 +691,7 @@
           "url": "https://awa7.de/seite/kreditkarte-ausland",
           "bank_website": "https://www.hanseaticbank.de/",
           "bank_logo": "./docs/logos/hanseatic-bank.png",
-          "verified_at": "2026-11-29T16:45:56+00:00"
+          "verified_at": "2026-11-30T20:09:56+00:00"
         },
         {
           "bank": "easybank",
@@ -692,7 +709,7 @@
           "url": "https://www.easybank.de/easybank-de/kreditkarten/easybank-kreditkarte",
           "bank_website": "https://www.easybank.de/",
           "bank_logo": "./docs/logos/easybank.png",
-          "verified_at": "2026-11-29T16:45:56+00:00"
+          "verified_at": "2026-11-30T20:09:56+00:00"
         },
         {
           "bank": "Hanseatic Bank",
@@ -735,7 +752,7 @@
           "url": "https://www.banknorwegian.de/kreditkarte/",
           "bank_website": "https://www.banknorwegian.de/",
           "bank_logo": "./docs/logos/bank-norwegian.png",
-          "verified_at": "2026-11-29T16:45:56+00:00"
+          "verified_at": "2026-11-30T20:09:53+00:00"
         },
         {
           "bank": "TF Bank",
@@ -754,7 +771,7 @@
           "url": "https://tfbank.de/service/tf-mastercard-gold/ist-die-tf-mastercard-gold-gebuhrenfrei",
           "bank_website": "https://tfbank.de/",
           "bank_logo": "./docs/logos/tf-bank.png",
-          "verified_at": "2026-11-29T16:45:56+00:00"
+          "verified_at": "2026-11-30T20:09:54+00:00"
         }
       ],
       "savings": [
@@ -774,7 +791,7 @@
           "url": "https://www.consorsbank.de/web/Sparen-Anlegen/Sparen/Tagesgeld-Topzins",
           "bank_website": "https://www.consorsbank.de/",
           "bank_logo": "./docs/logos/consorsbank.png",
-          "verified_at": "2026-11-29T16:45:56+00:00"
+          "verified_at": "2026-11-30T20:09:58+00:00"
         },
         {
           "bank": "DKB",
@@ -792,7 +809,7 @@
           "url": "https://www.dkb.de/privatkunden/sparen/tagesgeld",
           "bank_website": "https://www.dkb.de/",
           "bank_logo": "./docs/logos/dkb.png",
-          "verified_at": "2026-11-29T16:45:56+00:00"
+          "verified_at": "2026-11-30T20:09:57+00:00"
         },
         {
           "bank": "ING",
@@ -863,31 +880,6 @@
     "FR": {
       "checking": [
         {
-          "terms": {
-            "fee": 0,
-            "monthly_deposit": 0,
-            "min_balance": 0,
-            "fee_waiver": false,
-            "debit_cost": "Welcome debit card available",
-            "atm": "Euro withdrawals free with physical Welcome card",
-            "eu_payment": "0% (Welcome debit)",
-            "foreign_payment": "0% (Welcome debit)"
-          },
-          "note": "This comparison uses the account with the current Welcome card. Other card versions may charge an inactivity fee.",
-          "bank": "BoursoBank",
-          "name": "Compte bancaire",
-          "url": "https://www.boursobank.com/banque/compte-bancaire",
-          "references": [
-            {
-              "label": "Card payment fees",
-              "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome"
-            }
-          ],
-          "bank_website": "https://www.boursobank.com/",
-          "bank_logo": "./docs/logos/boursobank.png",
-          "verified_at": "2026-11-29"
-        },
-        {
           "note": "The standard price is €5 a month outside promotions. Eligibility requires at least €1,500 in monthly net income before tax.",
           "terms": {
             "fee": 5,
@@ -905,77 +897,66 @@
           "verified_at": "2026-11-29"
         }
       ],
-      "cards": [
-        {
-          "terms": {
-            "card_type": "debit",
-            "annual_fee": 0,
-            "fx": 0,
-            "cash": "One free foreign-currency withdrawal per month, then 1.69%",
-            "apr": "Not applicable",
-            "repayment": "Debited from linked account",
-            "rewards": null,
-            "eu_payment": "0%"
-          },
-          "bank": "BoursoBank",
-          "name": "Visa Welcome",
-          "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome",
-          "references": [
-            {
-              "label": "Card payment fees",
-              "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome"
-            }
-          ],
-          "bank_website": "https://www.boursobank.com/",
-          "bank_logo": "./docs/logos/boursobank.png",
-          "verified_at": "2026-11-29"
-        }
-      ],
-      "savings": [
-        {
-          "terms": {
-            "rate": 1.5,
-            "ongoing": 1.5,
-            "promo_months": 0,
-            "promo_cap": null,
-            "access": true,
-            "withdrawals": "Withdraw anytime while keeping at least €10",
-            "protection": null
-          },
-          "note": "Gross variable rate. A BoursoBank current account is required. The estimate excludes the paid Metal-plan bonus.",
-          "bank": "BoursoBank",
-          "name": "Livret Bourso+",
-          "url": "https://www.boursobank.com/epargne/livret-bourso-plus",
-          "bank_website": "https://www.boursobank.com/",
-          "bank_logo": "./docs/logos/boursobank.png",
-          "verified_at": "2026-11-29"
-        }
-      ]
+      "cards": [],
+      "savings": []
     },
     "CA": {
       "checking": [
         {
+          "bank": "National Bank of Canada",
+          "name": "The Minimalist",
+          "note": "National Bank offers the package without a fixed monthly fee to eligible groups.",
+          "terms": {
+            "fee": 3.95,
+            "fee_waiver": true
+          },
+          "url": "https://www.nbc.ca/personal/accounts/chequing/minimalist.html",
+          "bank_website": "https://www.nbc.ca/",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:21:40+00:00"
+        },
+        {
+          "bank": "Scotiabank",
+          "name": "Basic Banking Account",
+          "note": "The bank lists a waiver for seniors and Registered Disability Savings Plan beneficiaries.",
+          "terms": {
+            "fee": 3.95,
+            "fee_waiver": true
+          },
+          "url": "https://www.scotiabank.com/ca/en/about/contact-us/customer-care/codes-of-conduct-and-public-commitments/low-fee-retail-deposit-account.html",
+          "bank_website": "https://www.scotiabank.com/ca/en/personal.html",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:21:39+00:00"
+        },
+        {
+          "bank": "Simplii Financial",
+          "name": "No Fee Chequing Account",
           "terms": {
             "fee": 0,
-            "monthly_deposit": 0,
-            "min_balance": 0,
             "fee_waiver": false,
-            "debit_cost": "Visa Debit client card included",
-            "atm": "Free at Scotiabank and participating Global ATM Alliance machines",
-            "local_payment": "0%"
+            "min_balance": 0,
+            "monthly_deposit": 0
           },
+          "url": "https://www.simplii.com/en/bank-accounts.html",
+          "bank_website": "https://www.simplii.com/en/home.html",
+          "bank_logo": null,
+          "verified_at": "2026-11-30T20:21:40+00:00"
+        },
+        {
           "bank": "Tangerine",
           "name": "No-Fee Daily Chequing Account",
+          "terms": {
+            "atm": "Free at Scotiabank and participating Global ATM Alliance machines",
+            "debit_cost": "Visa Debit client card included",
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
           "url": "https://www.tangerine.ca/en/personal/spend/chequing-account",
-          "references": [
-            {
-              "label": "Card payment fees",
-              "url": "https://www.tangerine.ca/en/personal/spend/chequing-account"
-            }
-          ],
           "bank_website": "https://www.tangerine.ca/",
           "bank_logo": "./docs/logos/tangerine.png",
-          "verified_at": "2026-11-29"
+          "verified_at": "2026-11-30T20:21:40+00:00"
         },
         {
           "note": "Maintain a daily balance of C$4,000 throughout the month to qualify for the monthly fee waiver.",
@@ -995,52 +976,8 @@
           "verified_at": "2026-11-29"
         }
       ],
-      "cards": [
-        {
-          "terms": {
-            "card_type": "credit",
-            "annual_fee": 0,
-            "fx": 2.5,
-            "cash": "C$3.50 in Canada or C$5 abroad",
-            "apr": "20.95% on purchases",
-            "repayment": null,
-            "rewards": "2% in eligible selected categories and 0.5% elsewhere",
-            "eu_payment": "2.50%"
-          },
-          "bank": "Tangerine",
-          "name": "Money-Back Credit Card",
-          "url": "https://www.tangerine.ca/en/personal/spend/credit-cards/money-back-credit-card",
-          "references": [
-            {
-              "label": "Card payment fees",
-              "url": "https://www.tangerine.ca/en/personal/spend/credit-cards/money-back-credit-card"
-            }
-          ],
-          "bank_website": "https://www.tangerine.ca/",
-          "bank_logo": "./docs/logos/tangerine.png",
-          "verified_at": "2026-11-29"
-        }
-      ],
-      "savings": [
-        {
-          "terms": {
-            "rate": 1.0,
-            "ongoing": 1.0,
-            "promo_months": 0,
-            "promo_cap": null,
-            "access": true,
-            "withdrawals": "Transfer funds out from the Personal Account",
-            "protection": "Eligible deposits covered by CDIC insurance"
-          },
-          "note": "The estimate uses the variable base rate and excludes the bonus for qualifying direct deposits.",
-          "bank": "EQ Bank",
-          "name": "Personal Account",
-          "url": "https://www.eqbank.ca/personal-banking/everyday-banking",
-          "bank_website": "https://www.eqbank.ca/",
-          "bank_logo": "./docs/logos/eq-bank.png",
-          "verified_at": "2026-11-29"
-        }
-      ]
+      "cards": [],
+      "savings": []
     },
     "SG": {
       "checking": [
@@ -1059,7 +996,7 @@
           "url": "https://www.dbs.com.sg/personal/accounts/my-account",
           "bank_website": "https://www.dbs.com.sg/personal/",
           "bank_logo": "./docs/logos/dbs.ico",
-          "verified_at": "2026-11-29T16:30:44+00:00"
+          "verified_at": "2026-11-30T20:09:13+00:00"
         },
         {
           "bank": "OCBC",
@@ -1076,7 +1013,7 @@
           "url": "https://www.ocbc.com/personal-banking/deposits/360-savings-account",
           "bank_website": "https://www.ocbc.com/personal-banking/",
           "bank_logo": "./docs/logos/ocbc.ico",
-          "verified_at": "2026-11-29T16:31:44+00:00"
+          "verified_at": "2026-11-30T20:08:53+00:00"
         },
         {
           "bank": "Standard Chartered",
@@ -1093,7 +1030,7 @@
           "url": "https://www.sc.com/sg/save/savings-accounts/jumpstart/",
           "bank_website": "https://www.sc.com/sg/",
           "bank_logo": "./docs/logos/standard-chartered.png",
-          "verified_at": "2026-11-29T16:30:44+00:00"
+          "verified_at": "2026-11-30T20:09:30+00:00"
         },
         {
           "bank": "Trust Bank",
@@ -1118,7 +1055,7 @@
           ],
           "bank_website": "https://trustbank.sg/",
           "bank_logo": "./docs/logos/trust-bank.png",
-          "verified_at": "2026-11-29T16:31:39+00:00"
+          "verified_at": "2026-11-30T19:57:37+00:00"
         },
         {
           "bank": "UOB",
@@ -1141,7 +1078,7 @@
           "url": "https://www.uob.com.sg/web-resources/personal/pdf/personal/save/chequeing/one-account/fees-and-charges.pdf",
           "bank_website": "https://www.uob.com.sg/personal/",
           "bank_logo": "./docs/logos/uob.ico",
-          "verified_at": "2026-11-29T16:30:52+00:00"
+          "verified_at": "2026-11-30T20:09:28+00:00"
         }
       ],
       "cards": [
@@ -1161,25 +1098,7 @@
           "url": "https://www.dbs.com.sg/personal/cards/credit-cards/live-fresh-dbs-visa-paywave-platinum-card",
           "bank_website": "https://www.dbs.com.sg/personal/",
           "bank_logo": "./docs/logos/dbs.ico",
-          "verified_at": "2026-11-29T16:30:44+00:00"
-        },
-        {
-          "terms": {
-            "card_type": "credit",
-            "annual_fee": 0,
-            "fx": 0,
-            "cash": "2% for eligible overseas ATM withdrawals",
-            "apr": "27.99% nominal p.a.",
-            "repayment": "Minimum payment or full statement balance",
-            "rewards": null
-          },
-          "note": "Transactions in SGD processed overseas carry a separate 1% fee.",
-          "bank": "MariBank",
-          "name": "Mari Credit Card",
-          "url": "https://www.maribank.sg/fees-rates/mari-credit-card",
-          "bank_website": "https://www.maribank.sg/",
-          "bank_logo": "./docs/logos/maribank.png",
-          "verified_at": "2026-11-29"
+          "verified_at": "2026-11-30T20:09:31+00:00"
         },
         {
           "bank": "Standard Chartered",
@@ -1204,31 +1123,7 @@
           ],
           "bank_website": "https://www.sc.com/sg/",
           "bank_logo": "./docs/logos/standard-chartered.png",
-          "verified_at": "2026-11-29T16:30:44+00:00"
-        },
-        {
-          "terms": {
-            "card_type": "credit",
-            "annual_fee": 0,
-            "fx": 0,
-            "cash": "8% for cash advances over S$5",
-            "apr": "18.9–29.9% personalised EIR",
-            "repayment": "Minimum payment or full statement balance",
-            "rewards": "Cashback, miles or stockback depending on mode",
-            "eu_payment": "0%"
-          },
-          "bank": "Trust Bank",
-          "name": "Trust Freedom Credit Card",
-          "url": "https://trustbank.sg/legal/trust-freedom-credit-card-key-facts-sheet/",
-          "references": [
-            {
-              "label": "Card payment fees",
-              "url": "https://trustbank.sg/legal/trust-freedom-credit-card-key-facts-sheet/"
-            }
-          ],
-          "bank_website": "https://trustbank.sg/",
-          "bank_logo": "./docs/logos/trust-bank.png",
-          "verified_at": "2026-11-29"
+          "verified_at": "2026-11-30T20:09:33+00:00"
         }
       ],
       "savings": [
@@ -1254,7 +1149,7 @@
           "url": "https://help.gxs.com.sg/GXS_Savings_Account/Interest_and_Fees/How_is_daily_interest_calculated%3F",
           "bank_website": "https://www.gxs.com.sg/",
           "bank_logo": "./docs/logos/gxs-bank.png",
-          "verified_at": "2026-11-29T16:30:43+00:00"
+          "verified_at": "2026-11-30T20:09:36+00:00"
         },
         {
           "terms": {
@@ -1279,30 +1174,6 @@
           "bank_website": "https://www.maribank.sg/",
           "bank_logo": "./docs/logos/maribank.png",
           "verified_at": "2026-11-29"
-        },
-        {
-          "terms": {
-            "rate": 0.05,
-            "ongoing": 0.05,
-            "promo_months": 0,
-            "promo_cap": null,
-            "withdrawals": "Withdraw or transfer from the main balance",
-            "protection": "Eligible SGD deposits up to S$100,000 per depositor per scheme member (SDIC)",
-            "access": true
-          },
-          "note": "The estimate uses the base rate. Bonuses depend on the plan and qualifying activity.",
-          "references": [
-            {
-              "label": "Savings account terms",
-              "url": "https://trustbank.sg/legal/key-facts-sheet-and-product-terms-savings-account/"
-            }
-          ],
-          "bank": "Trust Bank",
-          "name": "Savings Account by Trust",
-          "url": "https://trustbank.sg/savings-account/",
-          "bank_website": "https://trustbank.sg/",
-          "bank_logo": "./docs/logos/trust-bank.png",
-          "verified_at": "2026-11-29"
         }
       ]
     },
@@ -1323,7 +1194,7 @@
           "url": "https://www.hangseng.com/en-hk/personal/banking-services/integrated-account/",
           "bank_website": "https://www.hangseng.com/",
           "bank_logo": "./docs/logos/hang-seng-bank.ico",
-          "verified_at": "2026-11-29T16:30:45+00:00"
+          "verified_at": "2026-11-30T20:09:38+00:00"
         },
         {
           "terms": {
@@ -1385,7 +1256,7 @@
           "url": "https://mox.com/static/251215_Accounts_and_Cards_Schedule.pdf",
           "bank_website": "https://mox.com/",
           "bank_logo": "./docs/logos/mox-bank.png",
-          "verified_at": "2026-11-29T16:30:47+00:00"
+          "verified_at": "2026-11-30T20:09:42+00:00"
         },
         {
           "bank": "WeLab Bank",
@@ -1401,7 +1272,7 @@
           "url": "https://www.welab.bank/en/feature/onboarding/",
           "bank_website": "https://www.welab.bank/",
           "bank_logo": "./docs/logos/welab-bank.png",
-          "verified_at": "2026-11-29T16:30:46+00:00"
+          "verified_at": "2026-11-30T20:09:45+00:00"
         },
         {
           "terms": {
@@ -1482,7 +1353,7 @@
           ],
           "bank_website": "https://mox.com/",
           "bank_logo": "./docs/logos/mox-bank.png",
-          "verified_at": "2026-11-29T16:30:47+00:00"
+          "verified_at": "2026-11-30T20:09:47+00:00"
         },
         {
           "bank": "Standard Chartered",
@@ -1507,7 +1378,7 @@
           ],
           "bank_website": "https://www.sc.com/hk/",
           "bank_logo": "./docs/logos/standard-chartered.png",
-          "verified_at": "2026-11-29T16:30:46+00:00"
+          "verified_at": "2026-11-30T20:09:50+00:00"
         },
         {
           "terms": {
@@ -1551,7 +1422,7 @@
           "url": "https://www.hsbc.com.hk/investments/market-information/hk/deposit-rate/",
           "bank_website": "https://www.hsbc.com.hk/",
           "bank_logo": "./docs/logos/hsbc.png",
-          "verified_at": "2026-11-29T16:31:41+00:00"
+          "verified_at": "2026-11-30T20:09:52+00:00"
         },
         {
           "terms": {

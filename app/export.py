@@ -11,7 +11,7 @@ from workspace import ROOT, database_path, workspace, write_json
 
 PUBLIC_FIELDS = {
     "bank", "bank_logo", "bank_website", "evidence", "evidence_urls", "name",
-    "note", "references", "terms", "url", "verified_at",
+    "note", "references", "terms", "url", "verified_at", "verification_source",
 }
 
 
@@ -72,7 +72,7 @@ def write_site(site_root):
         "markets": COUNTRIES,
         "offers": offers,
     })
-    print(f"Exported {count} verified offers across {len(COUNTRIES)} markets.")
+    print(f"Exported {count} current offers across {len(COUNTRIES)} markets.")
 
 
 if __name__ == "__main__":

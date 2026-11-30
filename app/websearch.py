@@ -24,6 +24,12 @@ MARKET_QUERIES = {
     "SG": "Singapore bank account credit card savings fees and charges",
     "HK": "Hong Kong bank account credit card savings key facts fees",
 }
+REVIEW_SITES = {
+    "AU": ("finder.com.au",), "CA": ("ratehub.ca",), "CH": ("moneyland.ch",),
+    "DE": ("finanzfluss.de",), "ES": ("helpmycash.com",), "FR": ("moneyvox.fr",),
+    "HK": ("moneysmart.hk",), "IE": ("bonkers.ie",), "NZ": ("moneyhub.co.nz",),
+    "SG": ("moneysmart.sg",), "UK": ("moneysavingexpert.com",), "US": ("nerdwallet.com",),
+}
 CONDITION_LABELS = {
     "fee": "monthly maintenance fee", "monthly_deposit": "monthly deposit", "min_balance": "minimum balance",
     "fee_waiver": "waiver conditions", "debit_cost": "debit card charges", "atm": "cash withdrawal fees",
@@ -124,3 +130,57 @@ def condition_urls(source, missing, references, download, use_search):
                 searched[key] = accepted[key]
         accepted = {**searched, **accepted}
     return list(accepted.values())[:2]
+
+
+
+def alternate_condition_urls(source, references, download_review):
+    base = source["url"]
+    issuer = urlsplit(base).netloc
+    seen = {canonical(base)}
+
+    def issuer_url(url):
+        address = urlsplit(url)
+        if address.scheme != "https" or address.netloc != issuer:
+            return None
+        key = canonical(url)
+        if key in seen:
+            return None
+        seen.add(key)
+        return address._replace(fragment="").geturl()
+
+    for item in references:
+        if url := issuer_url(item["url"]):
+            yield url
+    if not search_enabled():
+        return
+
+    product = f'{source["bank"]} "{source["name"]}"'
+    country = source["country"]
+    for candidate in web_search(f'site:{issuer} {product} fees terms rates PDF', country)[:3]:
+        if url := issuer_url(candidate):
+            yield url
+
+    domains = REVIEW_SITES.get(country, ())
+    if not domains:
+        return
+    scope = " OR ".join(f"site:{domain}" for domain in domains)
+    review_hosts = {host for domain in domains for host in (domain, f"www.{domain}")}
+    reviews_checked = 0
+    for review in web_search(f'{product} ({scope})', country):
+        address = urlsplit(review)
+        if (address.scheme != "https" or address.username or address.password
+                or address.netloc not in review_hosts):
+            continue
+        if reviews_checked == 2:
+            break
+        reviews_checked += 1
+        parser = ProductLinks()
+        try:
+            parser.feed(download_review(review))
+        except (OSError, ValueError):
+            continue
+        for href, label in parser.links:
+            if not (TARIFF_LINK.search(f"{href} {label}") or source["name"].casefold() in label.casefold()):
+                continue
+            if url := issuer_url(urljoin(review, href)):
+                yield url

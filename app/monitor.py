@@ -10,19 +10,52 @@ import time
 from contextlib import closing
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from banks import download, seed_providers, sync_directories
 from discovery import discover_products, save_bank_snapshots
 from workspace import database_path, initialize_workspace, load_config
-from websearch import condition_urls, search_enabled, searched_products
+from websearch import alternate_condition_urls, condition_urls, search_enabled, searched_products
 from catalog import COUNTRIES, FIELDS, REQUIRED, connect, payment_fees
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 OLLAMA = "http://ollama:11434/api"
 MODEL_REVISION = ""
 CHECK_POLICY_VERSION = 1
+BLOCKED_RETRY_SECONDS = 86400
+
+
+class AccessBlocked(OSError):
+    pass
+
+
+def fetch_with_cooldown(database, url, fetch, *, force=False):
+    key = urlsplit(url)._replace(fragment="").geturl()
+    blocked = database.execute(
+        "SELECT status, retry_at FROM blocked_sources WHERE url = ?", (key,)
+    ).fetchone()
+    if not force and blocked and blocked["retry_at"] > time.time():
+        raise AccessBlocked(f"Skipping blocked URL (HTTP {blocked['status']}) until its next retry")
+    try:
+        result = fetch(url)
+    except HTTPError as error:
+        if error.code not in (403, 429):
+            raise
+        delay = BLOCKED_RETRY_SECONDS
+        retry_after = error.headers.get("Retry-After", "") if error.headers else ""
+        if retry_after.isascii() and retry_after.isdecimal() and len(retry_after) <= 9:
+            delay = max(delay, int(retry_after))
+        with database:
+            database.execute("INSERT OR REPLACE INTO blocked_sources VALUES (?, ?, ?)",
+                             (key, error.code, int(time.time()) + delay))
+        error.close()
+        raise AccessBlocked(f"Provider returned HTTP {error.code}; retry deferred") from error
+    if blocked:
+        with database:
+            database.execute("DELETE FROM blocked_sources WHERE url = ?", (key,))
+    return result
 
 
 class HTTPSOnly(HTTPRedirectHandler):
@@ -262,7 +295,7 @@ def check_payment_fees(database, source, document):
     if not details:
         return
     try:
-        text = document if source["url"] == details["url"] else fetch_source(details["url"])
+        text = document if source["url"] == details["url"] else fetch_with_cooldown(database, details["url"], fetch_source)
         matches = all(normalize(anchor).casefold() in text.casefold() for anchor in details["confirmation"])
         status = "verified" if matches else "unconfirmed"
     except (ValueError, OSError, subprocess.SubprocessError):
@@ -288,7 +321,11 @@ def research_terms(source, primary, model, missing, references=(), *, complete, 
     documents = [(source["url"], primary[:15000])]
     for url in condition_urls(source, missing, references, download, use_search):
         try:
-            text = fetch_source(url, restricted_host=urlsplit(source["url"]).netloc)
+            host = urlsplit(source["url"]).netloc
+            def fetch(link):
+                return fetch_source(link, restricted_host=host)
+
+            text = fetch_with_cooldown(database, url, fetch) if database is not None else fetch(url)
             if text != primary:
                 documents.append((url, text[:7000]))
         except (ValueError, OSError, subprocess.SubprocessError):
@@ -359,6 +396,44 @@ def remember_source(database, source_id, version, status, researched_at=None):
     """, (source_id, version, status, now(), researched_at))
 
 
+def fetch_review_page(url):
+    opener = build_opener(HTTPSOnly(urlsplit(url).netloc))
+    with opener.open(url, timeout=15) as response:
+        if response.headers.get_content_type() not in ("text/html", "application/xhtml+xml"):
+            raise ValueError("Comparison result is not an HTML page")
+        body = response.read(MAX_SOURCE_BYTES + 1)
+        if len(body) > MAX_SOURCE_BYTES:
+            raise ValueError("Comparison page exceeds the download limit")
+        return body.decode(response.headers.get_content_charset() or "utf-8", errors="replace")
+
+
+def blocked_offer(database, source, model):
+    if not model:
+        return None
+    row = database.execute("SELECT payload FROM offers WHERE id = ?", (source["id"],)).fetchone()
+    references = json.loads(row["payload"]).get("references", []) if row else []
+    supplemental = payment_fees().get(source["id"])
+    if supplemental:
+        references = [*references, {"url": supplemental["url"]}]
+    issuer = urlsplit(source["url"]).netloc
+    review = lambda url: fetch_with_cooldown(database, url, fetch_review_page)
+    candidates = alternate_condition_urls(source, references, review)
+    for index, url in enumerate(candidates):
+        if index == 6:
+            break
+        try:
+            text = fetch_with_cooldown(database, url, lambda link: fetch_source(link, restricted_host=issuer))
+            if normalize(source["name"]).casefold() not in text.casefold():
+                continue
+            offer = validate(source, extract(source, text, model, database), text)
+            offer["evidence_urls"] = {field: url for field, quote in offer["evidence"].items() if quote}
+            offer["references"] = [{"label": "Official terms", "url": url}]
+            return offer
+        except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as error:
+            print(f"{source['id']} alternate terms: {error}")
+    return None
+
+
 def check_source(database, source, model, research=False, force=False):
     source_id = source["id"]
     version = source_version(source, model)
@@ -373,10 +448,22 @@ def check_source(database, source, model, research=False, force=False):
         return "unconfirmed"
     digest = None
     try:
-        if source_id.startswith("discovered-"):
-            text = fetch_source(source["url"], restricted_host=urlsplit(source["url"]).netloc)
-        else:
-            text = fetch_source(source["url"])
+        host = urlsplit(source["url"]).netloc if source_id.startswith("discovered-") else None
+        try:
+            text = fetch_with_cooldown(database, source["url"],
+                                       lambda url: fetch_source(url, restricted_host=host), force=force)
+        except AccessBlocked:
+            offer = blocked_offer(database, source, model)
+            if offer is None:
+                raise
+            with database:
+                publish(database, source_id, source["country"], source["category"],
+                        json.dumps(offer, ensure_ascii=False, sort_keys=True))
+                save_check(database, source_id, None, "verified", "Verified from alternate official terms")
+                save_check(database, "payments:" + source_id, None, "unconfirmed")
+                remember_source(database, source_id, version, "verified", now())
+            print(f"{source_id}: verified from alternate official terms")
+            return "verified"
         digest = hashlib.sha256((version + text).encode()).hexdigest()
         last_work = database.execute("SELECT version FROM source_work WHERE source_id = ?", (source_id,)).fetchone()
         legacy_digest = None
@@ -442,7 +529,7 @@ def scan(model, selected, research=False, force=False):
 def prepare_sources(database, search=False):
     configured = sources()
     sync_directories(database)
-    discovered = discover_products(configured, download)
+    discovered = discover_products(configured, lambda url: fetch_with_cooldown(database, url, download))
     if search:
         discovered += searched_products(configured + discovered)
     selected = configured + discovered

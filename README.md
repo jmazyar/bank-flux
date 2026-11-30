@@ -1,5 +1,7 @@
 # Bank Flux
 
+**[Open the Bank Flux website](https://jmazyar.github.io/bank-flux/)**
+
 Compare current accounts, credit cards, and easy-access savings in Australia, Canada, France, Germany, Hong Kong, Ireland, New Zealand, Singapore, Spain, Switzerland, the UK, and the US. Filter by fees or card type, estimate savings interest, and open **View details** for provider links and terms.
 
 ## Run locally
@@ -16,11 +18,9 @@ Click **Check for updates** to scan all twelve markets. The updater refreshes st
 
 The updater runs daily by default. It reuses checks for up to six hours and refreshes discovery lists after seven days. Offers expire after 48 hours without verification.
 
-Discovery uses official directories for Germany, Hong Kong, and the US, plus configured issuer pages across all twelve markets. Set `BRAVE_SEARCH_API_KEY` to enable additional web searches on update.
+Discovery uses official directories for Germany, Hong Kong, and the US, plus configured issuer pages across all twelve markets. Set `BRAVE_SEARCH_API_KEY` to enable additional web searches on update. Pages returning HTTP 403 or 429 pause for at least 24 hours. With Brave Search enabled, the updater can use comparison sites to find alternate official documents. Published terms still require evidence from the provider.
 
 ## Export to GitHub Pages
-
-[Bank Flux on GitHub Pages](https://jmazyar.github.io/bank-flux/)
 
 After the local updater has checked the offers, generate the static site.
 

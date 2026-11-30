@@ -70,6 +70,9 @@ def connect():
                 source_id TEXT PRIMARY KEY, version TEXT NOT NULL, status TEXT NOT NULL,
                 checked_at TEXT NOT NULL, researched_at TEXT
             );
+            CREATE TABLE IF NOT EXISTS blocked_sources (
+                url TEXT PRIMARY KEY, status INTEGER NOT NULL, retry_at INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS refresh_requests (
                 country TEXT NOT NULL, category TEXT NOT NULL, requested_at INTEGER NOT NULL,
                 completed_at INTEGER, result TEXT,

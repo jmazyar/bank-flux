@@ -1,3 +1,4 @@
+import fcntl
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
@@ -15,6 +16,12 @@ PUBLIC_FIELDS = {
 
 
 def export(site_root):
+    with (workspace() / ".export.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        write_site(site_root)
+
+
+def write_site(site_root):
     output = site_root / "docs"
     db_url = database_path().resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(db_url, uri=True)) as database:

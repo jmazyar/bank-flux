@@ -5,11 +5,13 @@ import json
 import math
 import os
 import re
+import sqlite3
 import subprocess
 import time
 from contextlib import closing
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
@@ -538,6 +540,20 @@ def prepare_sources(database, search=False):
     return selected
 
 
+def export_after_refresh():
+    output = os.getenv("BANK_FLUX_EXPORT_DIR")
+    if not output:
+        return None
+    try:
+        from export import export
+
+        export(Path(output))
+    except (OSError, sqlite3.Error, ValueError) as error:
+        print(f"Snapshot export failed: {error}")
+        return False
+    return True
+
+
 def refresh_all(database, model, requested_at):
     selected = prepare_sources(database, search=True)
     summary = {"web_search": search_enabled(), "total": len(selected), "processed": 0, "verified": 0, "reused": 0, "unconfirmed": 0}
@@ -550,6 +566,7 @@ def refresh_all(database, model, requested_at):
                 UPDATE refresh_requests SET result = ?
                 WHERE country = 'ALL' AND category = 'all' AND requested_at = ?
             """, (json.dumps(summary), requested_at))
+    summary["snapshot_exported"] = export_after_refresh()
     with database:
         database.execute("""
             UPDATE refresh_requests SET completed_at = ?, result = ?
@@ -572,6 +589,8 @@ def watch(model, interval):
                 next_scan = time.monotonic() + interval
             elif scheduled:
                 scan(model, [scheduled.pop(0)])
+                if not scheduled:
+                    export_after_refresh()
             elif time.monotonic() >= next_scan:
                 scheduled = prepare_sources(database)
                 next_scan = time.monotonic() + interval

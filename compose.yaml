@@ -28,7 +28,11 @@ services:
     profiles: [ai]
     init: true
     command: ["python", "monitor.py", "watch"]
+    volumes:
+      - ./app/ws:/app/ws
+      - .:/output
     environment:
+      BANK_FLUX_EXPORT_DIR: /output
       BANK_FLUX_MODEL: "${BANK_FLUX_MODEL:-qwen2.5:3b}"
       BANK_FLUX_INTERVAL: "${BANK_FLUX_INTERVAL:-86400}"
       BRAVE_SEARCH_API_KEY: "${BRAVE_SEARCH_API_KEY:-}"

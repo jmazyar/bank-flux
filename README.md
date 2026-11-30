@@ -22,13 +22,13 @@ Discovery uses official directories for Germany, Hong Kong, and the US, plus con
 
 ## Export to GitHub Pages
 
-After the local updater has checked the offers, generate the static site.
+With the AI profile running, Bank Flux regenerates the GitHub Pages snapshot after each completed refresh, including daily checks and **Check for updates**. You can also generate a snapshot manually from the latest saved data.
 
 ```sh
 docker compose run --rm --build export
 ```
 
-The export includes offers that are current at export time, along with their verification dates. Country selection, filters, sorting, and the savings calculator work on GitHub Pages. Use the local site to check for updates, then export again.
+The export includes offers that are current at export time, along with their verification dates. Country selection, filters, sorting, and the savings calculator work on GitHub Pages. The snapshot is saved locally. GitHub Pages updates after you commit and push the generated files.
 
 The export puts `index.html` beside this README and writes the supporting files to `docs/`. Commit `index.html`, `.nojekyll`, and `docs/`. In **Settings → Pages → Deploy from a branch**, select your branch and `/ (root)`.
 

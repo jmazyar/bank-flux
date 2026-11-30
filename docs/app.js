@@ -50,7 +50,7 @@ const categories = {
     sorts: [["annual_fee", "Lowest annual fee"], ["fx", "Lowest foreign purchase fee"], ["bank", "Provider A–Z"]],
   },
   savings: {
-    heading: "Easy-access savings",
+    heading: "Savings accounts",
     description: "Compare introductory and ongoing rates and estimate interest for your balance.",
     columns: [
       ["rate", "Headline rate", "percent"], ["ongoing", "Ongoing rate", "percent"],
@@ -372,16 +372,20 @@ async function update() {
   renderRows();
 }
 
-async function refreshSources(enqueue) {
+async function refreshSources(mode) {
   clearTimeout(refreshPoll);
   const status = byId("refresh-status");
-  if (enqueue) status.textContent = "Requesting a source check…";
+  const buttons = document.querySelectorAll("[data-refresh]");
+  if (mode) {
+    status.textContent = `Requesting a ${mode} refresh…`;
+    buttons.forEach(button => { button.disabled = true; });
+  }
   try {
-    const response = await fetch("/api/refresh", enqueue
-      ? {method: "POST", headers: {"X-Bank-Flux": "refresh"}}
-      : {});
+    const response = await fetch(mode ? `/api/refresh?mode=${mode}` : "/api/refresh", mode
+      ? {method: "POST", headers: {"X-Bank-Flux": "refresh"}} : {});
     if (!response.ok) throw new Error("Source check request failed.");
     const data = await response.json();
+    buttons.forEach(button => { button.disabled = Boolean(data.requested_at && !data.completed_at); });
     if (!data.requested_at) return;
     if (!data.completed_at) {
       const progress = data.result ? JSON.parse(data.result) : null;
@@ -393,15 +397,17 @@ async function refreshSources(enqueue) {
       return;
     }
     const results = JSON.parse(data.result);
-    if (results.phase === "comparison") status.textContent = "Comparison refresh finished.";
+    if (results.phase === "comparison") status.textContent = results.mode === "deep" ? "Deep refresh finished." : "Quick refresh finished.";
     else if (results.unconfirmed) status.textContent = "Source check finished. Offers with unconfirmed terms are hidden.";
     else if (results.verified || results.reused) status.textContent = "Source check finished. Verified offers are up to date.";
     else status.textContent = "Source check finished. No new confirmations were available.";
     if (results.comparison_offers) status.textContent += ` Found ${results.comparison_offers} offers on comparison pages.`;
     if (results.reused) status.textContent += ` Reused ${results.reused} recent checks.`;
+    if (results.ai_unavailable) status.textContent += " AI was unavailable. Readable comparison tables were still checked.";
     if (results.snapshot_exported === false) status.textContent += " The static snapshot could not be generated.";
     update();
   } catch {
+    buttons.forEach(button => { button.disabled = false; });
     status.textContent = "Could not load the source check status.";
   }
 }
@@ -415,7 +421,9 @@ try {
     byId("refresh-status").textContent = `Published snapshot generated ${exported}. Open an offer for its verification date.`;
   } else {
     markets = await getJSON("/api/markets");
-    byId("refresh").addEventListener("click", () => refreshSources(true));
+    document.querySelectorAll("[data-refresh]").forEach(button => {
+      button.addEventListener("click", () => refreshSources(button.dataset.refresh));
+    });
     refreshSources(false);
   }
   const sortedMarkets = Object.entries(markets).sort(([, first], [, second]) =>

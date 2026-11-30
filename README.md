@@ -2,7 +2,7 @@
 
 **[Open the Bank Flux website](https://jmazyar.github.io/bank-flux/)**
 
-Compare current accounts, credit cards, and easy-access savings in Australia, Canada, France, Germany, Hong Kong, Ireland, New Zealand, Singapore, Spain, Switzerland, the UK, and the US. Filter by fees or card type, estimate savings interest, and open **View details** for provider links and terms.
+Compare current accounts, credit cards, and savings accounts in Australia, Canada, France, Germany, Hong Kong, Ireland, New Zealand, Singapore, Spain, Switzerland, the UK, and the US. Filter by fees or card type, estimate savings interest, and open **View details** for provider links and terms.
 
 ## Run locally
 
@@ -10,13 +10,16 @@ Compare current accounts, credit cards, and easy-access savings in Australia, Ca
 docker compose --profile ai up -d --build
 ```
 
-Open [Bank Flux](http://localhost:8080). The updater uses local Ollama and downloads its model on first start. To run the website alone, use `docker compose up -d --build web`.
+Open [Bank Flux](http://localhost:8080). Deep refresh uses local Ollama and downloads its model the first time it is needed. To run the website alone, use `docker compose up -d --build web`.
 
 ## Update offers
 
-Click **Check for updates** to refresh all twelve markets from comparison portals. The same routine runs daily. It reads labeled tables directly and uses one AI call per page when a table cannot be parsed. Offers show the comparison source and check date, and fields without clear values stay blank.
+- **Quick refresh** searches comparison portals in all twelve markets and reads labeled tables directly. It runs daily and uses no AI extraction.
+- **Deep refresh** also checks more unfamiliar results and uses AI when a comparison page has no readable table.
 
-Discovery starts with separate keyword searches for current accounts, credit cards, and savings in each country. The updater tries DuckDuckGo Lite and Bing RSS without a key, caches results for 24 hours, and tries at most one unfamiliar result per country per refresh. A new source is remembered locally once it provides a readable table with at least two relevant products and clearly labeled terms. A learned source is retired after two fresh reads without qualifying data. Temporary access failures do not count. If search produces no useful results, it uses configured comparison pages. Set `BRAVE_SEARCH_API_KEY` to use Brave for keyword searches. Pages that return HTTP 403 or 429 pause for at least 24 hours. Comparison pages are cached for 24 hours. The updater reuses completed results from cached pages across restarts and waits 30 minutes before retrying failed processing. Offers expire after 48 hours by default. AI calls have a 90-second limit, adjustable with `BANK_FLUX_EXTRACT_TIMEOUT`.
+Both modes show the comparison source and check date. Unclear fields stay blank.
+
+Discovery starts with separate keyword searches for current accounts, credit cards, and savings in each country. If the first query finds no recognized comparison page, it also tries local-language variants where configured, including French in Canada, French and Italian in Switzerland, and Chinese in Hong Kong and Singapore. The updater tries DuckDuckGo Lite and Bing RSS without a key, caches results for 24 hours, and tries up to one unfamiliar result per country in Quick refresh and two in Deep refresh. A new source is remembered locally once it provides a readable table with at least two relevant products and clearly labeled terms. A learned source is retired after two fresh reads without qualifying data. Temporary access failures do not count. If search produces no useful results, it uses configured comparison pages. Set `BRAVE_SEARCH_API_KEY` to use Brave for keyword searches. Pages that return HTTP 403 or 429 pause for at least 24 hours. Comparison pages are cached for 24 hours. The updater reuses completed results from cached pages across restarts and waits 30 minutes before retrying failed processing. Offers expire after 48 hours by default. AI calls have a 90-second limit, adjustable with `BANK_FLUX_EXTRACT_TIMEOUT`.
 
 ### Use an NVIDIA GPU
 
@@ -30,7 +33,7 @@ Check the **PROCESSOR** column in `docker compose exec ollama ollama ps` during 
 
 ## Export to GitHub Pages
 
-With the AI profile running, Bank Flux regenerates the GitHub Pages snapshot after each completed refresh, including daily checks and **Check for updates**. You can also generate a snapshot manually from the latest saved data.
+With the AI profile running, Bank Flux regenerates the GitHub Pages snapshot after each completed refresh, including daily, Quick, and Deep refreshes. You can also generate a snapshot manually from the latest saved data.
 
 ```sh
 docker compose run --rm --build export

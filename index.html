@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Compare fee-free current accounts, cards and easy-access savings across five countries.">
+  <meta name="description" content="Compare current accounts, cards and savings accounts by country.">
   <title>Bank Flux · Banking comparisons</title>
   <link rel="icon" type="image/png" sizes="32x32" href="./docs/favicon.png">
   <link rel="stylesheet" href="./docs/styles.css">
@@ -26,14 +26,14 @@
       <div class="hero-content">
         <p class="hero-kicker"><span></span> BANKING COMPARISONS</p>
         <h1 id="hero-title">Find a better fit<br>for your money.</h1>
-        <p>Compare everyday accounts, cards and easy-access savings by country.</p>
+        <p>Compare everyday accounts, cards and savings accounts by country.</p>
       </div>
     </section>
     <section class="catalog" aria-labelledby="comparison-title">
       <nav class="tabs" aria-label="Product category">
         <button class="tab" type="button" data-category="checking" aria-pressed="true"><span class="tab-icon account-icon" aria-hidden="true"></span>Current accounts</button>
         <button class="tab" type="button" data-category="cards" aria-pressed="false"><span class="tab-icon card-icon" aria-hidden="true"></span>Credit cards</button>
-        <button class="tab" type="button" data-category="savings" aria-pressed="false"><span class="tab-icon savings-icon" aria-hidden="true"></span>Easy-access savings</button>
+        <button class="tab" type="button" data-category="savings" aria-pressed="false"><span class="tab-icon savings-icon" aria-hidden="true"></span>Savings accounts</button>
       </nav>
       <div class="section-heading">
         <div><h2 id="comparison-title">Current accounts</h2><p id="comparison-description">Compare account fees, card purchase fees and ATM access.</p></div>
@@ -44,7 +44,10 @@
         <p id="refresh-status" role="status">Open an offer for its source and check date.</p>
         <div class="refresh-actions">
           <span id="latest-verification" hidden>Last updated <time id="latest-verification-date"></time></span>
-          <button type="button" class="plain" id="refresh" hidden>Check for updates</button>
+          <div class="refresh-options" id="refresh-controls" hidden>
+            <button type="button" class="plain" data-refresh="quick" title="Search comparison sites and read structured tables">Quick refresh</button>
+            <button type="button" class="plain" data-refresh="deep" title="Search more pages and use AI on unstructured comparisons">Deep refresh</button>
+          </div>
         </div>
       </div>
       <div class="table-panel">

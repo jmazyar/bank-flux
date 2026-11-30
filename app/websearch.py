@@ -4,7 +4,7 @@ import os
 import re
 import time
 from html.parser import HTMLParser
-from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
+from urllib.parse import parse_qs, unquote, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -27,10 +27,10 @@ MARKET_QUERIES = {
     "HK": "Hong Kong bank account credit card savings key facts fees",
 }
 REVIEW_SITES = {
-    "AU": ("finder.com.au",), "CA": ("ratehub.ca", "nerdwallet.com"), "CH": ("moneyland.ch",),
-    "DE": ("finanzfluss.de", "finanztip.de"), "ES": ("helpmycash.com",), "FR": ("moneyvox.fr",),
+    "AU": ("finder.com.au", "mozo.com.au"), "CA": ("ratehub.ca", "nerdwallet.com", "canrates.ca", "moneysense.ca"), "CH": ("moneyland.ch",),
+    "DE": ("finanzfluss.de", "finanztip.de"), "ES": ("helpmycash.com",), "FR": ("moneyvox.fr", "comparabanques.fr"),
     "HK": ("moneysmart.hk",), "IE": ("switcher.ie", "ccpc.ie", "bonkers.ie"), "NZ": ("moneyhub.co.nz",),
-    "SG": ("moneysmart.sg",), "UK": ("moneysavingexpert.com",), "US": ("nerdwallet.com",),
+    "SG": ("moneysmart.sg",), "UK": ("moneysavingexpert.com", "moneyweek.com", "finder.com", "thebanks.eu"), "US": ("nerdwallet.com", "usafinanceguides.org", "cnbc.com"),
 }
 CONDITION_LABELS = {
     "fee": "monthly maintenance fee", "monthly_deposit": "monthly deposit", "min_balance": "minimum balance",
@@ -86,10 +86,28 @@ KEYWORD_TERMS = {
     "UK": ("current account fees", "credit cards", "easy access savings accounts", "United Kingdom"),
     "US": ("checking account fees", "credit cards", "high yield savings accounts", "United States"),
 }
+LOCAL_KEYWORDS = {
+    "CA": (("comparatif frais compte-chèques Canada", "comparatif cartes de crédit Canada",
+            "comparatif comptes d’épargne à intérêt élevé Canada", "Canada"),),
+    "CH": (
+        ("comparatif frais comptes privés Suisse", "comparatif cartes de crédit Suisse",
+         "comparatif comptes épargne taux Suisse", "Suisse"),
+        ("confronto commissioni conti privati Svizzera", "confronto carte di credito Svizzera",
+         "confronto conti risparmio tassi Svizzera", "Svizzera"),
+    ),
+    "HK": (("香港 比較 銀行往來帳戶 收費", "香港 比較 信用卡 年費", "香港 比較 活期儲蓄戶口 利率", "香港"),),
+    "SG": (("新加坡 比较 银行往来账户 收费", "新加坡 比较 信用卡 年费", "新加坡 比较 储蓄账户 利率", "新加坡"),),
+}
+
+
+def market_names(country):
+    return {KEYWORD_TERMS[country][3], *(terms[3] for terms in LOCAL_KEYWORDS.get(country, ()))}
+
+
 CATEGORY_PATHS = (
-    re.compile(r"check(?:ing)?|chequing|girokonto|privatkonto|comptes?-courant|banques?|cuentas?|bank.accounts?|current.accounts?|everyday|transaction.accounts?", re.I),
-    re.compile(r"credit.cards?|kreditkarten?|cartes?|tarjetas?", re.I),
-    re.compile(r"savings|saving.account|tagesgeld|sparkont|livret|ahorro|epargne", re.I),
+    re.compile(r"check(?:ing)?|chequing|girokonto|privatkonto|comptes?[- ](?:courant|ch[eè]ques?|priv[eé]s?)|cont[io][- ](?:corrente|privat[io])|往來|往来|銀行戶口|银行账户|banques?|cuentas?|bank.accounts?|current.accounts?|everyday|transaction.accounts?", re.I),
+    re.compile(r"credit.cards?|kreditkarten?|cartes?|tarjetas?|carte.di.credito|信用卡", re.I),
+    re.compile(r"savings|saving.account|tagesgeld|sparkont|livret|ahorro|[eé]pargne|risparmio|儲蓄|储蓄|活期", re.I),
 )
 KEYLESS_PAGE_BYTES = 512 * 1024
 PRODUCT_CATEGORIES = ("checking", "cards", "savings")
@@ -149,33 +167,46 @@ def comparison_hosts(country, learned):
     return {host for domain in domains for host in (domain, f"www.{domain}")} | learned.keys()
 
 
+def keyword_results(country, query, category_path):
+    engine = "brave" if search_enabled() else "keyless"
+    key = hashlib.sha256(f"v3:{engine}:{query}".encode()).hexdigest()[:24]
+    path = country_workspace(country) / f"keyword-pages-{key}.json"
+    cached = read_snapshot(path) or {}
+    if time.time() - cached.get("saved_at", 0) < 86400:
+        return cached.get("pages", [])
+    results = web_search(query, country) if search_enabled() else keyless_search(query)
+    candidates = []
+    for url in results:
+        address = urlsplit(url)
+        if (address.scheme != "https" or not address.hostname or address.username or address.password
+                or address.netloc.casefold() != address.hostname.casefold()
+                or not category_path.search(unquote(address.path))):
+            continue
+        if address.hostname in {"nerdwallet.com", "www.nerdwallet.com"}:
+            canadian = address.path.startswith(("/ca/", "/fr-ca/"))
+            if canadian != (country == "CA"):
+                continue
+        candidates.append(canonical(url))
+    pages = list(dict.fromkeys(candidates))
+    write_json(path, {"saved_at": int(time.time()), "pages": pages})
+    return pages
+
+
 def keyword_pages(country):
     terms = KEYWORD_TERMS[country]
-    for category, phrase, category_path in zip(PRODUCT_CATEGORIES, terms[:3], CATEGORY_PATHS):
-        template = {"DE": "{phrase} Vergleich {market}", "CH": "{phrase} Vergleich {market}",
-                    "ES": "comparar {phrase} {market}", "FR": "comparatif {phrase} {market}"}
-        query = template.get(country, "compare {phrase} in {market}").format(phrase=phrase, market=terms[3])
-        engine = "brave" if search_enabled() else "keyless"
-        key = hashlib.sha256(f"v2:{engine}:{query}".encode()).hexdigest()[:24]
-        path = country_workspace(country) / f"keyword-pages-{key}.json"
-        cached = read_snapshot(path) or {}
-        if time.time() - cached.get("saved_at", 0) >= 86400:
-            results = web_search(query, country) if search_enabled() else keyless_search(query)
-            candidates = []
-            for url in results:
-                address = urlsplit(url)
-                if (address.scheme != "https" or not address.hostname or address.username or address.password
-                        or address.netloc.casefold() != address.hostname.casefold()
-                        or not category_path.search(address.path)):
-                    continue
-                if address.hostname in {"nerdwallet.com", "www.nerdwallet.com"}:
-                    canadian = address.path.startswith("/ca/")
-                    if canadian != (country == "CA"):
-                        continue
-                candidates.append(canonical(url))
-            cached = {"saved_at": int(time.time()), "pages": list(dict.fromkeys(candidates))}
-            write_json(path, cached)
-        yield category, cached.get("pages", [])
+    template = {"DE": "{phrase} Vergleich {market}", "CH": "{phrase} Vergleich {market}",
+                "ES": "comparar {phrase} {market}", "FR": "comparatif {phrase} {market}"}
+    template = template.get(country, "compare {phrase} in {market}")
+    hosts = comparison_hosts(country, learned_comparisons(country))
+    for index, (category, category_path) in enumerate(zip(PRODUCT_CATEGORIES, CATEGORY_PATHS)):
+        query = template.format(phrase=terms[index], market=terms[3])
+        primary = keyword_results(country, query, category_path)
+        local = []
+        for phrases in LOCAL_KEYWORDS.get(country, ()):
+            if any(urlsplit(url).hostname in hosts for url in primary + local):
+                break
+            local.extend(keyword_results(country, phrases[index], category_path))
+        yield category, list(dict.fromkeys(primary + local))
 
 
 def keyword_comparison_pages(country, configured, learned):
@@ -271,6 +302,136 @@ class ComparisonTable(ProductLinks):
             self.row = self.cell = None
 
 
+THEBANKS_UK_ACCOUNTS = "https://thebanks.eu/compare-banking-products/current-accounts/United-Kingdom"
+
+
+class TheBanksAccountsTable(ComparisonTable):
+    def __init__(self):
+        super().__init__()
+        self.accounts = [["Provider", "Account", "Monthly fee"]]
+        self.bank = None
+        self.panel_depth = 0
+        self.panel_text = []
+        self.table_start = 0
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        if tag != "div":
+            return
+        classes = (dict(attrs).get("class") or "").split()
+        if "prod-details-panel" in classes:
+            self.panel_depth = 1
+            self.panel_text = []
+            self.table_start = len(self.tables)
+        elif self.panel_depth:
+            self.panel_depth += 1
+
+    def handle_data(self, data):
+        super().handle_data(data)
+        if self.panel_depth and not self.hidden:
+            self.panel_text.append(data)
+
+    def handle_endtag(self, tag):
+        followed = tag == "a" and self.href
+        super().handle_endtag(tag)
+        if followed and self.links:
+            href, label = self.links[-1]
+            link = urlsplit(urljoin(THEBANKS_UK_ACCOUNTS, href))
+            if (link.hostname == "thebanks.eu" and re.fullmatch(r"/banks/\d+", link.path)
+                    and link.fragment == "current_accounts" and label):
+                self.bank = label
+        if tag == "div" and self.panel_depth:
+            self.panel_depth -= 1
+            if not self.panel_depth:
+                self.record_account()
+
+    def record_account(self):
+        text = " ".join(" ".join(self.panel_text).split())
+        if not self.bank or not text.casefold().startswith("customer type personal account opening"):
+            return
+        match = re.search(r"\bCurrency (.{2,100}?) is a (?:single|multi)-currency account\b", text)
+        fees = {row[1] for table in self.tables[self.table_start:] for row in table
+                if len(row) == 2 and row[0] == "Monthly Fee" and re.fullmatch(r"\d+(?:\.\d{2})? GBP", row[1])}
+        if match and len(fees) == 1:
+            self.accounts.append([self.bank, match[1], fees.pop()])
+
+
+def comparison_layout(url):
+    address = urlsplit(url)
+    if canonical(url) == THEBANKS_UK_ACCOUNTS:
+        return "thebanks-uk"
+    if address.hostname == "www.finder.com" and address.path.rstrip("/") == "/uk/credit-cards/no-annual-fee-credit-cards":
+        return "finder-uk"
+    if address.hostname == "usafinanceguides.org" and address.path.rstrip("/") == "/compare-credit-cards":
+        return "usa-finance-guides"
+    return None
+
+
+class CardComparisonTable(ComparisonTable):
+    def __init__(self, layout):
+        super().__init__()
+        self.layout = layout
+        self.cards = [["Provider", "Card", "Annual fee"]]
+        self.seen_cards = set()
+        self.fee_column = None
+        self.column_count = 0
+        self.attributes = {}
+        self.card_parts = {}
+        self.active_part = None
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        if tag == "table" and self.table_depth == 1:
+            self.fee_column = None
+            self.column_count = 0
+        if tag == "tr" and self.table_depth == 1:
+            self.attributes = dict(attrs)
+            self.card_parts = {"strong": [], "small": []}
+            self.active_part = None
+        if tag in ("strong", "small") and self.row == [] and self.cell is not None and self.table_depth == 1:
+            self.active_part = tag
+
+    def handle_data(self, data):
+        super().handle_data(data)
+        if self.active_part and self.table_depth == 1 and not self.hidden:
+            self.card_parts[self.active_part].append(data)
+
+    def handle_endtag(self, tag):
+        if tag == self.active_part or tag in ("td", "th"):
+            self.active_part = None
+        if tag == "tr" and self.row and self.table_depth == 1 and not self.row_spans:
+            self.record_card()
+        super().handle_endtag(tag)
+
+    def record_card(self):
+        row = self.row
+        if self.layout == "finder-uk":
+            if row[0] == "Finder Score":
+                fee_headers = {"Annual/monthly fee", "Annual/monthly fees"}
+                columns = [index + 1 for index, cell in enumerate(row) if cell in fee_headers]
+                self.fee_column = columns[0] if len(columns) == 1 else None
+                return
+            if self.fee_column is None or self.fee_column >= len(row) or row[self.fee_column] != "£0":
+                return
+            bank = self.attributes.get("data-provider-name") or ""
+            name = self.attributes.get("data-product-name") or ""
+            fee = row[self.fee_column]
+        else:
+            if row[:2] == ["Card", "Annual fee"]:
+                self.column_count = len(row)
+                return
+            if len(row) != self.column_count:
+                return
+            bank = " ".join(" ".join(self.card_parts["small"]).split())
+            name = " ".join(" ".join(self.card_parts["strong"]).split())
+            fee = row[1]
+        if bank and name:
+            card = (bank, name, fee)
+            if card not in self.seen_cards:
+                self.seen_cards.add(card)
+                self.cards.append(list(card))
+
+
 def comparison_rows(source):
     country = source["country"]
     urls = load_config("comparison-indexes.json").get(country, [])
@@ -296,16 +457,26 @@ def comparison_page(country, url, download_review):
     key = hashlib.sha256(url.encode()).hexdigest()[:24]
     path = country_workspace(country) / f"review-links-{key}.json"
     cached = read_snapshot(path) or {}
-    if "tables" in cached and time.time() - cached.get("saved_at", 0) < 86400:
+    layout = comparison_layout(url)
+    if ("tables" in cached and time.time() - cached.get("saved_at", 0) < 86400
+            and (not layout or cached.get("layout") == layout)):
         return cached
-    parser = ComparisonTable()
+    if layout == "thebanks-uk":
+        parser = TheBanksAccountsTable()
+    else:
+        parser = CardComparisonTable(layout) if layout else ComparisonTable()
     try:
         parser.feed(download_review(url))
     except (OSError, ValueError):
         return None
     cached = {"saved_at": int(time.time()), "links": [
         (urljoin(url, href), label) for href, label in parser.links
-    ], "tables": parser.tables, "rows": parser.rows[:300], "text": " ".join(" ".join(parser.text).split())[:10000]}
+    ], "tables": parser.tables, "rows": parser.rows[:300], "text": " ".join(" ".join(parser.text).split())[:16000]}
+    if layout:
+        cached["layout"] = layout
+        table = parser.accounts if layout == "thebanks-uk" else parser.cards
+        if len(table) > 1:
+            cached["tables"].append(table)
     write_json(path, cached)
     return cached
 

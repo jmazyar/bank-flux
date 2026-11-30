@@ -62,7 +62,7 @@ def write_site(site_root):
         copyfile(static / filename, output / filename)
     html = (static / "index.html").read_text(encoding="utf-8")
     html = html.replace("<html ", '<html data-mode="snapshot" ', 1)
-    html = html.replace('id="refresh">', 'id="refresh" hidden>', 1)
+    html = html.replace('id="refresh-controls">', 'id="refresh-controls" hidden>', 1)
     for filename in ("app.js", "styles.css", "favicon.png"):
         html = html.replace(f'"./{filename}"', f'"./docs/{filename}"')
     (site_root / "index.html").write_text(html, encoding="utf-8")

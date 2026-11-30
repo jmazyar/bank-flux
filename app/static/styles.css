@@ -87,6 +87,8 @@ h2 { font-size: 1.8rem; margin: 0; letter-spacing: -.04em; }
 .section-heading .market-tag { white-space: nowrap; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: .86rem; font-weight: 650; color: var(--ink); }
 .currency { border-left: 1px solid var(--line); padding-left: 8px; color: var(--muted); font-weight: 550; }
 .dataset { display: flex; align-items: center; gap: 9px; background: var(--dataset); border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px; margin-bottom: 13px; font-size: .88rem; }
+.refresh-options { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.refresh-options button:disabled { opacity: .6; cursor: default; }
 .refresh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; }
 #latest-verification { color: var(--muted); white-space: nowrap; }
 .dataset p { margin: 0; flex: 1; line-height: 1.45; }

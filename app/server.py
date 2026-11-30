@@ -83,7 +83,10 @@ def public_offers(database, country, category):
             offers.append(dict(offer, **provider_metadata(offer, country), verified_at=row["verified_at"]))
     unique = {}
     for offer in sorted(offers, key=lambda row: row.get("verification_source") == "comparison"):
-        key = tuple(re.sub(r"[\W_]+", "", offer[field].casefold()) for field in ("bank", "name"))
+        bank = offer["bank"].casefold()
+        name = offer["name"].casefold()
+        name = re.sub(rf"(?:\bfrom\s+)?\b{re.escape(bank)}\b", "", name)
+        key = tuple(re.sub(r"[\W_]+", "", field) for field in (bank, name))
         unique.setdefault(key, offer)
     return list(unique.values())
 
@@ -137,19 +140,26 @@ class Handler(BaseHTTPRequestHandler):
         elif self.headers.get("X-Bank-Flux") != "refresh":
             self.send_json({"error": "Invalid refresh request"}, 400)
         else:
-            self.refresh(enqueue=True)
+            mode = parse_qs(request.query).get("mode", ["quick"])[0]
+            if mode not in {"quick", "deep"}:
+                self.send_json({"error": "Invalid refresh mode"}, 400)
+                return
+            self.refresh(enqueue=True, mode=mode)
 
-    def refresh(self, enqueue=False):
+    def refresh(self, enqueue=False, mode="quick"):
         timestamp = int(time.time())
         with closing(connect()) as database, database:
             if enqueue:
                 database.execute("""
-                    INSERT INTO refresh_requests (country, category, requested_at)
-                    VALUES ('ALL', 'all', ?)
+                    INSERT INTO refresh_requests (country, category, requested_at, result)
+                    VALUES ('ALL', 'all', ?, ?)
                     ON CONFLICT(country, category) DO UPDATE
-                    SET requested_at = excluded.requested_at, completed_at = NULL, result = NULL
-                    WHERE refresh_requests.completed_at <= ?
-                """, (timestamp, timestamp - 900))
+                    SET requested_at = excluded.requested_at, completed_at = NULL, result = excluded.result
+                    WHERE refresh_requests.completed_at IS NOT NULL AND (
+                        refresh_requests.completed_at <= ?
+                        OR COALESCE(json_extract(refresh_requests.result, '$.mode'), 'quick') != ?
+                    )
+                """, (timestamp, json.dumps({"mode": mode}), timestamp - 900, mode))
             row = database.execute("""
                 SELECT requested_at, completed_at, result FROM refresh_requests
                 WHERE country = 'ALL' AND category = 'all'

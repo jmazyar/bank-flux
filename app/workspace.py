@@ -49,7 +49,7 @@ def add_market_defaults(defaults, destination, markets, *, source_ids=None):
         files.append(("issuer-indexes.json", "url"))
     for filename, key in files:
         current = json.loads((live / filename).read_text())
-        existing = {item[key] for item in current}
+        existing = {item[key]: item for item in current}
         for item in json.loads((bundled / filename).read_text()):
             if item["country"] not in markets or (source_ids is not None and item[key] not in source_ids):
                 continue
@@ -57,11 +57,11 @@ def add_market_defaults(defaults, destination, markets, *, source_ids=None):
             if item[key] not in existing:
                 current.append(item)
             elif item.get("id") == "ca-tangerine-chequing":
-                old = next(row for row in current if row.get("id") == item["id"])
+                old = existing[item[key]]
                 if old.get("url") == item["url"]:
                     old.setdefault("confirmation", item["confirmation"])
             elif item.get("id") in {"fr-bourso-account", "fr-bourso-welcome"}:
-                old = next(row for row in current if row.get("id") == item["id"])
+                old = existing[item[key]]
                 old_urls = {
                     "fr-bourso-account": "https://www.boursobank.com/banque/compte-bancaire",
                     "fr-bourso-welcome": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome",
@@ -69,7 +69,7 @@ def add_market_defaults(defaults, destination, markets, *, source_ids=None):
                 if old.get("url") == old_urls[item["id"]] and not old.get("confirmation"):
                     old.update(url=item["url"], confirmation=item["confirmation"])
             elif item.get("id") == "ie-boi-personal-current":
-                old = next(row for row in current if row.get("id") == item["id"])
+                old = existing[item[key]]
                 if old.get("confirmation") == ["€6 monthly fee", "card payments in euro", "cash withdrawals in euro"]:
                     old["confirmation"] = item["confirmation"]
         write_json(live / filename, current)
@@ -84,6 +84,16 @@ def add_market_defaults(defaults, destination, markets, *, source_ids=None):
                 if country in markets:
                     homes.setdefault(country, url)
     write_json(live / "providers.json", providers)
+
+
+def add_comparison_defaults(destination, country, urls, *, prepend=False):
+    path = destination / "config" / "comparison-indexes.json"
+    comparison = json.loads(path.read_text())
+    current = comparison.setdefault(country, [])
+    added = [url for url in urls if url not in current]
+    if added:
+        comparison[country] = added + current if prepend else current + added
+        write_json(path, comparison)
 
 
 def initialize_workspace():
@@ -136,26 +146,16 @@ def initialize_workspace():
                 add_market_defaults(defaults, destination, {"CA"}, source_ids={
                     "ca-tangerine-chequing", "ca-simplii-no-fee", "ca-national-bank-minimalist", "ca-scotiabank-basic",
                 })
-                path = destination / "config" / "comparison-indexes.json"
-                comparison = json.loads(path.read_text())
-                canada = comparison.setdefault("CA", [])
-                nerdwallet = "https://www.nerdwallet.com/ca/p/best/banking/best-chequing-accounts"
-                if nerdwallet not in canada:
-                    canada.append(nerdwallet)
-                    write_json(path, comparison)
+                add_comparison_defaults(destination, "CA", [
+                    "https://www.nerdwallet.com/ca/p/best/banking/best-chequing-accounts",
+                ])
         if current_version < 4:
             if existing_config:
                 add_market_defaults(defaults, destination, {"IE"}, source_ids={
                     "ie-aib-personal-current", "ie-ptsb-explore", "ie-an-post-current", "ie-revolut-standard",
                 })
-                path = destination / "config" / "comparison-indexes.json"
-                comparison = json.loads(path.read_text())
                 bundled = json.loads((defaults / "config" / "comparison-indexes.json").read_text())
-                ireland = comparison.setdefault("IE", [])
-                for url in reversed(bundled["IE"][:2]):
-                    if url not in ireland:
-                        ireland.insert(0, url)
-                write_json(path, comparison)
+                add_comparison_defaults(destination, "IE", bundled["IE"][:2], prepend=True)
         if current_version < 5:
             if existing_config:
                 add_market_defaults(defaults, destination, {"ES", "FR"}, source_ids={
@@ -163,7 +163,47 @@ def initialize_workspace():
                     "fr-bourso-account", "fr-bourso-welcome", "fr-amex-blue", "fr-hello-livret-plus",
                     "fr-fortuneo-livret-plus",
                 })
-            write_json(version, 5)
+        if current_version < 6:
+            if existing_config:
+                add_market_defaults(defaults, destination, {"AU", "CA"}, source_ids={
+                    "au-amp-go-save", "ca-oaken-savings", "ca-saven-hisa",
+                })
+                add_comparison_defaults(destination, "AU", [
+                    "https://www.mozo.com.au/credit-cards", "https://www.mozo.com.au/savings-accounts",
+                ])
+                add_comparison_defaults(destination, "CA", [
+                    "https://canrates.ca/credit-cards",
+                    "https://www.moneysense.ca/save/best-high-interest-savings-accounts-canada/",
+                ])
+        if current_version < 7:
+            if existing_config:
+                add_market_defaults(defaults, destination, {"FR", "UK", "US"}, source_ids={
+                    "fr-fortuneo-fosfo", "fr-bforbank-bforbasic", "uk-amex-everyday", "uk-amex-ba-credit",
+                    "uk-cahoot-simple", "uk-charter-easy", "us-amex-bevy", "us-amex-schwab",
+                    "us-amex-hysa", "us-marcus-hysa",
+                })
+                add_comparison_defaults(destination, "FR", [
+                    "https://www.comparabanques.fr/index.php/carte-bancaire",
+                ])
+                add_comparison_defaults(destination, "UK", [
+                    "https://moneyweek.com/personal-finance/credit-cards/which-american-express-card-is-best",
+                    "https://moneyweek.com/personal-finance/savings/605506/best-easy-access-accounts",
+                ])
+                add_comparison_defaults(destination, "US", [
+                    "https://usafinanceguides.org/compare-credit-cards/",
+                    "https://www.cnbc.com/select/best-high-yield-savings-accounts-by-big-banks/",
+                ])
+        if current_version < 8:
+            if existing_config:
+                add_comparison_defaults(destination, "UK", [
+                    "https://www.finder.com/uk/credit-cards/no-annual-fee-credit-cards",
+                ])
+        if current_version < 9:
+            if existing_config:
+                add_comparison_defaults(destination, "UK", [
+                    "https://thebanks.eu/compare-banking-products/current-accounts/United-Kingdom",
+                ])
+            write_json(version, 9)
 
         for name in (*LEGACY_MARKERS, ".initialized", "data/.initialized"):
             marker = destination / name

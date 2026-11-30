@@ -1691,5 +1691,159 @@
       "withdrawals": "Free withdrawals from €10"
     },
     "note": "Standard gross rate. The estimate excludes introductory promotions."
+  },
+  {
+    "id": "au-amp-go-save",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 5.5,
+      "ongoing": 5.5,
+      "promo_months": 0,
+      "standard_rate_cap": 50000,
+      "access": true,
+      "withdrawals": "Withdrawals allowed without losing the standard rate"
+    },
+    "note": "Mozo reports 5.50% p.a. on balances up to A$50,000. The rate above that balance is not shown.",
+    "verification_source": "comparison",
+    "references": [
+      {
+        "label": "Mozo on withdrawal flexibility",
+        "url": "https://mozo-web-assets.mozo.com.au/savings-accounts/articles/bonus-vs-unconditional-savings-accounts"
+      }
+    ]
+  },
+  {
+    "id": "ca-oaken-savings",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 3,
+      "ongoing": 3,
+      "promo_months": 0,
+      "access": true,
+      "withdrawals": "MoneySense lists unlimited free transactions and no other account restrictions"
+    },
+    "note": "MoneySense lists a 3.00% rate. The estimate uses the listed rate before tax.",
+    "verification_source": "comparison"
+  },
+  {
+    "id": "ca-saven-hisa",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 3,
+      "ongoing": 3,
+      "promo_months": 0,
+      "access": true,
+      "withdrawals": "Free transfers"
+    },
+    "note": "Available to Ontario residents. MoneySense reports a C$25 FirstOntario membership requirement.",
+    "verification_source": "comparison"
+  },
+  {
+    "id": "fr-fortuneo-fosfo",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "annual_fee": 36
+    },
+    "verification_source": "comparison",
+    "note": "Comparabanques reports €3 for each month without a card payment, up to €36 a year. The card is free if you make at least one payment every month."
+  },
+  {
+    "id": "fr-bforbank-bforbasic",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "annual_fee": 24
+    },
+    "verification_source": "comparison",
+    "note": "Comparabanques reports €2 for each month without a payment or withdrawal, up to €24 a year. Monthly use waives the charge."
+  },
+  {
+    "id": "uk-amex-everyday",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "apr": "29.1% representative variable APR"
+    },
+    "verification_source": "comparison"
+  },
+  {
+    "id": "uk-amex-ba-credit",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0,
+      "apr": "29.1% representative variable APR"
+    },
+    "verification_source": "comparison"
+  },
+  {
+    "id": "uk-cahoot-simple",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 4.52,
+      "ongoing": 4.52,
+      "promo_months": 0,
+      "access": true,
+      "standard_rate_cap": 500000
+    },
+    "verification_source": "comparison",
+    "note": "MoneyWeek reports a variable rate on balances up to £500,000. The rate above that balance is not shown."
+  },
+  {
+    "id": "uk-charter-easy",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 4.37,
+      "ongoing": 4.37,
+      "promo_months": 0,
+      "access": true,
+      "standard_rate_cap": 1000000
+    },
+    "verification_source": "comparison",
+    "note": "MoneyWeek lists a £1 opening deposit and a £1 million account limit."
+  },
+  {
+    "id": "us-amex-bevy",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 250
+    },
+    "verification_source": "comparison"
+  },
+  {
+    "id": "us-amex-schwab",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "card_type": "credit",
+      "annual_fee": 0
+    },
+    "verification_source": "comparison",
+    "note": "The comparison page lists rewards paid into an eligible Schwab account."
+  },
+  {
+    "id": "us-amex-hysa",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 3.2,
+      "ongoing": 3.2,
+      "promo_months": 0,
+      "access": true,
+      "withdrawals": "CNBC lists unlimited withdrawals and transfers per statement cycle"
+    },
+    "verification_source": "comparison",
+    "note": "CNBC cites the variable APY as of October 15, 2026."
+  },
+  {
+    "id": "us-marcus-hysa",
+    "verified_at": "2026-11-30",
+    "terms": {
+      "rate": 3.5,
+      "ongoing": 3.5,
+      "promo_months": 0,
+      "access": true,
+      "withdrawals": "CNBC lists no limit on withdrawal or transfer count"
+    },
+    "verification_source": "comparison"
   }
 ]

@@ -1,10 +1,14 @@
 {
   "AU": [
-    "https://www.finder.com.au/credit-cards/best-credit-cards"
+    "https://www.finder.com.au/credit-cards/best-credit-cards",
+    "https://www.mozo.com.au/credit-cards",
+    "https://www.mozo.com.au/savings-accounts"
   ],
   "CA": [
     "https://www.ratehub.ca/chequing-accounts/best-chequing-accounts",
-    "https://www.nerdwallet.com/ca/p/best/banking/best-chequing-accounts"
+    "https://www.nerdwallet.com/ca/p/best/banking/best-chequing-accounts",
+    "https://canrates.ca/credit-cards",
+    "https://www.moneysense.ca/save/best-high-interest-savings-accounts-canada/"
   ],
   "CH": [
     "https://www.moneyland.ch/en/savingsaccount/list",
@@ -19,7 +23,8 @@
     "https://www.helpmycash.com/cuentas/comparador-de-cuentas/"
   ],
   "FR": [
-    "https://www.moneyvox.fr/tarif-bancaire/banques-moins-cheres.php"
+    "https://www.moneyvox.fr/tarif-bancaire/banques-moins-cheres.php",
+    "https://www.comparabanques.fr/index.php/carte-bancaire"
   ],
   "HK": [
     "https://www.moneysmart.hk/en/credit-cards"
@@ -36,9 +41,15 @@
     "https://www.moneysmart.sg/credit-cards"
   ],
   "UK": [
-    "https://www.moneysavingexpert.com/banking/compare-best-bank-accounts/"
+    "https://www.moneysavingexpert.com/banking/compare-best-bank-accounts/",
+    "https://moneyweek.com/personal-finance/credit-cards/which-american-express-card-is-best",
+    "https://moneyweek.com/personal-finance/savings/605506/best-easy-access-accounts",
+    "https://www.finder.com/uk/credit-cards/no-annual-fee-credit-cards",
+    "https://thebanks.eu/compare-banking-products/current-accounts/United-Kingdom"
   ],
   "US": [
-    "https://www.nerdwallet.com/banking/best/high-yield-online-savings-accounts"
+    "https://www.nerdwallet.com/banking/best/high-yield-online-savings-accounts",
+    "https://usafinanceguides.org/compare-credit-cards/",
+    "https://www.cnbc.com/select/best-high-yield-savings-accounts-by-big-banks/"
   ]
 }

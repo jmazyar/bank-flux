@@ -22,8 +22,9 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from banks import download, seed_providers, sync_directories
 from discovery import discover_products, save_bank_snapshots
 from workspace import database_path, initialize_workspace, load_config
-from websearch import (KEYWORD_TERMS, alternate_condition_urls, comparison_documents, comparison_rows,
-                       condition_urls, learn_comparison_page, review_learned_comparisons, search_enabled, searched_products)
+from websearch import (alternate_condition_urls, comparison_documents, comparison_rows,
+                       condition_urls, learn_comparison_page, market_names, review_learned_comparisons,
+                       search_enabled, searched_products)
 from catalog import COUNTRIES, FIELDS, REQUIRED, connect, payment_fees
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
@@ -640,9 +641,9 @@ def prepare_sources(database, search=False):
 
 BATCH_FIELDS = {"checking": "fee", "cards": "annual_fee", "savings": "rate"}
 BATCH_LABELS = {
-    "checking": re.compile(r"monthly|per month|pro monat|monatlich|mensuel|mensual", re.I),
-    "cards": re.compile(r"annual|per year|jahresgebühr|jährlich|annuel|anual", re.I),
-    "savings": re.compile(r"apy|interest|aer|zins|taux|interés", re.I),
+    "checking": re.compile(r"monthly|per month|pro monat|monatlich|mensuel|mensual|mensile|月費|月费", re.I),
+    "cards": re.compile(r"annual|per year|jahresgebühr|jährlich|annuel|anual|annuale|年費|年费", re.I),
+    "savings": re.compile(r"apy|interest|aer|zins|taux|interés|tasso|利率", re.I),
 }
 BATCH_SCHEMA = {
     "type": "array", "maxItems": 8, "items": {
@@ -707,13 +708,13 @@ def comparison_products(result, text):
 
 
 TABLE_HEADERS = {
-    "bank": {"bank", "bank name", "provider", "issuer", "anbieter", "banque", "banco", "entidad"},
+    "bank": {"bank", "bank name", "provider", "issuer", "anbieter", "banque", "banco", "entidad", "banca", "銀行", "银行", "發卡機構", "发卡机构"},
     "name": {"product", "product name", "account", "account name", "card", "card name", "produkt", "konto", "karte",
-             "produit", "compte", "carte", "producto", "cuenta", "tarjeta"},
-    "checking": {"monthly fee", "monthly account fee", "monatliche gebühr", "frais mensuels", "cuota mensual"},
-    "cards": {"annual fee", "annual card fee", "jahresgebühr", "cotisation annuelle", "cuota anual"},
-    "savings": {"apy", "standard apy", "interest rate", "standard interest rate", "zinssatz", "taux d'intérêt", "tipo de interés"},
-    "access": {"access", "withdrawals", "withdrawal access", "verfügbarkeit", "retraits", "retiros"},
+             "produit", "compte", "carte", "producto", "cuenta", "tarjeta", "prodotto", "conto", "carta", "產品", "产品", "戶口", "账户", "信用卡"},
+    "checking": {"monthly fee", "monthly account fee", "monatliche gebühr", "frais mensuels", "cuota mensual", "canone mensile", "月費", "月费"},
+    "cards": {"annual fee", "annual card fee", "jahresgebühr", "cotisation annuelle", "cuota anual", "canone annuale", "年費", "年费"},
+    "savings": {"apy", "standard apy", "interest rate", "standard interest rate", "zinssatz", "taux d'intérêt", "tipo de interés", "tasso di interesse", "利率"},
+    "access": {"access", "withdrawals", "withdrawal access", "verfügbarkeit", "retraits", "retiros", "prelievi", "提款", "取款"},
 }
 
 
@@ -727,6 +728,8 @@ def comparison_cell_value(cell, category, currency):
         currencies = [currency]
         if currency in {"AUD", "CAD", "HKD", "NZD", "SGD", "USD"}:
             currencies.append("$")
+            if currency in {"HKD", "SGD"}:
+                currencies.append({"HKD": "HK$", "SGD": "S$"}[currency])
         elif currency in {"EUR", "GBP"}:
             currencies.append({"EUR": "€", "GBP": "£"}[currency])
         symbol = "(?:" + "|".join(re.escape(item) for item in currencies) + ")"
@@ -737,43 +740,52 @@ def comparison_cell_value(cell, category, currency):
     return float(next(value for value in match.groups() if value is not None).replace(",", "."))
 
 
+TABLE_COLUMN_TYPES = {
+    heading: field for field, headings in TABLE_HEADERS.items() for heading in headings
+}
+
+
 def structured_comparison_products(page, country):
+    currency = COUNTRIES[country]["currency"]
     for table in page.get("tables", ()):
         columns = {}
+        category = None
         for row in table:
-            headers = {
-                kind: [i for i, cell in enumerate(row) if cell.casefold().strip(" :") in labels]
-                for kind, labels in TABLE_HEADERS.items()
-            }
-            if headers["bank"] and headers["name"]:
-                columns = {kind: indexes[0] for kind, indexes in headers.items() if len(indexes) == 1}
+            positions = {}
+            for index, cell in enumerate(row):
+                field = TABLE_COLUMN_TYPES.get(cell.casefold().strip(" :"))
+                if field:
+                    positions[field] = None if field in positions else index
+            if {"bank", "name"} <= positions.keys():
+                columns = {field: index for field, index in positions.items() if index is not None}
+                categories = columns.keys() & BATCH_FIELDS.keys()
+                category = next(iter(categories)) if len(categories) == 1 else None
                 headings = row
                 continue
-            if (not {"bank", "name"} <= columns.keys() or len(row) != len(headings)
-                    or len(columns.keys() & BATCH_FIELDS.keys()) != 1):
+            if not category or not {"bank", "name"} <= columns.keys() or len(row) != len(headings):
                 continue
             bank, name = (row[columns[key]] for key in ("bank", "name"))
             if not all(2 <= len(value) <= 100 for value in (bank, name)):
                 continue
-            for category, field in BATCH_FIELDS.items():
-                if category not in columns:
-                    continue
-                column = columns[category]
-                value = comparison_cell_value(row[column], category, COUNTRIES[country]["currency"])
-                quote = f"{headings[column]} | {row[column]}"
-                access = row[columns["access"]] if "access" in columns else None
-                product = {"bank": bank, "name": name}
-                excerpt = " | ".join(part for part in (bank, name, quote, access) if part)
-                yield category, product, field, value, quote, access, excerpt
+            column = columns[category]
+            value = comparison_cell_value(row[column], category, currency)
+            quote = f"{headings[column]} | {row[column]}"
+            access = row[columns["access"]] if "access" in columns else None
+            product = {"bank": bank, "name": name}
+            excerpt = " | ".join(part for part in (bank, name, quote, access) if part)
+            yield category, product, BATCH_FIELDS[category], value, quote, access, excerpt
 
 
 def comparison_page_key(country, url):
     return "comparison-" + hashlib.sha256(f"{country}:{url}".encode()).hexdigest()[:14]
 
 
-def save_comparison_page(database, country, url, page, model):
-    products = list(structured_comparison_products(page, country))
+def save_comparison_page(database, country, url, page, model, products=None):
+    if products is None:
+        products = list(structured_comparison_products(page, country))
     if not products:
+        if model is None:
+            return 0
         rows = " ".join(page.get("rows", [])[:35])
         text = normalize(rows[:4000] + " " + page.get("text", "")[:3600])
         if len(text) < 120 or not re.search(r"\d", text):
@@ -800,7 +812,7 @@ def save_comparison_page(database, country, url, page, model):
         if category == "savings":
             if (value > 100 or not isinstance(access, str) or not normalize(access)
                     or normalize(access) not in product_quote
-                    or not re.search(r"easy.access|instant.access|withdraw(?:al|als)? anytime|jederzeit|disponible à tout moment", access, re.I)):
+                    or not re.search(r"easy.access|instant.access|withdraw(?:al|als)? anytime|jederzeit|disponible à tout moment|prelievi in qualsiasi momento|隨時提款|随时取款", access, re.I)):
                 continue
             terms["access"] = True
             evidence["access"] = normalize(access)
@@ -810,32 +822,42 @@ def save_comparison_page(database, country, url, page, model):
         offers.append((prefix + identity, country, category, json.dumps(offer, ensure_ascii=False), checked))
 
     with database:
-        database.execute("DELETE FROM offers WHERE id LIKE ?", (prefix + "%",))
-        database.executemany("INSERT OR REPLACE INTO offers VALUES (?, ?, ?, ?, ?)", offers)
+        if offers:
+            database.execute("DELETE FROM offers WHERE id LIKE ?", (prefix + "%",))
+            database.executemany("INSERT OR REPLACE INTO offers VALUES (?, ?, ?, ?, ?)", offers)
         database.executemany("INSERT OR REPLACE INTO banks VALUES (?, ?, ?, ?, ?, ?, ?)", banks)
     return len({row[0] for row in offers})
 
 
 def process_comparison_page(database, country, url, page, model):
     identifier = comparison_page_key(country, url)
+    products = list(structured_comparison_products(page, country))
+
+    def saved_count():
+        return database.execute(
+            "SELECT count(*) FROM offers WHERE id LIKE ? AND julianday(verified_at) >= julianday('now') - ? / 24.0",
+            (identifier + "-%", max(1, int(os.getenv("BANK_FLUX_FRESHNESS_HOURS", "48")))),
+        ).fetchone()[0]
+
+    if not products and model is None:
+        return saved_count()
+    revision = [MODEL_REVISION, model] if not products else []
     version = hashlib.sha256(json.dumps(
-        ["comparison-page-v1", MODEL_REVISION, model, page], sort_keys=True,
+        ["comparison-page-v2", revision, page], sort_keys=True,
     ).encode()).hexdigest()
     prior = database.execute(
         "SELECT status, checked_at FROM source_work WHERE source_id=? AND version=?",
         (identifier, version),
     ).fetchone()
     if prior and prior["status"] == "verified":
-        count = database.execute(
-            "SELECT count(*) FROM offers WHERE id LIKE ?", (identifier + "-%",),
-        ).fetchone()[0]
+        count = saved_count()
         print(f"{country} comparison page: reused {count} saved offers")
         return count
     if prior and recent(prior["checked_at"], 1800):
         print(f"{country} comparison page: deferring retry after a recent failure")
         return 0
     try:
-        count = save_comparison_page(database, country, url, page, model)
+        count = save_comparison_page(database, country, url, page, model, products)
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         with database:
             remember_source(database, identifier, version, "unconfirmed")
@@ -848,18 +870,19 @@ def process_comparison_page(database, country, url, page, model):
 
 
 def qualifies_comparison(page, country, url, category):
-    market = KEYWORD_TERMS[country][3]
+    market = "|".join(re.escape(name) if re.search(r"[\u3400-\u9fff]", name)
+                      else rf"(?<!\w){re.escape(name)}(?!\w)" for name in sorted(market_names(country)))
     country_suffix = {"UK": "uk", "US": "us"}.get(country, country.lower())
     host = urlsplit(url).hostname or ""
     if not host.endswith("." + country_suffix) and not re.search(
-        rf"(?<!\w){re.escape(market)}(?!\w)", page.get("text", ""), re.I,
+        market, page.get("text", ""), re.I,
     ):
         return False
     products = {
         (product["bank"].casefold(), product["name"].casefold())
         for found_category, product, _, value, _, access, _ in structured_comparison_products(page, country)
         if found_category == category and value is not None
-        and (category != "savings" or (access and re.search(r"easy.access|instant.access|withdraw(?:al|als)? anytime|jederzeit", access, re.I)))
+        and (category != "savings" or (access and re.search(r"easy.access|instant.access|withdraw(?:al|als)? anytime|jederzeit|disponible à tout moment|prelievi in qualsiasi momento|隨時提款|随时取款", access, re.I)))
     }
     return len(products) >= 2
 
@@ -885,7 +908,7 @@ def recheck_saved_comparison_offers(database, page, entries):
     return count
 
 
-def refresh_comparisons(database, model, progress):
+def refresh_comparisons(database, model, progress, *, deep=False):
     anchored = {}
     comparison_urls = load_config("comparison-indexes.json")
     for source in sources():
@@ -902,7 +925,8 @@ def refresh_comparisons(database, model, progress):
             with database:
                 database.executemany("DELETE FROM offers WHERE id LIKE ?",
                                      ((comparison_page_key(country, url) + "-%",) for url in retired))
-        learn_comparison_page(country, download_review, qualifies_comparison)
+        for _ in range(2 if deep else 1):
+            learn_comparison_page(country, download_review, qualifies_comparison)
         pages = comparison_documents(country, "", download_review, limit=0)
         for url, page in pages:
             if url not in missing:
@@ -926,8 +950,8 @@ def export_after_refresh():
     return True
 
 
-def refresh_all(database, model, requested_at=None):
-    summary = {"phase": "comparison", "web_search": search_enabled(), "total": len(COUNTRIES),
+def refresh_all(database, model, requested_at=None, *, mode="quick"):
+    summary = {"phase": "comparison", "mode": mode, "web_search": search_enabled(), "total": len(COUNTRIES),
                "processed": 0, "comparison_offers": 0}
 
     def progress(processed, offers):
@@ -940,7 +964,10 @@ def refresh_all(database, model, requested_at=None):
                 """, (json.dumps(summary), requested_at))
 
     progress(0, 0)
-    refresh_comparisons(database, model, progress)
+    deep = mode == "deep"
+    if deep and model is None:
+        summary["ai_unavailable"] = True
+    refresh_comparisons(database, model if deep else None, progress, deep=deep)
     save_bank_snapshots(database)
     summary["snapshot_exported"] = export_after_refresh()
     if requested_at is not None:
@@ -951,16 +978,38 @@ def refresh_all(database, model, requested_at=None):
             """, (int(time.time()), json.dumps(summary), requested_at))
 
 
+def prepare_model(model):
+    global MODEL_REVISION
+    ollama("pull", {"model": model, "stream": False}, 1800)
+    try:
+        with urlopen(f"{OLLAMA}/tags", timeout=15) as response:
+            models = json.load(response).get("models", [])
+            MODEL_REVISION = next((entry.get("digest", "") for entry in models
+                                   if entry.get("name") in (model, model + ":latest")), "")
+    except (OSError, ValueError):
+        pass
+
+
 def watch(model, interval):
     next_scan = 0
+    model_ready = False
     with closing(connect()) as database:
         while True:
             request = database.execute("""
-                SELECT requested_at FROM refresh_requests
+                SELECT requested_at, result FROM refresh_requests
                 WHERE country = 'ALL' AND category = 'all' AND completed_at IS NULL
             """).fetchone()
             if request or time.monotonic() >= next_scan:
-                refresh_all(database, model, request["requested_at"] if request else None)
+                pending = json.loads(request["result"] or "{}") if request else {}
+                mode = pending.get("mode", "quick")
+                if mode == "deep" and not model_ready:
+                    try:
+                        prepare_model(model)
+                        model_ready = True
+                    except (OSError, ValueError, RuntimeError) as error:
+                        print(f"Deep refresh AI unavailable: {error}")
+                refresh_all(database, model if model_ready else None,
+                            request["requested_at"] if request else None, mode=mode)
                 next_scan = time.monotonic() + interval
             else:
                 time.sleep(5)
@@ -984,15 +1033,8 @@ if __name__ == "__main__":
                 print(json.dumps(dict(check), ensure_ascii=False))
     else:
         model = os.getenv("BANK_FLUX_MODEL", "qwen2.5:3b")
-        ollama("pull", {"model": model, "stream": False}, 1800)
-        try:
-            with urlopen(f"{OLLAMA}/tags", timeout=15) as response:
-                models = json.load(response).get("models", [])
-                MODEL_REVISION = next((entry.get("digest", "") for entry in models
-                                       if entry.get("name") in (model, model + ":latest")), "")
-        except (OSError, ValueError):
-            pass
         if args.command == "scan":
+            prepare_model(model)
             selected = [source for source in sources() if args.source in (None, source["id"])]
             if not selected:
                 raise SystemExit("No matching source")

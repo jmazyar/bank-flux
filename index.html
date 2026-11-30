@@ -1,0 +1,95 @@
+<!doctype html>
+<html data-mode="snapshot" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Compare fee-free current accounts, cards and easy-access savings across five countries.">
+  <title>Bank Flux · Banking comparisons</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./docs/favicon.png">
+  <link rel="stylesheet" href="./docs/styles.css">
+  <script type="module" src="./docs/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./" aria-label="Bank Flux home"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Bank <span class="brand-accent">Flux</span></span></a>
+      <div class="top-actions">
+        <button class="plain" id="method" type="button">Methodology</button>
+        <label class="market-control"><span id="market-flag" aria-hidden="true">🇩🇪</span><select id="market" aria-label="Country"><option value="DE">Germany</option></select></label>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true"><div class="ring ring-outer"></div><div class="ring ring-inner"></div><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="hero-content">
+        <p class="hero-kicker"><span></span> BANKING COMPARISONS</p>
+        <h1 id="hero-title">Find a better fit<br>for your money.</h1>
+        <p>Compare everyday accounts, cards and easy-access savings by country.</p>
+      </div>
+    </section>
+    <section class="catalog" aria-labelledby="comparison-title">
+      <nav class="tabs" aria-label="Product category">
+        <button class="tab" type="button" data-category="checking" aria-pressed="true"><span class="tab-icon account-icon" aria-hidden="true"></span>Current accounts</button>
+        <button class="tab" type="button" data-category="cards" aria-pressed="false"><span class="tab-icon card-icon" aria-hidden="true"></span>Credit cards</button>
+        <button class="tab" type="button" data-category="savings" aria-pressed="false"><span class="tab-icon savings-icon" aria-hidden="true"></span>Easy-access savings</button>
+      </nav>
+      <div class="section-heading">
+        <div><h2 id="comparison-title">Current accounts</h2><p id="comparison-description">Compare account fees, card purchase fees and ATM access.</p></div>
+        <p class="market-tag"><span id="country-flag" aria-hidden="true">🇩🇪</span><span id="country-name">Germany</span><span class="currency" id="currency">EUR</span></p>
+      </div>
+      <div class="dataset">
+        <span class="info-icon" aria-hidden="true">i</span>
+        <p id="refresh-status" role="status">Open an offer for its provider terms and verification date.</p>
+        <div class="refresh-actions">
+          <span id="latest-verification" hidden>Last updated <time id="latest-verification-date"></time></span>
+          <button type="button" class="plain" id="refresh" hidden>Check for updates</button>
+        </div>
+      </div>
+      <div class="table-panel">
+        <div class="controls">
+          <label class="search-control"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" aria-label="Find a provider or product" placeholder="Find a provider or product"></label>
+          <div id="savings-controls" hidden>
+            <label class="field"><span id="balance-label">Balance</span><input id="balance" type="number" min="0" max="1000000000" step="any" value="10000"></label>
+            <label class="field"><span>Period</span><select id="period"><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>12 months</option></select></label>
+          </div>
+          <label class="field sort-control"><span>Sort by</span><select id="sort"></select></label>
+        </div>
+        <div class="filter-panel" id="purchase-filters">
+          <fieldset class="checkbox-group" id="fee-control">
+            <legend>Monthly fee</legend>
+            <label><input type="checkbox" name="account-fee" value="free"> No monthly fee</label>
+            <label><input type="checkbox" name="account-fee" value="waivable"> Waivable</label>
+            <label><input type="checkbox" name="account-fee" value="paid"> Fixed fee</label>
+          </fieldset>
+          <fieldset class="checkbox-group" id="annual-fee-control" hidden>
+            <legend>Annual fee</legend>
+            <label><input type="checkbox" id="no-annual-fee"> No annual fee</label>
+          </fieldset>
+          <fieldset class="checkbox-group" id="type-control" hidden>
+            <legend>Card type</legend>
+            <label><input type="checkbox" name="card-type" value="credit"> Credit</label>
+            <label><input type="checkbox" name="card-type" value="charge"> Charge</label>
+            <label><input type="checkbox" name="card-type" value="debit"> Debit</label>
+          </fieldset>
+          <fieldset class="checkbox-group">
+            <legend>Card purchases</legend>
+            <label><input type="checkbox" id="no-market-fee"> <span id="market-fee-label">No fee in EUR (EU/EEA)</span></label>
+            <label><input type="checkbox" id="no-fx-fee"> No foreign-currency fee</label>
+          </fieldset>
+        </div>
+        <div id="table-scroll" class="table-scroll" tabindex="0" role="region" aria-label="Comparison table" hidden>
+          <table><thead id="columns"></thead><tbody id="rows"></tbody></table>
+        </div>
+        <p id="empty" class="empty" hidden></p>
+        <div class="table-footer"><span id="count" role="status">Loading offers…</span><span id="table-note"></span></div>
+      </div>
+    </section>
+    <footer class="footer"><span>Bank Flux</span><span>Rates and fees can change. Check provider terms before applying.</span></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-heading"><h2 id="dialog-title">Methodology</h2><form method="dialog"><button class="close" aria-label="Close">×</button></form></div>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>

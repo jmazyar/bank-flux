@@ -18,6 +18,20 @@ The updater runs daily by default. It reuses checks for up to six hours and refr
 
 Discovery uses official directories for Germany, Hong Kong, and the US, plus configured issuer pages across all twelve markets. Set `BRAVE_SEARCH_API_KEY` to enable additional web searches on update.
 
+## Export to GitHub Pages
+
+[Bank Flux on GitHub Pages](https://jmazyar.github.io/bank-flux/)
+
+After the local updater has checked the offers, generate the static site.
+
+```sh
+docker compose run --rm --build export
+```
+
+The export includes offers that are current at export time, along with their verification dates. Country selection, filters, sorting, and the savings calculator work on GitHub Pages. Use the local site to check for updates, then export again.
+
+The export puts `index.html` beside this README and writes the supporting files to `docs/`. Commit `index.html`, `.nojekyll`, and `docs/`. In **Settings → Pages → Deploy from a branch**, select your branch and `/ (root)`.
+
 ## Data and configuration
 
 Bank Flux keeps its runtime data in `app/ws/` inside this project. Git ignores the runtime files.

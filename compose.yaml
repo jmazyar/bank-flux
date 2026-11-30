@@ -39,6 +39,16 @@ services:
       ollama:
         condition: service_healthy
     restart: unless-stopped
+  export:
+    <<: *app
+    profiles: [export]
+    command: ["python", "export.py"]
+    network_mode: none
+    environment:
+      BANK_FLUX_FRESHNESS_HOURS: "${BANK_FLUX_FRESHNESS_HOURS:-48}"
+    volumes:
+      - ./app/ws:/app/ws
+      - .:/output
   ollama:
     image: ollama/ollama:0.6.8
     profiles: [ai]

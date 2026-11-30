@@ -1,0 +1,1611 @@
+{
+  "exported_at": "2026-11-30T18:58:24+00:00",
+  "markets": {
+    "CH": {
+      "name": "Switzerland",
+      "currency": "CHF",
+      "flag": "🇨🇭"
+    },
+    "AU": {
+      "name": "Australia",
+      "currency": "AUD",
+      "flag": "🇦🇺"
+    },
+    "NZ": {
+      "name": "New Zealand",
+      "currency": "NZD",
+      "flag": "🇳🇿"
+    },
+    "ES": {
+      "name": "Spain",
+      "currency": "EUR",
+      "flag": "🇪🇸"
+    },
+    "IE": {
+      "name": "Ireland",
+      "currency": "EUR",
+      "flag": "🇮🇪"
+    },
+    "DE": {
+      "name": "Germany",
+      "currency": "EUR",
+      "flag": "🇩🇪"
+    },
+    "UK": {
+      "name": "United Kingdom",
+      "currency": "GBP",
+      "flag": "🇬🇧"
+    },
+    "US": {
+      "name": "United States",
+      "currency": "USD",
+      "flag": "🇺🇸"
+    },
+    "FR": {
+      "name": "France",
+      "currency": "EUR",
+      "flag": "🇫🇷"
+    },
+    "CA": {
+      "name": "Canada",
+      "currency": "CAD",
+      "flag": "🇨🇦"
+    },
+    "SG": {
+      "name": "Singapore",
+      "currency": "SGD",
+      "flag": "🇸🇬"
+    },
+    "HK": {
+      "name": "Hong Kong",
+      "currency": "HKD",
+      "flag": "🇭🇰"
+    }
+  },
+  "offers": {
+    "CH": {
+      "checking": [
+        {
+          "bank": "neon",
+          "name": "neon free",
+          "note": "Hypothekarbank Lenzburg issues the debit card.",
+          "references": [
+            {
+              "label": "Cash withdrawal fees",
+              "url": "https://www.neon-free.ch/faq/wo-kann-ich-geld-abheben"
+            }
+          ],
+          "terms": {
+            "atm": "CHF 2.50 at Swiss ATMs; 1.5% abroad",
+            "debit_cost": "CHF 20 one-time card fee",
+            "fee": 0,
+            "fee_waiver": false,
+            "foreign_payment": "0.35%",
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.neon-free.ch/en/plans",
+          "bank_website": "https://www.neon-free.ch/en/",
+          "bank_logo": "./docs/logos/neon.png",
+          "verified_at": "2026-11-29T18:21:34+00:00"
+        },
+        {
+          "bank": "PostFinance",
+          "name": "Smart banking package",
+          "note": "The monthly package fee is waived with CHF 25,000 in invested assets, a PostFinance mortgage, or PostFinance life insurance.",
+          "terms": {
+            "atm": "Free at PostFinance; CHF 2 at other Swiss banks",
+            "fee": 5,
+            "fee_waiver": true,
+            "min_balance": 25000
+          },
+          "url": "https://www.postfinance.ch/en/private/paying-saving/banking-packages/banking-packages-for-adults.html",
+          "bank_website": "https://www.postfinance.ch/en/private.html",
+          "bank_logo": "./docs/logos/postfinance.png",
+          "verified_at": "2026-11-29T18:21:33+00:00"
+        }
+      ],
+      "cards": [
+        {
+          "bank": "Swisscard",
+          "name": "Cashback Cards",
+          "note": "The card pair includes an American Express card and a Visa or Mastercard.",
+          "terms": {
+            "annual_fee": 0,
+            "card_type": "Credit",
+            "rewards": "Up to 1% cashback"
+          },
+          "url": "https://www.cashback-cards.ch/en",
+          "bank_website": "https://www.swisscard.ch/en/",
+          "bank_logo": "./docs/logos/swisscard.png",
+          "verified_at": "2026-11-29T18:21:32+00:00"
+        }
+      ],
+      "savings": [
+        {
+          "bank": "PostFinance",
+          "name": "Savings account",
+          "terms": {
+            "access": true,
+            "ongoing": 0,
+            "promo_months": 0,
+            "rate": 0,
+            "withdrawals": "Up to CHF 100,000 per calendar year without notice. Three months’ notice above the limit. Ten free withdrawals per year, then CHF 8 each."
+          },
+          "url": "https://www.postfinance.ch/en/private/paying-saving/accounts/savings-account.html",
+          "bank_website": "https://www.postfinance.ch/en/private.html",
+          "bank_logo": "./docs/logos/postfinance.png",
+          "verified_at": "2026-11-29T18:21:32+00:00"
+        }
+      ]
+    },
+    "AU": {
+      "checking": [
+        {
+          "bank": "CommBank",
+          "name": "Everyday Smart Access",
+          "note": "The A$4 monthly fee can be waived with A$2,000 in eligible monthly deposits or under other eligibility rules.",
+          "terms": {
+            "atm": "Free withdrawals at CommBank ATMs",
+            "debit_cost": "Debit Mastercard included",
+            "fee": 4,
+            "fee_waiver": true,
+            "min_balance": 0,
+            "monthly_deposit": 2000
+          },
+          "url": "https://www.commbank.com.au/banking/everyday-account-smart-access.html",
+          "bank_website": "https://www.commbank.com.au/",
+          "bank_logo": null,
+          "verified_at": "2026-11-29T18:11:34+00:00"
+        }
+      ],
+      "cards": [
+        {
+          "bank": "Bankwest",
+          "name": "Zero Platinum Mastercard",
+          "note": "This is the Platinum card. The standard Zero Mastercard has different foreign transaction terms.",
+          "terms": {
+            "annual_fee": 0,
+            "apr": "18.99% p.a. ongoing purchase rate",
+            "card_type": "credit",
+            "cash": "3%, with a minimum of A$4",
+            "fx": 0,
+            "repayment": "Minimum or full statement balance",
+            "rewards": null
+          },
+          "url": "https://www.bankwest.com.au/credit-cards/no-annual-fee",
+          "bank_website": "https://www.bankwest.com.au/",
+          "bank_logo": "./docs/logos/bankwest.png",
+          "verified_at": "2026-11-29T18:11:35+00:00"
+        }
+      ],
+      "savings": [
+        {
+          "bank": "CommBank",
+          "name": "NetBank Saver (standard rate)",
+          "note": "The estimate uses the standard rate effective 13 November 2026 and excludes introductory rates.",
+          "terms": {
+            "access": true,
+            "ongoing": 2.5,
+            "promo_cap": null,
+            "promo_months": 0,
+            "protection": null,
+            "rate": 2.5,
+            "withdrawals": "Transfer available funds to a linked account"
+          },
+          "url": "https://www.commbank.com.au/news/savings-rate-announcement.html",
+          "bank_website": "https://www.commbank.com.au/",
+          "bank_logo": null,
+          "verified_at": "2026-11-29T18:13:31+00:00"
+        }
+      ]
+    },
+    "NZ": {
+      "checking": [
+        {
+          "bank": "ANZ New Zealand",
+          "name": "Go Account",
+          "terms": {
+            "atm": null,
+            "debit_cost": "Visa Debit available",
+            "fee": 0,
+            "fee_waiver": false,
+            "local_payment": "0%",
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.anz.co.nz/personal/accounts/everyday-banking/go-account/",
+          "bank_website": "https://www.anz.co.nz/",
+          "bank_logo": null,
+          "verified_at": "2026-11-29T18:14:19+00:00"
+        }
+      ],
+      "cards": [
+        {
+          "bank": "ANZ New Zealand",
+          "name": "Low Rate Visa",
+          "terms": {
+            "annual_fee": 0,
+            "apr": null,
+            "card_type": "credit",
+            "cash": null,
+            "fx": 0,
+            "repayment": null,
+            "rewards": null
+          },
+          "url": "https://www.anz.co.nz/personal/credit-cards/low-rate-visa/",
+          "bank_website": "https://www.anz.co.nz/",
+          "bank_logo": null,
+          "verified_at": "2026-11-29T18:15:02+00:00"
+        }
+      ],
+      "savings": [
+        {
+          "bank": "ANZ New Zealand",
+          "name": "Serious Saver (standard rate)",
+          "note": "The estimate uses the standard rate and excludes the premium earned by meeting savings conditions.",
+          "terms": {
+            "access": true,
+            "ongoing": 0.05,
+            "promo_cap": null,
+            "promo_months": 0,
+            "protection": null,
+            "rate": 0.05,
+            "withdrawals": "One free withdrawal per month; NZ$5 for months with two or more"
+          },
+          "url": "https://www.anz.co.nz/comms/changes-to-rates-fees-and-agreements/",
+          "bank_website": "https://www.anz.co.nz/",
+          "bank_logo": null,
+          "verified_at": "2026-11-29T18:13:32+00:00"
+        }
+      ]
+    },
+    "ES": {
+      "checking": [
+        {
+          "bank": "Openbank by Santander",
+          "name": "Cuenta Corriente Open",
+          "terms": {
+            "atm": "Free at eligible Santander and Euro Automatic Cash ATMs in Spain",
+            "debit_cost": "Open Debit free for the first account holder",
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.openbank.es/cuenta-online-sin-comisiones",
+          "bank_website": "https://www.openbank.es/",
+          "bank_logo": "./docs/logos/openbank-by-santander.png",
+          "verified_at": "2026-11-29T18:11:36+00:00"
+        }
+      ],
+      "cards": [
+        {
+          "bank": "Openbank by Santander",
+          "name": "Open Credit Visa",
+          "terms": {
+            "annual_fee": 0,
+            "apr": null,
+            "card_type": "credit",
+            "cash": "3.90%, minimum €3.90, at eligible euro-area ATMs",
+            "fx": null,
+            "repayment": "Full monthly payment or instalments",
+            "rewards": null
+          },
+          "url": "https://www.openbank.es/tarjeta-credito-visa-open-credit/",
+          "bank_website": "https://www.openbank.es/",
+          "bank_logo": "./docs/logos/openbank-by-santander.png",
+          "verified_at": "2026-11-29T18:11:35+00:00"
+        }
+      ],
+      "savings": [
+        {
+          "bank": "ING",
+          "name": "Cuenta NARANJA (standard rate)",
+          "note": "This is the standard rate. A separate rate can apply with a qualifying Cuenta NÓMINA.",
+          "terms": {
+            "access": true,
+            "ongoing": 0.3,
+            "promo_cap": null,
+            "promo_months": 0,
+            "protection": null,
+            "rate": 0.3,
+            "withdrawals": "Withdraw or transfer available funds"
+          },
+          "url": "https://www.ing.es/cuenta-naranja",
+          "bank_website": "https://www.ing.es/",
+          "bank_logo": "./docs/logos/ing.ico",
+          "verified_at": "2026-11-29T18:11:35+00:00"
+        }
+      ]
+    },
+    "IE": {
+      "checking": [
+        {
+          "bank": "Bank of Ireland",
+          "name": "Personal Current Account",
+          "note": "The €6 monthly maintenance fee includes standard euro card purchases.",
+          "terms": {
+            "atm": "Euro ATM withdrawals included",
+            "debit_cost": "Visa Debit available",
+            "eu_payment": "0% additional issuer fee",
+            "fee": 6,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://personalbanking.bankofireland.com/bank/current-accounts/personal-current-account/features-and-benefits/",
+          "bank_website": "https://personalbanking.bankofireland.com/",
+          "bank_logo": "./docs/logos/bank-of-ireland.png",
+          "verified_at": "2026-11-29T18:13:32+00:00"
+        }
+      ],
+      "cards": [
+        {
+          "bank": "Bank of Ireland",
+          "name": "Classic Credit Card",
+          "note": "The €30 annual amount is government stamp duty. The bank charges no separate annual fee.",
+          "terms": {
+            "annual_fee": 30,
+            "apr": "16.12% variable purchase rate; 22.1% representative APR",
+            "card_type": "credit",
+            "cash": null,
+            "eu_payment": "0%",
+            "fx": 2.25,
+            "repayment": null,
+            "rewards": null
+          },
+          "url": "https://personalbanking.bankofireland.com/borrow/credit-cards/classic-credit-card/features-benefits/",
+          "bank_website": "https://personalbanking.bankofireland.com/",
+          "bank_logo": "./docs/logos/bank-of-ireland.png",
+          "verified_at": "2026-11-29T18:13:31+00:00"
+        }
+      ],
+      "savings": [
+        {
+          "bank": "Bank of Ireland",
+          "name": "Instant Access Demand",
+          "references": [
+            {
+              "label": "Account features",
+              "url": "https://personalbanking.bankofireland.com/save-and-invest/savings/instant-access-and-notice-accounts/demand-deposit-account/features-and-benefits/"
+            }
+          ],
+          "terms": {
+            "access": true,
+            "ongoing": 0.1,
+            "promo_cap": null,
+            "promo_months": 0,
+            "protection": null,
+            "rate": 0.1,
+            "withdrawals": "Withdraw or transfer available funds"
+          },
+          "url": "https://personalbanking.bankofireland.com/save-and-invest/savings/interest-rates/",
+          "bank_website": "https://personalbanking.bankofireland.com/",
+          "bank_logo": "./docs/logos/bank-of-ireland.png",
+          "verified_at": "2026-11-29T18:11:36+00:00"
+        }
+      ]
+    },
+    "DE": {
+      "checking": [
+        {
+          "bank": "1822direkt",
+          "name": "GiroDirekt",
+          "note": "The fee is waived with a qualifying monthly credit of €700 or for customers under 30.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 4.9,
+            "fee_waiver": true,
+            "min_balance": 0,
+            "monthly_deposit": 700,
+            "foreign_payment": "1.75%, min. €1.50 (Sparkassen-Card)"
+          },
+          "url": "https://www.1822direkt.de/girokonto",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.1822direkt.de/fileadmin/Home/Dokumente/PDF/Entgeltinformation_GiroDirekt.pdf"
+            }
+          ],
+          "bank_website": "https://www.1822direkt.de/",
+          "bank_logo": "./docs/logos/1822direkt.png",
+          "verified_at": "2026-11-29T12:43:47+00:00"
+        },
+        {
+          "bank": "C24 Bank",
+          "name": "Smartkonto",
+          "note": "The Smartkonto has no monthly account fee.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://hilfe.c24.de/hc/de/articles/360015697440-Welche-Kontomodelle-werden-angeboten-und-wie-unterscheiden-sie-sich",
+          "bank_website": "https://www.c24.de/",
+          "bank_logo": "./docs/logos/c24-bank.png",
+          "verified_at": "2026-11-29T12:43:45+00:00"
+        },
+        {
+          "bank": "comdirect",
+          "name": "Girokonto Aktiv",
+          "note": "Qualifying incoming payments of €700 per month are one way to waive the fee. comdirect lists alternatives in the account conditions.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 4.9,
+            "fee_waiver": true,
+            "min_balance": 0,
+            "monthly_deposit": 700,
+            "eu_payment": "0% (Visa debit)",
+            "foreign_payment": "1.75% (Visa debit)"
+          },
+          "url": "https://finanzheldinnen.comdirect.de/cms/docs/cori12090.pdf",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.comdirect.de/faq/unterschied-visakarten"
+            }
+          ],
+          "bank_website": "https://www.comdirect.de/",
+          "bank_logo": "./docs/logos/comdirect.ico",
+          "verified_at": "2026-11-29T12:43:47+00:00"
+        },
+        {
+          "bank": "Commerzbank",
+          "name": "GiroKonto",
+          "note": "Eligible assets of €50,000 can waive the standard fee. This is an asset threshold across qualifying holdings.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 4.9,
+            "fee_waiver": true,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.commerzbank.de/privatkunden/girokonten/girokonto-eroeffnen/",
+          "bank_website": "https://www.commerzbank.de/",
+          "bank_logo": "./docs/logos/commerzbank.png",
+          "verified_at": "2026-11-29T12:43:49+00:00"
+        },
+        {
+          "bank": "Consorsbank",
+          "name": "Girokonto Essential",
+          "note": "The fee is waived with at least €700 in qualifying monthly credits or if the account holder is under 31.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 4,
+            "fee_waiver": true,
+            "min_balance": 0,
+            "monthly_deposit": 700
+          },
+          "url": "https://www.consorsbank.de/web/Girokonto",
+          "bank_website": "https://www.consorsbank.de/",
+          "bank_logo": "./docs/logos/consorsbank.png",
+          "verified_at": "2026-11-29T12:43:47+00:00"
+        },
+        {
+          "bank": "Deutsche Bank",
+          "name": "AktivKonto",
+          "note": "The comparison displays the regular AktivKonto charge.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 6.9,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.deutsche-bank.de/pk/konto-und-karte/konten-im-ueberblick/konten-im-vergleich.html",
+          "bank_website": "https://www.deutsche-bank.de/",
+          "bank_logo": "./docs/logos/deutsche-bank.png",
+          "verified_at": "2026-11-29T12:43:48+00:00"
+        },
+        {
+          "bank": "DKB",
+          "name": "Girokonto",
+          "note": "A qualifying monthly credit of €700 can waive the fee. DKB also lists other eligibility routes.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 4.5,
+            "fee_waiver": true,
+            "min_balance": 0,
+            "monthly_deposit": 700,
+            "eu_payment": "0%",
+            "foreign_payment": "0% with Aktivstatus, otherwise 2.20%"
+          },
+          "url": "https://www.dkb.de/privatkunden/girokonto/aktivstatus",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.dkb.de/privatkunden/karten/debitkarte"
+            }
+          ],
+          "bank_website": "https://www.dkb.de/",
+          "bank_logo": "./docs/logos/dkb.png",
+          "verified_at": "2026-11-29T12:43:46+00:00"
+        },
+        {
+          "bank": "ING",
+          "name": "Girokonto",
+          "note": "The standard monthly fee is waived with €1,000 in qualifying monthly credits. Account holders under 28 also qualify for free account maintenance.",
+          "terms": {
+            "atm": null,
+            "debit_cost": "Visa debit included",
+            "fee": 4.9,
+            "fee_waiver": true,
+            "min_balance": 0,
+            "monthly_deposit": 1000,
+            "eu_payment": "0% (Visa debit)",
+            "foreign_payment": "2.20% (Visa debit)"
+          },
+          "url": "https://www.ing.de/girokonto/konditionen/",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.ing.de/girokonto/konditionen/"
+            }
+          ],
+          "bank_website": "https://www.ing.de/",
+          "bank_logo": "./docs/logos/ing.ico",
+          "verified_at": "2026-11-29T12:43:53+00:00"
+        },
+        {
+          "bank": "N26",
+          "name": "Standard",
+          "terms": {
+            "atm": "Two free ATM withdrawals per month in Germany",
+            "debit_cost": "Virtual card included",
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0,
+            "eu_payment": "0%",
+            "foreign_payment": "0%"
+          },
+          "url": "https://n26.com/en-de/free-bank-account/",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://n26.com/en-de/foreign-transaction-fees"
+            }
+          ],
+          "bank_website": "https://n26.com/",
+          "bank_logo": "./docs/logos/n26.png",
+          "verified_at": "2026-11-29T17:52:18+00:00"
+        },
+        {
+          "bank": "norisbank",
+          "name": "Top-Girokonto",
+          "note": "The fee applies for a calendar month in which qualifying incoming payments total less than €500.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 3.9,
+            "fee_waiver": true,
+            "min_balance": 0,
+            "monthly_deposit": 500
+          },
+          "url": "https://www.norisbank.de/girokonto/produkte/kontofuehrungsgebuehren.html",
+          "bank_website": "https://www.norisbank.de/",
+          "bank_logo": "./docs/logos/norisbank.png",
+          "verified_at": "2026-11-29T12:43:47+00:00"
+        },
+        {
+          "bank": "Postbank",
+          "name": "Giro pur",
+          "note": "The fee is waived from €900 monthly incoming payments with digital account use.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 5.9,
+            "fee_waiver": true,
+            "min_balance": 0,
+            "monthly_deposit": 900
+          },
+          "url": "https://www.postbank.de/privatkunden/produkte/konten-karten/girokonten/giro-pur.html",
+          "bank_website": "https://www.postbank.de/",
+          "bank_logo": "./docs/logos/postbank.png",
+          "verified_at": "2026-11-29T12:43:47+00:00"
+        },
+        {
+          "bank": "Openbank by Santander",
+          "name": "BestGiro",
+          "note": "New BestGiro customers qualify for six issuer fee-free ATM withdrawals per month. Operators may charge separately.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.santander.de/privatkunden/konten-und-karten/konten/kostenloses-girokonto/",
+          "bank_website": "https://www.openbank.de/",
+          "bank_logo": "./docs/logos/openbank-by-santander.png",
+          "verified_at": "2026-11-29T12:43:47+00:00"
+        }
+      ],
+      "cards": [
+        {
+          "bank": "American Express",
+          "name": "PAYBACK American Express",
+          "references": [
+            {
+              "label": "Card tariff",
+              "url": "https://www.americanexpress.com/content/dam/amex/de/benefits/bedingungen/Payback_Card_Informationen.pdf"
+            }
+          ],
+          "terms": {
+            "annual_fee": 0,
+            "apr": "Not applicable to monthly full repayment",
+            "card_type": "charge",
+            "cash": "4% of withdrawal amount",
+            "eu_payment": null,
+            "fx": 2,
+            "repayment": "Statement balance collected in full",
+            "rewards": "PAYBACK points on eligible purchases"
+          },
+          "url": "https://www.americanexpress.com/de-de/amexcited/cards/payback-american-express-karte",
+          "bank_website": "https://www.americanexpress.com/de-de/",
+          "bank_logo": "./docs/logos/american-express.png",
+          "verified_at": "2026-11-29T16:47:34+00:00"
+        },
+        {
+          "bank": "Hanseatic Bank",
+          "name": "awa7 Visa",
+          "note": "Issued by Hanseatic Bank under the awa7 brand.",
+          "terms": {
+            "annual_fee": 0,
+            "apr": "21.96% effective p.a.",
+            "card_type": "credit",
+            "cash": null,
+            "eu_payment": "0%",
+            "fx": 0,
+            "repayment": null,
+            "rewards": null
+          },
+          "url": "https://awa7.de/seite/kreditkarte-ausland",
+          "bank_website": "https://www.hanseaticbank.de/",
+          "bank_logo": "./docs/logos/hanseatic-bank.png",
+          "verified_at": "2026-11-29T16:45:56+00:00"
+        },
+        {
+          "bank": "easybank",
+          "name": "Visa Credit Card",
+          "terms": {
+            "annual_fee": 0,
+            "apr": null,
+            "card_type": "credit",
+            "cash": "No issuer withdrawal fee; operator fees can apply",
+            "eu_payment": "0%",
+            "fx": 0,
+            "repayment": null,
+            "rewards": null
+          },
+          "url": "https://www.easybank.de/easybank-de/kreditkarten/easybank-kreditkarte",
+          "bank_website": "https://www.easybank.de/",
+          "bank_logo": "./docs/logos/easybank.png",
+          "verified_at": "2026-11-29T16:45:56+00:00"
+        },
+        {
+          "bank": "Hanseatic Bank",
+          "name": "GenialCard",
+          "terms": {
+            "annual_fee": 0,
+            "apr": "19.92% effective for instalments",
+            "card_type": "credit",
+            "cash": "€3.95 at German ATMs; no issuer fee abroad",
+            "fx": 0,
+            "repayment": "Full balance or instalments",
+            "rewards": null,
+            "eu_payment": "0%"
+          },
+          "url": "https://www.hanseaticbank.de/kreditkarte/genialcard",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.hanseaticbank.de/kreditkarte/genialcard"
+            }
+          ],
+          "bank_website": "https://www.hanseaticbank.de/",
+          "bank_logo": "./docs/logos/hanseatic-bank.png",
+          "verified_at": "2026-11-29T17:55:40+00:00"
+        },
+        {
+          "bank": "Bank Norwegian",
+          "name": "Visa Credit Card",
+          "note": "ATM operators can charge separately.",
+          "terms": {
+            "annual_fee": 0,
+            "apr": "24.4% effective p.a.",
+            "card_type": "credit",
+            "cash": "No Bank Norwegian withdrawal fee",
+            "eu_payment": "0%",
+            "fx": 0,
+            "repayment": "Full payment or instalments",
+            "rewards": null
+          },
+          "url": "https://www.banknorwegian.de/kreditkarte/",
+          "bank_website": "https://www.banknorwegian.de/",
+          "bank_logo": "./docs/logos/bank-norwegian.png",
+          "verified_at": "2026-11-29T16:45:56+00:00"
+        },
+        {
+          "bank": "TF Bank",
+          "name": "TF Mastercard Gold",
+          "note": "The bank does not charge its own purchase currency conversion fee. Card-network conversion still applies.",
+          "terms": {
+            "annual_fee": 0,
+            "apr": "25.09% effective p.a.",
+            "card_type": "credit",
+            "cash": "No issuer withdrawal fee; interest can apply",
+            "eu_payment": "0%",
+            "fx": 0,
+            "repayment": null,
+            "rewards": null
+          },
+          "url": "https://tfbank.de/service/tf-mastercard-gold/ist-die-tf-mastercard-gold-gebuhrenfrei",
+          "bank_website": "https://tfbank.de/",
+          "bank_logo": "./docs/logos/tf-bank.png",
+          "verified_at": "2026-11-29T16:45:56+00:00"
+        }
+      ],
+      "savings": [
+        {
+          "bank": "Consorsbank",
+          "name": "Tagesgeld (standard rate)",
+          "note": "The estimate uses the standard variable rate and excludes the fresh-money offer.",
+          "terms": {
+            "access": true,
+            "ongoing": 1,
+            "promo_cap": null,
+            "promo_months": 0,
+            "protection": null,
+            "rate": 1,
+            "withdrawals": "Transfer to the linked account"
+          },
+          "url": "https://www.consorsbank.de/web/Sparen-Anlegen/Sparen/Tagesgeld-Topzins",
+          "bank_website": "https://www.consorsbank.de/",
+          "bank_logo": "./docs/logos/consorsbank.png",
+          "verified_at": "2026-11-29T16:45:56+00:00"
+        },
+        {
+          "bank": "DKB",
+          "name": "Tagesgeld",
+          "note": "The estimate uses the standard variable rate.",
+          "terms": {
+            "access": true,
+            "ongoing": 1,
+            "promo_cap": null,
+            "promo_months": 0,
+            "protection": null,
+            "rate": 1,
+            "withdrawals": "Transfer to the linked account"
+          },
+          "url": "https://www.dkb.de/privatkunden/sparen/tagesgeld",
+          "bank_website": "https://www.dkb.de/",
+          "bank_logo": "./docs/logos/dkb.png",
+          "verified_at": "2026-11-29T16:45:56+00:00"
+        },
+        {
+          "bank": "ING",
+          "name": "Extra-Konto",
+          "note": "Standalone introductory rate for a first Extra-Konto if you have not held one in the past 12 months. The estimate assumes you qualify and excludes the separate bundled rate.",
+          "terms": {
+            "access": true,
+            "ongoing": 0.75,
+            "promo_cap": 250000,
+            "promo_months": 4,
+            "protection": "German statutory deposit protection",
+            "rate": 3.75,
+            "withdrawals": "Transfer out to the linked reference account"
+          },
+          "url": "https://www.ing.de/sparen-anlegen/sparen/tagesgeld/",
+          "bank_website": "https://www.ing.de/",
+          "bank_logo": "./docs/logos/ing.ico",
+          "verified_at": "2026-11-29T17:55:50+00:00"
+        }
+      ]
+    },
+    "UK": {
+      "checking": [
+        {
+          "note": "The monthly charge covers a packaged account with travel and mobile phone insurance and breakdown cover, subject to the policy terms.",
+          "terms": {
+            "fee": 18,
+            "monthly_deposit": 0,
+            "min_balance": 0,
+            "fee_waiver": false,
+            "debit_cost": "Visa debit included",
+            "atm": "No Nationwide fees abroad; operator fees may apply"
+          },
+          "bank": "Nationwide",
+          "name": "FlexPlus",
+          "url": "https://www.nationwide.co.uk/current-accounts/flexplus/",
+          "bank_website": "https://www.nationwide.co.uk/",
+          "bank_logo": "./docs/logos/nationwide.png",
+          "verified_at": "2026-11-29"
+        }
+      ],
+      "cards": [],
+      "savings": []
+    },
+    "US": {
+      "checking": [
+        {
+          "note": "Qualifying electronic deposits of at least US$500 per statement period or a balance of at least US$1,500 at the start of each day can waive the fee. Chase lists other qualifying balance or account options.",
+          "terms": {
+            "fee": 15,
+            "monthly_deposit": 500,
+            "min_balance": 1500,
+            "fee_waiver": true,
+            "debit_cost": "Debit card included",
+            "atm": "Access to Chase ATMs"
+          },
+          "bank": "Chase",
+          "name": "Total Checking",
+          "url": "https://www.chase.com/personal/checking/total-checking",
+          "bank_website": "https://www.chase.com/",
+          "bank_logo": "./docs/logos/chase.png",
+          "verified_at": "2026-11-29"
+        }
+      ],
+      "cards": [],
+      "savings": []
+    },
+    "FR": {
+      "checking": [
+        {
+          "terms": {
+            "fee": 0,
+            "monthly_deposit": 0,
+            "min_balance": 0,
+            "fee_waiver": false,
+            "debit_cost": "Welcome debit card available",
+            "atm": "Euro withdrawals free with physical Welcome card",
+            "eu_payment": "0% (Welcome debit)",
+            "foreign_payment": "0% (Welcome debit)"
+          },
+          "note": "This comparison uses the account with the current Welcome card. Other card versions may charge an inactivity fee.",
+          "bank": "BoursoBank",
+          "name": "Compte bancaire",
+          "url": "https://www.boursobank.com/banque/compte-bancaire",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome"
+            }
+          ],
+          "bank_website": "https://www.boursobank.com/",
+          "bank_logo": "./docs/logos/boursobank.png",
+          "verified_at": "2026-11-29"
+        },
+        {
+          "note": "The standard price is €5 a month outside promotions. Eligibility requires at least €1,500 in monthly net income before tax.",
+          "terms": {
+            "fee": 5,
+            "monthly_deposit": 0,
+            "min_balance": 0,
+            "fee_waiver": false,
+            "debit_cost": "Hello Prime card included",
+            "atm": null
+          },
+          "bank": "Hello bank!",
+          "name": "Hello Prime",
+          "url": "https://www.hellobank.fr/faq/l-ouverture-de-compte-est-elle-payante",
+          "bank_website": "https://www.hellobank.fr/",
+          "bank_logo": "./docs/logos/hello-bank.ico",
+          "verified_at": "2026-11-29"
+        }
+      ],
+      "cards": [
+        {
+          "terms": {
+            "card_type": "debit",
+            "annual_fee": 0,
+            "fx": 0,
+            "cash": "One free foreign-currency withdrawal per month, then 1.69%",
+            "apr": "Not applicable",
+            "repayment": "Debited from linked account",
+            "rewards": null,
+            "eu_payment": "0%"
+          },
+          "bank": "BoursoBank",
+          "name": "Visa Welcome",
+          "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.boursobank.com/banque/carte-bancaire-gratuite-welcome"
+            }
+          ],
+          "bank_website": "https://www.boursobank.com/",
+          "bank_logo": "./docs/logos/boursobank.png",
+          "verified_at": "2026-11-29"
+        }
+      ],
+      "savings": [
+        {
+          "terms": {
+            "rate": 1.5,
+            "ongoing": 1.5,
+            "promo_months": 0,
+            "promo_cap": null,
+            "access": true,
+            "withdrawals": "Withdraw anytime while keeping at least €10",
+            "protection": null
+          },
+          "note": "Gross variable rate. A BoursoBank current account is required. The estimate excludes the paid Metal-plan bonus.",
+          "bank": "BoursoBank",
+          "name": "Livret Bourso+",
+          "url": "https://www.boursobank.com/epargne/livret-bourso-plus",
+          "bank_website": "https://www.boursobank.com/",
+          "bank_logo": "./docs/logos/boursobank.png",
+          "verified_at": "2026-11-29"
+        }
+      ]
+    },
+    "CA": {
+      "checking": [
+        {
+          "terms": {
+            "fee": 0,
+            "monthly_deposit": 0,
+            "min_balance": 0,
+            "fee_waiver": false,
+            "debit_cost": "Visa Debit client card included",
+            "atm": "Free at Scotiabank and participating Global ATM Alliance machines",
+            "local_payment": "0%"
+          },
+          "bank": "Tangerine",
+          "name": "No-Fee Daily Chequing Account",
+          "url": "https://www.tangerine.ca/en/personal/spend/chequing-account",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.tangerine.ca/en/personal/spend/chequing-account"
+            }
+          ],
+          "bank_website": "https://www.tangerine.ca/",
+          "bank_logo": "./docs/logos/tangerine.png",
+          "verified_at": "2026-11-29"
+        },
+        {
+          "note": "Maintain a daily balance of C$4,000 throughout the month to qualify for the monthly fee waiver.",
+          "terms": {
+            "fee": 17.95,
+            "monthly_deposit": 0,
+            "min_balance": 4000,
+            "fee_waiver": true,
+            "debit_cost": "TD Access Card with Visa Debit",
+            "atm": "No TD ATM fee in Canada; operator fees may apply"
+          },
+          "bank": "TD Canada Trust",
+          "name": "Unlimited Chequing Account",
+          "url": "https://www.td.com/ca/en/personal-banking/products/bank-accounts/chequing-accounts/unlimited-chequing-account",
+          "bank_website": "https://www.td.com/ca/en/personal-banking/",
+          "bank_logo": "./docs/logos/td-canada-trust.ico",
+          "verified_at": "2026-11-29"
+        }
+      ],
+      "cards": [
+        {
+          "terms": {
+            "card_type": "credit",
+            "annual_fee": 0,
+            "fx": 2.5,
+            "cash": "C$3.50 in Canada or C$5 abroad",
+            "apr": "20.95% on purchases",
+            "repayment": null,
+            "rewards": "2% in eligible selected categories and 0.5% elsewhere",
+            "eu_payment": "2.50%"
+          },
+          "bank": "Tangerine",
+          "name": "Money-Back Credit Card",
+          "url": "https://www.tangerine.ca/en/personal/spend/credit-cards/money-back-credit-card",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.tangerine.ca/en/personal/spend/credit-cards/money-back-credit-card"
+            }
+          ],
+          "bank_website": "https://www.tangerine.ca/",
+          "bank_logo": "./docs/logos/tangerine.png",
+          "verified_at": "2026-11-29"
+        }
+      ],
+      "savings": [
+        {
+          "terms": {
+            "rate": 1.0,
+            "ongoing": 1.0,
+            "promo_months": 0,
+            "promo_cap": null,
+            "access": true,
+            "withdrawals": "Transfer funds out from the Personal Account",
+            "protection": "Eligible deposits covered by CDIC insurance"
+          },
+          "note": "The estimate uses the variable base rate and excludes the bonus for qualifying direct deposits.",
+          "bank": "EQ Bank",
+          "name": "Personal Account",
+          "url": "https://www.eqbank.ca/personal-banking/everyday-banking",
+          "bank_website": "https://www.eqbank.ca/",
+          "bank_logo": "./docs/logos/eq-bank.png",
+          "verified_at": "2026-11-29"
+        }
+      ]
+    },
+    "SG": {
+      "checking": [
+        {
+          "bank": "DBS",
+          "name": "My Account (eStatements)",
+          "note": "DBS lists a S$2 monthly paper statement fee for customers outside its exemptions. This row is for electronic statements.",
+          "terms": {
+            "atm": null,
+            "debit_cost": "Can link a DBS Visa Debit Card",
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.dbs.com.sg/personal/accounts/my-account",
+          "bank_website": "https://www.dbs.com.sg/personal/",
+          "bank_logo": "./docs/logos/dbs.ico",
+          "verified_at": "2026-11-29T16:30:44+00:00"
+        },
+        {
+          "bank": "OCBC",
+          "name": "360 Account",
+          "note": "The fall-below fee is waived for the first year. After that, a S$3,000 average daily balance waives it. The opening deposit is S$1,000.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 2,
+            "fee_waiver": true,
+            "min_balance": 3000,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.ocbc.com/personal-banking/deposits/360-savings-account",
+          "bank_website": "https://www.ocbc.com/personal-banking/",
+          "bank_logo": "./docs/logos/ocbc.ico",
+          "verified_at": "2026-11-29T16:31:44+00:00"
+        },
+        {
+          "bank": "Standard Chartered",
+          "name": "JumpStart",
+          "note": "A savings account with a debit card for everyday spending. Applicants must be aged 18 to 26.",
+          "terms": {
+            "atm": null,
+            "debit_cost": "Cashback Mastercard debit card has no annual fee",
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.sc.com/sg/save/savings-accounts/jumpstart/",
+          "bank_website": "https://www.sc.com/sg/",
+          "bank_logo": "./docs/logos/standard-chartered.png",
+          "verified_at": "2026-11-29T16:30:44+00:00"
+        },
+        {
+          "bank": "Trust Bank",
+          "name": "Savings Account by Trust",
+          "note": "This savings account supports everyday debit payments and ATM withdrawals.",
+          "terms": {
+            "atm": "Free at Trust and Standard Chartered ATMs",
+            "debit_cost": "No annual fee",
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0,
+            "eu_payment": "0%",
+            "foreign_payment": "0%"
+          },
+          "url": "https://trustbank.sg/legal/key-facts-sheet-and-product-terms-savings-account/",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://trustbank.sg/legal/key-facts-sheet-and-product-terms-savings-account/"
+            }
+          ],
+          "bank_website": "https://trustbank.sg/",
+          "bank_logo": "./docs/logos/trust-bank.png",
+          "verified_at": "2026-11-29T16:31:39+00:00"
+        },
+        {
+          "bank": "UOB",
+          "name": "One Account",
+          "note": "The fee applies below a monthly average daily balance of S$1,000.",
+          "references": [
+            {
+              "label": "UOB One account features",
+              "url": "https://www.uob.com.sg/personal/save/everyday-accounts/one-account.page"
+            }
+          ],
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 5,
+            "fee_waiver": true,
+            "min_balance": 1000,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.uob.com.sg/web-resources/personal/pdf/personal/save/chequeing/one-account/fees-and-charges.pdf",
+          "bank_website": "https://www.uob.com.sg/personal/",
+          "bank_logo": "./docs/logos/uob.ico",
+          "verified_at": "2026-11-29T16:30:52+00:00"
+        }
+      ],
+      "cards": [
+        {
+          "bank": "DBS",
+          "name": "Live Fresh Credit Card",
+          "note": "The principal card fee is waived for the first year.",
+          "terms": {
+            "annual_fee": 196.2,
+            "apr": "27.8% p.a., compounded",
+            "card_type": "credit",
+            "cash": null,
+            "fx": null,
+            "repayment": null,
+            "rewards": null
+          },
+          "url": "https://www.dbs.com.sg/personal/cards/credit-cards/live-fresh-dbs-visa-paywave-platinum-card",
+          "bank_website": "https://www.dbs.com.sg/personal/",
+          "bank_logo": "./docs/logos/dbs.ico",
+          "verified_at": "2026-11-29T16:30:44+00:00"
+        },
+        {
+          "terms": {
+            "card_type": "credit",
+            "annual_fee": 0,
+            "fx": 0,
+            "cash": "2% for eligible overseas ATM withdrawals",
+            "apr": "27.99% nominal p.a.",
+            "repayment": "Minimum payment or full statement balance",
+            "rewards": null
+          },
+          "note": "Transactions in SGD processed overseas carry a separate 1% fee.",
+          "bank": "MariBank",
+          "name": "Mari Credit Card",
+          "url": "https://www.maribank.sg/fees-rates/mari-credit-card",
+          "bank_website": "https://www.maribank.sg/",
+          "bank_logo": "./docs/logos/maribank.png",
+          "verified_at": "2026-11-29"
+        },
+        {
+          "bank": "Standard Chartered",
+          "name": "Simply Cash Credit Card",
+          "note": "The principal card fee is waived for the first year.",
+          "terms": {
+            "annual_fee": 196.2,
+            "apr": null,
+            "card_type": "credit",
+            "cash": null,
+            "fx": 3.5,
+            "repayment": null,
+            "rewards": "1.5% cashback on eligible purchases",
+            "eu_payment": "3.50%"
+          },
+          "url": "https://www.sc.com/sg/credit-cards/simply-cash-credit-card/",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.sc.com/sg/pricing-guide/"
+            }
+          ],
+          "bank_website": "https://www.sc.com/sg/",
+          "bank_logo": "./docs/logos/standard-chartered.png",
+          "verified_at": "2026-11-29T16:30:44+00:00"
+        },
+        {
+          "terms": {
+            "card_type": "credit",
+            "annual_fee": 0,
+            "fx": 0,
+            "cash": "8% for cash advances over S$5",
+            "apr": "18.9–29.9% personalised EIR",
+            "repayment": "Minimum payment or full statement balance",
+            "rewards": "Cashback, miles or stockback depending on mode",
+            "eu_payment": "0%"
+          },
+          "bank": "Trust Bank",
+          "name": "Trust Freedom Credit Card",
+          "url": "https://trustbank.sg/legal/trust-freedom-credit-card-key-facts-sheet/",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://trustbank.sg/legal/trust-freedom-credit-card-key-facts-sheet/"
+            }
+          ],
+          "bank_website": "https://trustbank.sg/",
+          "bank_logo": "./docs/logos/trust-bank.png",
+          "verified_at": "2026-11-29"
+        }
+      ],
+      "savings": [
+        {
+          "bank": "GXS Bank",
+          "name": "Savings Account (Main Account)",
+          "note": "The estimate uses the Main Account rate. Saving Pockets and time-bound Boost Pockets have separate rates.",
+          "references": [
+            {
+              "label": "Savings account terms",
+              "url": "https://www.gxs.com.sg/savings-account"
+            }
+          ],
+          "terms": {
+            "access": true,
+            "ongoing": 0.88,
+            "promo_cap": null,
+            "promo_months": 0,
+            "protection": "Eligible SGD deposits up to S$100,000 per depositor per scheme member (SDIC)",
+            "rate": 0.88,
+            "withdrawals": "Withdraw or transfer available funds"
+          },
+          "url": "https://help.gxs.com.sg/GXS_Savings_Account/Interest_and_Fees/How_is_daily_interest_calculated%3F",
+          "bank_website": "https://www.gxs.com.sg/",
+          "bank_logo": "./docs/logos/gxs-bank.png",
+          "verified_at": "2026-11-29T16:30:43+00:00"
+        },
+        {
+          "terms": {
+            "rate": 0.88,
+            "ongoing": 0.88,
+            "promo_months": 0,
+            "promo_cap": null,
+            "withdrawals": "Available balance can be transferred out",
+            "protection": "Eligible SGD deposits up to S$100,000 per depositor per scheme member (SDIC)",
+            "access": true
+          },
+          "note": "The estimate uses the base rate. Welcome, subscription and salary bonuses have separate terms.",
+          "references": [
+            {
+              "label": "Account features and deposit insurance",
+              "url": "https://www.maribank.sg/product/mari-savings-account"
+            }
+          ],
+          "bank": "MariBank",
+          "name": "Mari Savings Account",
+          "url": "https://www.maribank.sg/fees-rates/mari-savings-account",
+          "bank_website": "https://www.maribank.sg/",
+          "bank_logo": "./docs/logos/maribank.png",
+          "verified_at": "2026-11-29"
+        },
+        {
+          "terms": {
+            "rate": 0.05,
+            "ongoing": 0.05,
+            "promo_months": 0,
+            "promo_cap": null,
+            "withdrawals": "Withdraw or transfer from the main balance",
+            "protection": "Eligible SGD deposits up to S$100,000 per depositor per scheme member (SDIC)",
+            "access": true
+          },
+          "note": "The estimate uses the base rate. Bonuses depend on the plan and qualifying activity.",
+          "references": [
+            {
+              "label": "Savings account terms",
+              "url": "https://trustbank.sg/legal/key-facts-sheet-and-product-terms-savings-account/"
+            }
+          ],
+          "bank": "Trust Bank",
+          "name": "Savings Account by Trust",
+          "url": "https://trustbank.sg/savings-account/",
+          "bank_website": "https://trustbank.sg/",
+          "bank_logo": "./docs/logos/trust-bank.png",
+          "verified_at": "2026-11-29"
+        }
+      ]
+    },
+    "HK": {
+      "checking": [
+        {
+          "bank": "Hang Seng Bank",
+          "name": "Integrated Account",
+          "note": "This is the ordinary Integrated Account. Other account tiers have separate terms.",
+          "terms": {
+            "atm": null,
+            "debit_cost": null,
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.hangseng.com/en-hk/personal/banking-services/integrated-account/",
+          "bank_website": "https://www.hangseng.com/",
+          "bank_logo": "./docs/logos/hang-seng-bank.ico",
+          "verified_at": "2026-11-29T16:30:45+00:00"
+        },
+        {
+          "terms": {
+            "fee": 0,
+            "monthly_deposit": 0,
+            "min_balance": 0,
+            "fee_waiver": false,
+            "debit_cost": "No annual fee on HSBC Mastercard Debit Card",
+            "atm": null
+          },
+          "note": "The fee-free terms shown apply when opening the account with a Hong Kong Identity Card. Separate terms apply to new non-HKID applicants.",
+          "references": [
+            {
+              "label": "Debit card summary",
+              "url": "https://forms.hsbc.com.hk/content/dam/hsbc/hk/docs/one/hsbc-one-summary-of-key-terms.pdf"
+            }
+          ],
+          "bank": "HSBC",
+          "name": "HSBC One (HKID holders)",
+          "url": "https://www.hsbc.com.hk/accounts/products/one/",
+          "bank_website": "https://www.hsbc.com.hk/",
+          "bank_logo": "./docs/logos/hsbc.png",
+          "verified_at": "2026-11-29"
+        },
+        {
+          "note": "For accounts opened without an HKID from 1 January 2026, an average total relationship balance of HK$10,000 maintained for three consecutive months waives the below-balance fee.",
+          "terms": {
+            "fee": 100,
+            "monthly_deposit": 0,
+            "min_balance": 10000,
+            "fee_waiver": true,
+            "debit_cost": null,
+            "atm": null
+          },
+          "bank": "HSBC",
+          "name": "HSBC One (new non-HKID applicants)",
+          "url": "https://www.hsbc.com.hk/accounts/products/one/",
+          "bank_website": "https://www.hsbc.com.hk/",
+          "bank_logo": "./docs/logos/hsbc.png",
+          "verified_at": "2026-11-29"
+        },
+        {
+          "bank": "Mox Bank",
+          "name": "Mox Account (HKD)",
+          "references": [
+            {
+              "label": "Everyday account features",
+              "url": "https://mox.com/faqs/faq-account/"
+            }
+          ],
+          "terms": {
+            "atm": "JETCO and Mastercard ATMs support HKD cash withdrawals",
+            "debit_cost": "Mox Card available",
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://mox.com/static/251215_Accounts_and_Cards_Schedule.pdf",
+          "bank_website": "https://mox.com/",
+          "bank_logo": "./docs/logos/mox-bank.png",
+          "verified_at": "2026-11-29T16:30:47+00:00"
+        },
+        {
+          "bank": "WeLab Bank",
+          "name": "Core Account",
+          "terms": {
+            "atm": null,
+            "debit_cost": "Virtual debit card included",
+            "fee": 0,
+            "fee_waiver": false,
+            "min_balance": 0,
+            "monthly_deposit": 0
+          },
+          "url": "https://www.welab.bank/en/feature/onboarding/",
+          "bank_website": "https://www.welab.bank/",
+          "bank_logo": "./docs/logos/welab-bank.png",
+          "verified_at": "2026-11-29T16:30:46+00:00"
+        },
+        {
+          "terms": {
+            "fee": 0,
+            "monthly_deposit": 0,
+            "min_balance": 0,
+            "fee_waiver": false,
+            "debit_cost": "No annual fee",
+            "atm": "Free at eligible local ATMs within shared monthly limit"
+          },
+          "references": [
+            {
+              "label": "Linked Visa debit card",
+              "url": "https://bank.za.group/en/faqs/Individuals/ZA_Card/About_ZA_Card/66ceccd7f8d2035ba7c92c8c"
+            },
+            {
+              "label": "ATM charges and limits",
+              "url": "https://bank.za.group/en/faqs/Individuals/ZA_Card/ATM/6650360fb359be4a195230b1"
+            }
+          ],
+          "bank": "ZA Bank",
+          "name": "HKD Current Account",
+          "url": "https://bank.za.group/en/notice-detail/6cf26b26-ee2c-4b2e-b943-2797c71cbd1b",
+          "bank_website": "https://bank.za.group/",
+          "bank_logo": "./docs/logos/za-bank.png",
+          "verified_at": "2026-11-29"
+        }
+      ],
+      "cards": [
+        {
+          "terms": {
+            "card_type": "credit",
+            "annual_fee": 0,
+            "fx": 1.95,
+            "cash": "1%, minimum HK$150",
+            "apr": "35.42% at account opening",
+            "repayment": "Minimum payment or full statement balance",
+            "rewards": "Up to 4% online and up to 8% at designated merchants",
+            "eu_payment": "1.95%"
+          },
+          "note": "The annual fee is waived without a spending requirement. Minimum annual income is HK$120,000.",
+          "references": [
+            {
+              "label": "Card benefits and eligibility",
+              "url": "https://www.hsbc.com.hk/credit-cards/products/red/"
+            },
+            {
+              "label": "Card payment fees",
+              "url": "https://dco-ccntb.hsbc.com.hk/pws-etb/red-credit-card.html"
+            }
+          ],
+          "bank": "HSBC",
+          "name": "HSBC Red Credit Card",
+          "url": "https://dco-ccntb.hsbc.com.hk/pws-etb/red-credit-card.html",
+          "bank_website": "https://www.hsbc.com.hk/",
+          "bank_logo": "./docs/logos/hsbc.png",
+          "verified_at": "2026-11-29"
+        },
+        {
+          "bank": "Mox Bank",
+          "name": "Mox Credit Card",
+          "terms": {
+            "annual_fee": 0,
+            "apr": "35.99% purchase APR",
+            "card_type": "credit",
+            "cash": null,
+            "fx": 1.95,
+            "repayment": null,
+            "rewards": "Cashback or Asia Miles under the selected rewards scheme",
+            "eu_payment": "1.95%"
+          },
+          "url": "https://mox.com/features/mox-credit/",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://mox.com/static/250523_Mox_Credit_Key_Facts_Statement_EN.pdf"
+            }
+          ],
+          "bank_website": "https://mox.com/",
+          "bank_logo": "./docs/logos/mox-bank.png",
+          "verified_at": "2026-11-29T16:30:47+00:00"
+        },
+        {
+          "bank": "Standard Chartered",
+          "name": "Smart Credit Card",
+          "note": "The bank rebates its 1.95% fee on eligible foreign-currency retail transactions.",
+          "terms": {
+            "annual_fee": 0,
+            "apr": null,
+            "card_type": "credit",
+            "cash": "No cash advance fee; interest can still apply",
+            "fx": 0,
+            "repayment": null,
+            "rewards": "Up to 5% cashback at designated merchants, subject to qualifying spend",
+            "eu_payment": "0% after rebate on eligible purchases"
+          },
+          "url": "https://www.sc.com/hk/credit-cards/smart/",
+          "references": [
+            {
+              "label": "Card payment fees",
+              "url": "https://www.sc.com/hk/credit-cards/smart/"
+            }
+          ],
+          "bank_website": "https://www.sc.com/hk/",
+          "bank_logo": "./docs/logos/standard-chartered.png",
+          "verified_at": "2026-11-29T16:30:46+00:00"
+        },
+        {
+          "terms": {
+            "card_type": "debit",
+            "annual_fee": 0,
+            "fx": null,
+            "cash": "ATM fees depend on location, currency and monthly volume",
+            "apr": "Not applicable",
+            "repayment": "Debited from linked current account",
+            "rewards": null
+          },
+          "references": [
+            {
+              "label": "ATM charges and limits",
+              "url": "https://bank.za.group/en/faqs/Individuals/ZA_Card/ATM/6650360fb359be4a195230b1"
+            }
+          ],
+          "bank": "ZA Bank",
+          "name": "ZA Card",
+          "url": "https://bank.za.group/en/faqs/Individuals/ZA_Card/About_ZA_Card/66ceccd7f8d2035ba7c92c8c",
+          "bank_website": "https://bank.za.group/",
+          "bank_logo": "./docs/logos/za-bank.png",
+          "verified_at": "2026-11-29"
+        }
+      ],
+      "savings": [
+        {
+          "bank": "HSBC",
+          "name": "HKD Savings",
+          "note": "Balances below HK$5,000 earn 0%. The calculator excludes any relationship bonus.",
+          "terms": {
+            "access": true,
+            "min_interest_balance": 5000,
+            "ongoing": 0.001,
+            "promo_cap": null,
+            "promo_months": 0,
+            "protection": "Eligible deposits up to HK$800,000 per depositor per scheme member (DPS)",
+            "rate": 0.001,
+            "withdrawals": "Withdraw or transfer available funds"
+          },
+          "url": "https://www.hsbc.com.hk/investments/market-information/hk/deposit-rate/",
+          "bank_website": "https://www.hsbc.com.hk/",
+          "bank_logo": "./docs/logos/hsbc.png",
+          "verified_at": "2026-11-29T16:31:41+00:00"
+        },
+        {
+          "terms": {
+            "rate": 0.001,
+            "ongoing": 0.001,
+            "promo_months": 0,
+            "promo_cap": null,
+            "withdrawals": "Available HKD balance accessible by transfer or via supported ATMs",
+            "protection": "Eligible deposits up to HK$800,000 per depositor per scheme member (DPS)",
+            "access": true
+          },
+          "note": "The estimate uses the HKD base rate and excludes bonus missions and separate savings products.",
+          "references": [
+            {
+              "label": "Account and deposit protection terms",
+              "url": "https://mox.com/static/241217_Accounts_Cards_Schedule.pdf"
+            },
+            {
+              "label": "Hong Kong deposit protection",
+              "url": "https://www.hkma.gov.hk/eng/smart-consumers/frequently-asked-questions/"
+            }
+          ],
+          "bank": "Mox Bank",
+          "name": "Mox Account (HKD)",
+          "url": "https://mox.com/faqs/faq-account/",
+          "bank_website": "https://mox.com/",
+          "bank_logo": "./docs/logos/mox-bank.png",
+          "verified_at": "2026-11-29"
+        },
+        {
+          "terms": {
+            "rate": 0.01,
+            "ongoing": 0.01,
+            "promo_months": 0,
+            "promo_cap": null,
+            "withdrawals": "Deposit and withdraw at any time",
+            "protection": "Eligible deposits up to HK$800,000 per depositor per scheme member (DPS)",
+            "access": true
+          },
+          "note": "The estimate uses the HKD base rate and excludes rate-up coupons.",
+          "references": [
+            {
+              "label": "Hong Kong deposit protection",
+              "url": "https://www.hkma.gov.hk/eng/smart-consumers/frequently-asked-questions/"
+            }
+          ],
+          "bank": "ZA Bank",
+          "name": "ZA Savings (HKD)",
+          "url": "https://bank.za.group/en/deposit",
+          "bank_website": "https://bank.za.group/",
+          "bank_logo": "./docs/logos/za-bank.png",
+          "verified_at": "2026-11-29"
+        }
+      ]
+    }
+  }
+}

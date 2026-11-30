@@ -34,6 +34,8 @@ const categories = {
   },
 };
 const params = new URLSearchParams(location.search);
+const snapshotMode = document.documentElement.dataset.mode === "snapshot";
+let snapshot;
 let category = Object.hasOwn(categories, params.get("category")) ? params.get("category") : "checking";
 let markets;
 let offers = [];
@@ -325,9 +327,13 @@ async function update() {
   showLatestVerification();
   renderRows();
   try {
-    const data = await getJSON(`/api/offers?${query}`);
-    if (currentRequest !== requestVersion) return;
-    offers = data.offers;
+    if (snapshotMode) {
+      offers = snapshot.offers[market.value][category];
+    } else {
+      const data = await getJSON(`/api/offers?${query}`);
+      if (currentRequest !== requestVersion) return;
+      offers = data.offers;
+    }
   } catch (exception) {
     if (currentRequest !== requestVersion) return;
     error = exception.message;
@@ -369,7 +375,17 @@ async function refreshSources(enqueue) {
 }
 
 try {
-  markets = await getJSON("/api/markets");
+  if (snapshotMode) {
+    snapshot = await getJSON(new URL("./offers.json", import.meta.url));
+    markets = snapshot.markets;
+    const exported = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"})
+      .format(new Date(snapshot.exported_at));
+    byId("refresh-status").textContent = `Published snapshot generated ${exported}. Open an offer for its verification date.`;
+  } else {
+    markets = await getJSON("/api/markets");
+    byId("refresh").addEventListener("click", () => refreshSources(true));
+    refreshSources(false);
+  }
   const sortedMarkets = Object.entries(markets).sort(([, first], [, second]) =>
     first.name.localeCompare(second.name, "en"));
   market.replaceChildren(...sortedMarkets.map(([code, country]) => new Option(country.name, code)));
@@ -379,13 +395,11 @@ try {
     category = tab.dataset.category;
     update();
   }));
-  byId("refresh").addEventListener("click", () => refreshSources(true));
   for (const id of ["search", "sort", "balance", "period"]) {
     byId(id).addEventListener("input", renderRows);
   }
   byId("purchase-filters").addEventListener("change", renderRows);
   update();
-  refreshSources(false);
 } catch (exception) {
   error = exception.message;
   loading = false;

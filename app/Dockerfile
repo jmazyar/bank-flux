@@ -3,7 +3,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils &
     && useradd --system --uid 10001 app && install -d -o app /app/ws
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
-COPY catalog.py server.py monitor.py banks.py discovery.py websearch.py workspace.py verified_offers.json ./
+COPY catalog.py server.py export.py monitor.py banks.py discovery.py websearch.py workspace.py verified_offers.json ./
 COPY static/ static/
 COPY defaults/ defaults/
 USER app

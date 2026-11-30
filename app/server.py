@@ -42,6 +42,46 @@ def provider_metadata(offer, country):
     return {"bank_website": home, "bank_logo": logo_url if logo_url in ASSETS else None}
 
 
+def public_offers(database, country, category):
+    rows = database.execute(
+        """SELECT offers.id, offers.payload, offers.verified_at,
+                   payment_check.status AS payment_status, payment_check.checked_at AS payment_checked_at
+        FROM offers LEFT JOIN checks ON checks.source_id = offers.id
+        LEFT JOIN checks AS payment_check ON payment_check.source_id = 'payments:' || offers.id
+        WHERE offers.country = ? AND offers.category = ?
+        AND julianday(offers.verified_at) >= julianday('now') - ? / 24.0
+        AND (checks.status IS NULL OR checks.status IN ('verified', 'approved'))
+        ORDER BY offers.id""",
+        (country, category, FRESHNESS_HOURS),
+    ).fetchall()
+    offers = []
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=FRESHNESS_HOURS)
+    for row in rows:
+        offer = json.loads(row["payload"])
+        offer.pop("confirmation", None)
+        researched = offer.pop("column_conditions", None)
+        if researched and datetime.fromisoformat(researched["checked_at"]) >= cutoff:
+            for field, value in researched["terms"].items():
+                if offer["terms"].get(field) is None:
+                    offer["terms"][field] = value
+                    offer.setdefault("evidence", {})[field] = researched["evidence"][field]
+                    offer.setdefault("evidence_urls", {})[field] = researched["urls"][field]
+        supplemental = payment_fees().get(row["id"])
+        if supplemental and row["payment_status"] in (None, "verified"):
+            date = row["payment_checked_at"] or supplemental["verified_at"]
+            checked = datetime.fromisoformat(date)
+            if checked.tzinfo is None:
+                checked = checked.replace(tzinfo=timezone.utc)
+            fields = {key: value for key, value in supplemental["terms"].items() if offer["terms"].get(key) is None}
+            if fields and checked >= cutoff:
+                offer["terms"].update(fields)
+                offer["references"] = [*offer.get("references", []),
+                                       {"label": "Card payment fees", "url": supplemental["url"]}]
+        if eligible(category, offer["terms"]):
+            offers.append(dict(offer, **provider_metadata(offer, country), verified_at=row["verified_at"]))
+    return offers
+
+
 class Handler(BaseHTTPRequestHandler):
     def respond(self, body, content_type, status=200):
         self.send_response(status)
@@ -129,43 +169,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "Invalid country or category"}, 400)
             return
         with closing(connect()) as database:
-            rows = database.execute(
-                """SELECT offers.id, offers.payload, offers.verified_at,
-                           payment_check.status AS payment_status, payment_check.checked_at AS payment_checked_at
-                FROM offers LEFT JOIN checks ON checks.source_id = offers.id
-                LEFT JOIN checks AS payment_check ON payment_check.source_id = 'payments:' || offers.id
-                WHERE offers.country = ? AND offers.category = ?
-                AND julianday(offers.verified_at) >= julianday('now') - ? / 24.0
-                AND (checks.status IS NULL OR checks.status IN ('verified', 'approved'))
-                ORDER BY offers.id""",
-                (country, category, FRESHNESS_HOURS),
-            ).fetchall()
-        offers = []
-        cutoff = datetime.now(timezone.utc) - timedelta(hours=FRESHNESS_HOURS)
-        for row in rows:
-            offer = json.loads(row["payload"])
-            offer.pop("confirmation", None)
-            researched = offer.pop("column_conditions", None)
-            if researched and datetime.fromisoformat(researched["checked_at"]) >= cutoff:
-                for field, value in researched["terms"].items():
-                    if offer["terms"].get(field) is None:
-                        offer["terms"][field] = value
-                        offer.setdefault("evidence", {})[field] = researched["evidence"][field]
-                        offer.setdefault("evidence_urls", {})[field] = researched["urls"][field]
-            supplemental = payment_fees().get(row["id"])
-            if supplemental and row["payment_status"] in (None, "verified"):
-                date = row["payment_checked_at"] or supplemental["verified_at"]
-                checked = datetime.fromisoformat(date)
-                if checked.tzinfo is None:
-                    checked = checked.replace(tzinfo=timezone.utc)
-                fields = {key: value for key, value in supplemental["terms"].items() if offer["terms"].get(key) is None}
-                if fields and checked >= cutoff:
-                    offer["terms"].update(fields)
-                    offer["references"] = [*offer.get("references", []),
-                                           {"label": "Card payment fees", "url": supplemental["url"]}]
-            if eligible(category, offer["terms"]):
-                offers.append(dict(offer, **provider_metadata(offer, country), verified_at=row["verified_at"]))
-        self.send_json({"offers": offers})
+            self.send_json({"offers": public_offers(database, country, category)})
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 !Dockerfile
 !catalog.py
 !server.py
+!export.py
 !monitor.py
 !banks.py
 !discovery.py

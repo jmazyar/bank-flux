@@ -7,7 +7,7 @@ from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 from discovery import ProductLinks, canonical, issuer_hubs, read_snapshot
-from workspace import country_workspace, write_json
+from workspace import country_workspace, load_config, write_json
 
 SEARCH_ENDPOINT = "https://api.search.brave.com/res/v1/web/search"
 MARKET_QUERIES = {
@@ -70,18 +70,108 @@ def web_search(query, country):
         return []
 
 
-def searched_products(configured):
-    if not search_enabled():
+def comparison_pages(country, query, *, limit):
+    domains = REVIEW_SITES.get(country, ())
+    if not domains:
+        return
+    scope = " OR ".join(f"site:{domain}" for domain in domains)
+    review_hosts = {host for domain in domains for host in (domain, f"www.{domain}")}
+    configured = load_config("comparison-indexes.json").get(country, [])
+    searched = web_search(f"{query} ({scope})", country)
+    checked = 0
+    for url in dict.fromkeys(configured + searched):
+        address = urlsplit(url)
+        if (address.scheme != "https" or address.username or address.password
+                or address.netloc not in review_hosts):
+            continue
+        if url not in configured:
+            if checked == limit:
+                break
+            checked += 1
+        yield url
+
+
+class ComparisonTable(ProductLinks):
+    def __init__(self):
+        super().__init__()
+        self.row = None
+        self.cell = None
+        self.rows = []
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        if tag == "tr":
+            self.row = []
+        elif tag in ("td", "th") and self.row is not None:
+            self.cell = []
+
+    def handle_data(self, data):
+        super().handle_data(data)
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        super().handle_endtag(tag)
+        if tag in ("td", "th") and self.cell is not None:
+            self.row.append(" ".join(" ".join(self.cell).split()))
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            if len(self.row) > 1:
+                self.rows.append(" | ".join(self.row)[:1200])
+            self.row = self.cell = None
+
+
+def comparison_rows(source):
+    country = source["country"]
+    urls = load_config("comparison-indexes.json").get(country, [])
+    name = " ".join(source["name"].casefold().split())
+    if not name or len(name) < 5:
         return []
+    rows = []
+    for url in urls:
+        key = hashlib.sha256(url.encode()).hexdigest()[:24]
+        path = country_workspace(country) / f"review-links-{key}.json"
+        cached = read_snapshot(path) or {}
+        if time.time() - cached.get("saved_at", 0) >= 86400:
+            continue
+        for row in cached.get("rows", []):
+            if name in row.casefold() and row not in rows:
+                rows.append(row)
+                if len(rows) == 3:
+                    return rows
+    return rows
+
+
+def comparison_links(country, query, download_review, *, limit):
+    for url in comparison_pages(country, query, limit=limit):
+        key = hashlib.sha256(url.encode()).hexdigest()[:24]
+        path = country_workspace(country) / f"review-links-{key}.json"
+        cached = read_snapshot(path) or {}
+        if "rows" not in cached or time.time() - cached.get("saved_at", 0) >= 86400:
+            parser = ComparisonTable()
+            try:
+                parser.feed(download_review(url))
+            except (OSError, ValueError):
+                continue
+            cached = {"saved_at": int(time.time()), "links": [
+                (urljoin(url, href), label) for href, label in parser.links
+            ], "rows": parser.rows[:300]}
+            write_json(path, cached)
+        yield from cached.get("links", ())
+
+
+def searched_products(configured, download_review):
     known = {(s["country"], s["category"], canonical(s["url"])) for s in configured}
     found = {}
+    all_hubs = issuer_hubs()
     for country, query in MARKET_QUERIES.items():
-        hubs = [hub for hub in issuer_hubs() if hub[0] == country]
+        hubs = [hub for hub in all_hubs if hub[0] == country]
         domains = sorted({urlsplit(hub[3]).hostname for hub in hubs})
         if not domains:
             continue
-        query += " (" + " OR ".join("site:" + domain for domain in domains) + ")"
-        for raw_url in web_search(query, country):
+        links = [url for url, _ in comparison_links(country, query, download_review, limit=1)]
+        issuer_query = query + " (" + " OR ".join("site:" + domain for domain in domains) + ")"
+        for raw_url in links + web_search(issuer_query, country):
             url = canonical(raw_url)
             address = urlsplit(url)
             for _, bank, category, index, pattern in hubs:
@@ -132,7 +222,6 @@ def condition_urls(source, missing, references, download, use_search):
     return list(accepted.values())[:2]
 
 
-
 def alternate_condition_urls(source, references, download_review):
     base = source["url"]
     issuer = urlsplit(base).netloc
@@ -151,36 +240,14 @@ def alternate_condition_urls(source, references, download_review):
     for item in references:
         if url := issuer_url(item["url"]):
             yield url
-    if not search_enabled():
-        return
-
     product = f'{source["bank"]} "{source["name"]}"'
     country = source["country"]
     for candidate in web_search(f'site:{issuer} {product} fees terms rates PDF', country)[:3]:
         if url := issuer_url(candidate):
             yield url
 
-    domains = REVIEW_SITES.get(country, ())
-    if not domains:
-        return
-    scope = " OR ".join(f"site:{domain}" for domain in domains)
-    review_hosts = {host for domain in domains for host in (domain, f"www.{domain}")}
-    reviews_checked = 0
-    for review in web_search(f'{product} ({scope})', country):
-        address = urlsplit(review)
-        if (address.scheme != "https" or address.username or address.password
-                or address.netloc not in review_hosts):
+    for href, label in comparison_links(country, product, download_review, limit=2):
+        if not (TARIFF_LINK.search(f"{href} {label}") or source["name"].casefold() in label.casefold()):
             continue
-        if reviews_checked == 2:
-            break
-        reviews_checked += 1
-        parser = ProductLinks()
-        try:
-            parser.feed(download_review(review))
-        except (OSError, ValueError):
-            continue
-        for href, label in parser.links:
-            if not (TARIFF_LINK.search(f"{href} {label}") or source["name"].casefold() in label.casefold()):
-                continue
-            if url := issuer_url(urljoin(review, href)):
-                yield url
+        if url := issuer_url(href):
+            yield url

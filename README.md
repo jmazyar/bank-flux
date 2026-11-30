@@ -16,9 +16,19 @@ Open [Bank Flux](http://localhost:8080). The updater uses local Ollama and downl
 
 Click **Check for updates** to scan all twelve markets. The updater refreshes stale discovery lists and checks product terms against provider documents. Offers with unconfirmed or expired terms are hidden. Individual fields without confirmed values stay blank.
 
-The updater runs daily by default. It reuses checks for up to six hours and refreshes discovery lists after seven days. Offers expire after 48 hours without verification.
+The updater runs daily by default. Routine checks reuse verified terms for unchanged documents and leave optional fields blank when there is no evidence. Set `BANK_FLUX_DEEP_RESEARCH=1` on the updater to look for missing optional fields during **Check for updates**. It reuses checks for up to six hours and refreshes discovery lists after seven days. Offers expire after 48 hours without verification.
 
-Discovery uses official directories for Germany, Hong Kong, and the US, plus configured issuer pages across all twelve markets. Set `BRAVE_SEARCH_API_KEY` to enable additional web searches on update. Pages returning HTTP 403 or 429 pause for at least 24 hours. With Brave Search enabled, the updater can use comparison sites to find alternate official documents. Published terms still require evidence from the provider.
+Discovery checks configured comparison pages and issuer pages in all twelve markets, plus official directories in Germany, Hong Kong, and the US. Comparison links are cached for 24 hours. No API key is required. Set `BRAVE_SEARCH_API_KEY` to add broader web search. Pages that return HTTP 403 or 429 pause for at least 24 hours. Comparison sites supply links and candidate terms from readable table rows. Matching credit card fees can be verified without AI when both sources state the fee explicitly. Published terms still require evidence from the provider. Each AI extraction gets 90 seconds by default. Set `BANK_FLUX_EXTRACT_TIMEOUT` to change that limit.
+
+### Use an NVIDIA GPU
+
+Once Docker can access your GPU, start Bank Flux with the NVIDIA override.
+
+```sh
+docker compose -f compose.yaml -f app/compose.nvidia.yaml --profile ai up -d --build
+```
+
+Check the **PROCESSOR** column in `docker compose exec ollama ollama ps` during a refresh. See the [Ollama Docker GPU guide](https://docs.ollama.com/docker) for host setup.
 
 ## Export to GitHub Pages
 

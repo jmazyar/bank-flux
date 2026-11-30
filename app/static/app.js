@@ -1,4 +1,32 @@
 const byId = id => document.getElementById(id);
+
+const themeSwitch = byId("theme");
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+let savedTheme;
+try {
+  savedTheme = localStorage.getItem("bank-flux-theme");
+} catch {
+  // The switch still works when browser storage is unavailable.
+}
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeSwitch.setAttribute("aria-pressed", theme === "dark");
+}
+const preferredTheme = () => systemTheme.matches ? "dark" : "light";
+applyTheme(savedTheme === "light" || savedTheme === "dark" ? savedTheme : preferredTheme());
+systemTheme.addEventListener("change", () => {
+  if (savedTheme !== "light" && savedTheme !== "dark") applyTheme(preferredTheme());
+});
+themeSwitch.addEventListener("click", () => {
+  savedTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(savedTheme);
+  try {
+    localStorage.setItem("bank-flux-theme", savedTheme);
+  } catch {
+    // Keep the new setting for this page.
+  }
+});
+
 const categories = {
   checking: {
     heading: "Current accounts",
@@ -367,7 +395,7 @@ async function refreshSources(enqueue) {
     else if (results.verified || results.reused) status.textContent = "Source check finished. Verified offers are up to date.";
     else status.textContent = "Source check finished. No new confirmations were available.";
     if (results.reused) status.textContent += ` Reused ${results.reused} recent checks.`;
-    if (results.web_search === false) status.textContent += " Issuer discovery ran. Web search needs an API key.";
+    if (results.web_search === false) status.textContent += " Discovery used configured comparison and issuer pages.";
     update();
   } catch {
     status.textContent = "Could not load the source check status.";

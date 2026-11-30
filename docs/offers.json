@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-11-30T18:58:24+00:00",
+  "exported_at": "2026-11-30T19:22:28+00:00",
   "markets": {
     "CH": {
       "name": "Switzerland",
@@ -578,7 +578,7 @@
           ],
           "bank_website": "https://n26.com/",
           "bank_logo": "./docs/logos/n26.png",
-          "verified_at": "2026-11-29T17:52:18+00:00"
+          "verified_at": "2026-11-30T19:05:26+00:00"
         },
         {
           "bank": "norisbank",
@@ -716,7 +716,7 @@
           ],
           "bank_website": "https://www.hanseaticbank.de/",
           "bank_logo": "./docs/logos/hanseatic-bank.png",
-          "verified_at": "2026-11-29T17:55:40+00:00"
+          "verified_at": "2026-11-30T19:05:31+00:00"
         },
         {
           "bank": "Bank Norwegian",
@@ -810,7 +810,7 @@
           "url": "https://www.ing.de/sparen-anlegen/sparen/tagesgeld/",
           "bank_website": "https://www.ing.de/",
           "bank_logo": "./docs/logos/ing.ico",
-          "verified_at": "2026-11-29T17:55:50+00:00"
+          "verified_at": "2026-11-30T19:05:42+00:00"
         }
       ]
     },

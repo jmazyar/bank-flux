@@ -1,0 +1,18 @@
+{
+  "AU": ["https://www.finder.com.au/credit-cards/best-credit-cards"],
+  "CA": ["https://www.ratehub.ca/chequing-accounts/best-chequing-accounts"],
+  "CH": ["https://www.moneyland.ch/en/savingsaccount/list", "https://www.moneyland.ch/en/credit-cards-comparison"],
+  "DE": [
+    "https://www.finanzfluss.de/vergleich/girokonto/",
+    "https://www.finanzfluss.de/vergleich/kreditkarte/",
+    "https://www.finanzfluss.de/vergleich/tagesgeld/"
+  ],
+  "ES": ["https://www.helpmycash.com/cuentas/comparador-de-cuentas/"],
+  "FR": ["https://www.moneyvox.fr/tarif-bancaire/banques-moins-cheres.php"],
+  "HK": ["https://www.moneysmart.hk/en/credit-cards"],
+  "IE": ["https://www.bonkers.ie/compare-credit-cards/"],
+  "NZ": ["https://www.moneyhub.co.nz/best-credit-cards.html"],
+  "SG": ["https://www.moneysmart.sg/credit-cards"],
+  "UK": ["https://www.moneysavingexpert.com/banking/compare-best-bank-accounts/"],
+  "US": ["https://www.nerdwallet.com/banking/best/high-yield-online-savings-accounts"]
+}

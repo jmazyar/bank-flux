@@ -19,7 +19,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from banks import download, seed_providers, sync_directories
 from discovery import discover_products, save_bank_snapshots
 from workspace import database_path, initialize_workspace, load_config
-from websearch import alternate_condition_urls, condition_urls, search_enabled, searched_products
+from websearch import alternate_condition_urls, comparison_rows, condition_urls, search_enabled, searched_products
 from catalog import COUNTRIES, FIELDS, REQUIRED, connect, payment_fees
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
@@ -145,7 +145,7 @@ def ollama(path, payload, timeout):
         return json.load(response)
 
 
-def extract(source, text, model, database=None):
+def extract(source, text, model, database=None, *, comparison=()):
     fields = FIELDS[source["category"]]
     quote = {"type": ["string", "null"]}
     schema = {
@@ -187,6 +187,10 @@ cash advance, merchant conversion, or bank transfer charges for card purchases.
 Prefer current standard terms and disregard expired promotions.
 Document:
 {text[:32000]}"""
+    if comparison:
+        prompt += ("\nComparison table leads (unverified). Use them to identify candidate terms, "
+                   "but quote supporting evidence only from the official document above.\n"
+                   + json.dumps(comparison, ensure_ascii=False))
     payload = {
         "model": model, "prompt": prompt, "format": schema, "stream": False,
         "options": {"temperature": 0, "num_ctx": 16384},
@@ -196,7 +200,8 @@ Document:
         cached = database.execute("SELECT payload FROM extractions WHERE cache_key = ?", (key,)).fetchone()
         if cached:
             return json.loads(cached["payload"])
-    result = json.loads(ollama("generate", payload, 300)["response"])
+    timeout = max(15, int(os.getenv("BANK_FLUX_EXTRACT_TIMEOUT", "90")))
+    result = json.loads(ollama("generate", payload, timeout)["response"])
     if database is not None and isinstance(result, dict) and all(
         isinstance(result.get(key), dict) and set(result[key]) == set(fields)
         for key in ("terms", "evidence")
@@ -409,6 +414,51 @@ def fetch_review_page(url):
         return body.decode(response.headers.get_content_charset() or "utf-8", errors="replace")
 
 
+CARD_ANNUAL_FEE = re.compile(
+    r"(?<![\w-])(?:annual fee|jahresgebühr|cotisation annuelle)\s*[:|]\s*"
+    r"(?:(?:[$€£]|(?:CHF|USD|CAD|AUD|NZD|HKD|SGD|EUR|GBP)\s*)"
+    r"(?P<prefix>\d+(?:[.,]\d{1,2})?)|"
+    r"(?P<suffix>\d+(?:[.,]\d{1,2})?)\s*(?:[$€£]|CHF|USD|CAD|AUD|NZD|HKD|SGD|EUR|GBP))"
+    r"(?=\s*(?:[|;]|\.(?!\d)|$))", re.IGNORECASE,
+)
+
+
+def comparison_card_offer(source, text, rows):
+    if source["category"] != "cards" or not rows:
+        return None
+
+    def indexed_fees(document):
+        return {float((match["prefix"] or match["suffix"]).replace(",", ".")): match.group()
+                for match in CARD_ANNUAL_FEE.finditer(document)}
+
+    review_fees = indexed_fees(" | ".join(rows))
+    provider_fees = indexed_fees(text)
+    if len(review_fees) != 1 or review_fees.keys() != provider_fees.keys():
+        return None
+    name = re.escape(normalize(source["name"]))
+    card = re.search(rf"(?<!\w){name}(?!\w)\s+(?:is (?:an? )?)?credit card\b", text, re.IGNORECASE)
+    if not card:
+        return None
+    nearby = text[card.end():].lstrip(" .:|")
+    match = CARD_ANNUAL_FEE.match(nearby)
+    if not match:
+        return None
+    fee, quote = next(iter(indexed_fees(match.group()).items()))
+    terms = dict.fromkeys(FIELDS["cards"])
+    evidence = dict.fromkeys(terms)
+    terms.update(card_type="credit", annual_fee=fee)
+    evidence.update(card_type=card.group(), annual_fee=quote)
+    return validate(source, {"terms": terms, "evidence": evidence}, text)
+
+
+def verify_document(source, text, model, database):
+    rows = comparison_rows(source)
+    offer = comparison_card_offer(source, text, rows)
+    if offer is not None:
+        return offer
+    return validate(source, extract(source, text, model, database, comparison=rows), text)
+
+
 def blocked_offer(database, source, model):
     if not model:
         return None
@@ -427,12 +477,14 @@ def blocked_offer(database, source, model):
             text = fetch_with_cooldown(database, url, lambda link: fetch_source(link, restricted_host=issuer))
             if normalize(source["name"]).casefold() not in text.casefold():
                 continue
-            offer = validate(source, extract(source, text, model, database), text)
+            offer = verify_document(source, text, model, database)
             offer["evidence_urls"] = {field: url for field, quote in offer["evidence"].items() if quote}
             offer["references"] = [{"label": "Official terms", "url": url}]
             return offer
         except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as error:
             print(f"{source['id']} alternate terms: {error}")
+            if isinstance(error, TimeoutError):
+                break
     return None
 
 
@@ -491,10 +543,10 @@ def check_source(database, source, model, research=False, force=False):
             if anchors and previous_offer:
                 raise ValueError("The provider text no longer matches the published terms")
             try:
-                offer = validate(source, extract(source, text, model, database), text)
+                offer = verify_document(source, text, model, database)
             except ValueError:
                 offer = research_terms(source, text, model, missing_columns(source, {}), complete=True,
-                                       use_search=research, database=database)
+                                       use_search=True, database=database)
                 if offer is None:
                     raise
                 digest = None
@@ -531,10 +583,11 @@ def scan(model, selected, research=False, force=False):
 def prepare_sources(database, search=False):
     configured = sources()
     sync_directories(database)
-    discovered = discover_products(configured, lambda url: fetch_with_cooldown(database, url, download))
-    if search:
-        discovered += searched_products(configured + discovered)
-    selected = configured + discovered
+    reviewed = searched_products(
+        configured, lambda url: fetch_with_cooldown(database, url, fetch_review_page)
+    ) if search else []
+    selected = configured + reviewed
+    selected += discover_products(selected, lambda url: fetch_with_cooldown(database, url, download))
     seed_providers(database, selected)
     save_bank_snapshots(database)
     return selected
@@ -557,8 +610,9 @@ def export_after_refresh():
 def refresh_all(database, model, requested_at):
     selected = prepare_sources(database, search=True)
     summary = {"web_search": search_enabled(), "total": len(selected), "processed": 0, "verified": 0, "reused": 0, "unconfirmed": 0}
+    deep_research = os.getenv("BANK_FLUX_DEEP_RESEARCH", "0") == "1"
     for source in selected:
-        [status] = scan(model, [source], research=True)
+        [status] = scan(model, [source], research=deep_research)
         summary[status] += 1
         summary["processed"] += 1
         with database:
@@ -592,7 +646,7 @@ def watch(model, interval):
                 if not scheduled:
                     export_after_refresh()
             elif time.monotonic() >= next_scan:
-                scheduled = prepare_sources(database)
+                scheduled = prepare_sources(database, search=True)
                 next_scan = time.monotonic() + interval
             else:
                 time.sleep(5)

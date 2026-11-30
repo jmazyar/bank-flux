@@ -4,13 +4,34 @@
 
 Compare current accounts, credit cards, and savings accounts in Australia, Canada, France, Germany, Hong Kong, Ireland, New Zealand, Singapore, Spain, Switzerland, the UK, and the US. Filter by fees or card type, estimate savings interest, and open **View details** for provider links and terms.
 
+## Contents
+
+- [Run locally](#run-locally)
+- [Update offers](#update-offers)
+  - [Use an NVIDIA GPU](#use-an-nvidia-gpu)
+- [Export to GitHub Pages](#export-to-github-pages)
+- [Data and configuration](#data-and-configuration)
+
 ## Run locally
 
 ```sh
+# Start the web app, updater, and Ollama
 docker compose --profile ai up -d --build
+
+# Stop the stack
+docker compose --profile ai down
 ```
 
-Open [Bank Flux](http://localhost:8080). Deep refresh uses local Ollama and downloads its model the first time it is needed. To run the website alone, use `docker compose up -d --build web`.
+Open [Bank Flux](http://localhost:8080). Deep refresh uses local Ollama and downloads its model the first time it is needed. To run the website alone, use `docker compose up -d --build web`. Stopping the stack does not delete the data in `app/ws/`.
+
+To check container status or follow the service logs:
+
+```sh
+docker compose --profile ai ps
+docker compose --profile ai logs -f
+```
+
+Press `Ctrl+C` to stop following logs; this does not stop the containers.
 
 ## Update offers
 
@@ -53,4 +74,4 @@ Bank Flux keeps its runtime data in `app/ws/` inside this project. Git ignores t
 
 Only allowlisted logo images are served from this folder. If your Linux UID or GID differs from 1000, export `BANK_FLUX_UID=$(id -u)` and `BANK_FLUX_GID=$(id -g)` before starting Compose so it can write to `app/ws/`. See [compose.yaml](compose.yaml) for other settings.
 
-Use `docker compose --profile ai down` to stop the stack. The files stay in `app/ws/`.
+The files in `app/ws/` are retained when you stop the stack.

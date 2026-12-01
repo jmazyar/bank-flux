@@ -1,38 +1,224 @@
 {
+  "118 118 Money": {
+    "logo": "favicon-118118money-com.png",
+    "home": "https://118118money.com/"
+  },
   "1822direkt": {
     "home": "https://www.1822direkt.de/",
     "logo": "1822direkt.png"
+  },
+  "ACS": {
+    "logo": "favicon-acs-ch.png",
+    "home": "https://acs.ch/"
+  },
+  "AIB": {
+    "home": "https://aib.ie/"
+  },
+  "AIB Bank": {
+    "home": "https://aib.ie/"
+  },
+  "AKB - Aargauische Kantonalbank": {
+    "logo": "favicon-akb-ch.png",
+    "home": "https://akb.ch/"
+  },
+  "AMP Bank": {
+    "logo": "favicon-amp-com-au.ico",
+    "home": "https://www.amp.com.au/"
+  },
+  "ANZ Australia": {
+    "home": "https://www.anz.com.au/",
+    "logo": "anz-au.png"
+  },
+  "ANZ New Zealand": {
+    "home": "https://www.anz.co.nz/",
+    "logo": "favicon-anz-co-nz.png"
+  },
+  "ASB": {
+    "home": "https://www.asb.co.nz/",
+    "market_homes": {
+      "NZ": "https://www.asb.co.nz/"
+    }
   },
   "Advanzia Bank": {
     "home": "https://www.advanzia.com/de/privatkunden",
     "logo": "advanzia-bank.ico"
   },
+  "Alternative Bank Schweiz AG": {
+    "home": "https://www.abs.ch/"
+  },
   "American Express": {
     "home": "https://www.americanexpress.com/de-de/",
     "logo": "american-express.png",
     "market_homes": {
-      "FR": "https://www.americanexpress.com/fr-fr/"
+      "FR": "https://www.americanexpress.com/fr-fr/",
+      "UK": "https://www.americanexpress.com/en-gb/",
+      "US": "https://www.americanexpress.com/us/",
+      "CA": "https://www.americanexpress.com/en-ca/"
     }
+  },
+  "An Post Money": {
+    "home": "https://www.anpost.com/Money/Current-Account",
+    "market_homes": {
+      "IE": "https://www.anpost.com/Money/Current-Account"
+    },
+    "logo": "favicon-anpost-com.png"
+  },
+  "An Post State Savings": {
+    "home": "https://statesavings.ie/",
+    "market_homes": {
+      "IE": "https://www.statesavings.ie/"
+    }
+  },
+  "Axos Bank": {
+    "logo": "favicon-axosbank-com.png",
+    "home": "https://axosbank.com/"
+  },
+  "BCV - Banque Cantonale Vaudoise": {
+    "logo": "favicon-bcv-ch.png",
+    "home": "https://bcv.ch/"
+  },
+  "BEKB - Berner Kantonalbank": {
+    "logo": "favicon-bekb-ch.png",
+    "home": "https://bekb.ch/"
+  },
+  "BKB - Basler Kantonalbank": {
+    "logo": "favicon-bkb-ch.png",
+    "home": "https://bkb.ch/"
+  },
+  "BUNQ B.V": {
+    "logo": "favicon-bunq-com.png",
+    "home": "https://bunq.com/"
+  },
+  "Banca dello Stato del Cantone Ticino": {
+    "logo": "favicon-bancastato-ch.png",
+    "home": "https://bancastato.ch/"
+  },
+  "Bank Avera Genossenschaft": {
+    "logo": "favicon-bank-avera-ch.png",
+    "home": "https://bank-avera.ch/"
+  },
+  "Bank Cler": {
+    "logo": "favicon-cler-ch.png",
+    "home": "https://cler.ch/"
   },
   "Bank Norwegian": {
     "home": "https://www.banknorwegian.de/",
     "logo": "bank-norwegian.png"
   },
+  "Bank of America": {
+    "logo": "favicon-bankofamerica-com.png",
+    "home": "https://bankofamerica.com/"
+  },
+  "Bank of Ireland": {
+    "home": "https://personalbanking.bankofireland.com/",
+    "logo": "bank-of-ireland.png"
+  },
+  "Bank of Montreal": {
+    "logo": "favicon-bmo-com.png",
+    "home": "https://bmo.com/"
+  },
+  "Bank of Queensland": {
+    "logo": "favicon-boq-com-au.png",
+    "home": "https://boq.com.au/"
+  },
+  "Bankinter": {
+    "home": "https://www.bankinter.com/banca",
+    "market_homes": {
+      "ES": "https://www.bankinter.com/banca"
+    },
+    "logo": "favicon-bankinter-com.png"
+  },
+  "Bankwest": {
+    "home": "https://www.bankwest.com.au/",
+    "logo": "bankwest.png"
+  },
+  "Banque du Léman SA": {
+    "logo": "favicon-banqueduleman-ch.png",
+    "home": "https://banqueduleman.ch/"
+  },
+  "Barclaycard": {
+    "logo": "favicon-barclaycard-co-uk.png",
+    "home": "https://barclaycard.co.uk/"
+  },
+  "Barclays": {
+    "home": "https://www.barclays.co.uk/"
+  },
+  "Bask Bank": {
+    "logo": "favicon-baskbank-com.png",
+    "home": "https://baskbank.com/"
+  },
+  "BforBank": {
+    "logo": "favicon-bforbank-com.png",
+    "home": "https://bforbank.com/"
+  },
+  "BonusCard": {
+    "logo": "favicon-bonuscard-ch.png",
+    "home": "https://bonuscard.ch/"
+  },
   "BoursoBank": {
     "home": "https://www.boursobank.com/",
     "logo": "boursobank.png"
+  },
+  "Bunq BV, Sucursal en España": {
+    "logo": "favicon-bunq-com.png",
+    "home": "https://bunq.com/"
   },
   "C24 Bank": {
     "home": "https://www.c24.de/",
     "logo": "c24-bank.png"
   },
+  "CIBC": {
+    "logo": "favicon-cibc-com.png",
+    "home": "https://cibc.com/"
+  },
+  "CIMB": {
+    "home": "https://cimb.com.sg/",
+    "market_homes": {
+      "SG": "https://www.cimb.com.sg/"
+    }
+  },
+  "Cahoot": {
+    "logo": "favicon-cahoot-com.png",
+    "home": "https://cahoot.com/"
+  },
   "Capital One": {
     "home": "https://www.capitalone.com/",
     "logo": "capital-one.png"
   },
+  "Cembra": {
+    "logo": "favicon-cembra-ch.png",
+    "home": "https://cembra.ch/"
+  },
+  "Charter Savings Bank": {
+    "logo": "favicon-chartersavingsbank-co-uk.png",
+    "home": "https://chartersavingsbank.co.uk/"
+  },
   "Chase": {
     "home": "https://www.chase.com/",
     "logo": "chase.png"
+  },
+  "Chime": {
+    "logo": "favicon-chime-com.png",
+    "home": "https://chime.com/"
+  },
+  "Citibank": {
+    "home": "https://citibank.com.sg/",
+    "market_homes": {
+      "SG": "https://www.citibank.com.sg/"
+    }
+  },
+  "Co-operative Bank": {
+    "market_homes": {
+      "NZ": "https://www.co-operativebank.co.nz/"
+    }
+  },
+  "Coles": {
+    "logo": "favicon-coles-com-au.png",
+    "home": "https://coles.com.au/"
+  },
+  "CommBank": {
+    "home": "https://www.commbank.com.au/",
+    "logo": "favicon-commbank-com-au.ico"
   },
   "Commerzbank": {
     "home": "https://www.commerzbank.de/",
@@ -42,21 +228,77 @@
     "home": "https://www.consorsbank.de/",
     "logo": "consorsbank.png"
   },
+  "Coop": {
+    "logo": "favicon-coop-ch.png",
+    "home": "https://coop.ch/"
+  },
+  "Cornèrcard": {
+    "logo": "favicon-cornercard-ch.png",
+    "home": "https://cornercard.ch/"
+  },
+  "Crédit Agricole Normandie-Seine": {
+    "logo": "favicon-credit-agricole-fr.png",
+    "home": "https://credit-agricole.fr/"
+  },
+  "Crédit Agricole S.A.": {
+    "home": "https://credit-agricole.fr/"
+  },
+  "Crédit Agricole S.A. FR": {
+    "logo": "favicon-credit-agricole-fr.png",
+    "home": "https://credit-agricole.fr/"
+  },
+  "Crédit Coopératif": {
+    "home": "https://credit-cooperatif.coop/"
+  },
+  "Crédit industriel et commercial - CIC": {
+    "logo": "favicon-cic-fr.png",
+    "home": "https://cic.fr/"
+  },
   "DBS": {
     "home": "https://www.dbs.com.sg/personal/",
-    "logo": "dbs.ico"
+    "logo": "dbs.ico",
+    "market_homes": {
+      "SG": "https://www.dbs.com.sg/"
+    }
   },
   "DKB": {
     "home": "https://www.dkb.de/",
     "logo": "dkb.png"
   },
+  "Danske Bank": {
+    "logo": "favicon-danskebank-co-uk.png",
+    "home": "https://danskebank.co.uk/"
+  },
   "Deutsche Bank": {
     "home": "https://www.deutsche-bank.de/",
     "logo": "deutsche-bank.png"
   },
+  "Diners Club": {
+    "logo": "favicon-dinersclub-ch.png",
+    "home": "https://dinersclub.ch/"
+  },
+  "Dosh": {
+    "market_homes": {
+      "NZ": "https://www.dosh.nz/"
+    }
+  },
+  "EBS DAC": {
+    "home": "https://www.ebs.ie/"
+  },
   "EQ Bank": {
     "home": "https://www.eqbank.ca/",
     "logo": "eq-bank.png"
+  },
+  "First Direct": {
+    "logo": "favicon-firstdirect-com.png",
+    "home": "https://firstdirect.com/"
+  },
+  "Fortuneo": {
+    "home": "https://www.fortuneo.fr/",
+    "market_homes": {
+      "FR": "https://www.fortuneo.fr/"
+    },
+    "logo": "favicon-fortuneo-fr.png"
   },
   "GXS Bank": {
     "home": "https://www.gxs.com.sg/",
@@ -64,7 +306,16 @@
   },
   "HSBC": {
     "home": "https://www.hsbc.com.hk/",
-    "logo": "hsbc.png"
+    "logo": "hsbc.png",
+    "market_homes": {
+      "SG": "https://www.hsbc.com.sg/",
+      "UK": "https://www.hsbc.co.uk/",
+      "HK": "https://www.hsbc.com.hk/"
+    }
+  },
+  "HSBC UK": {
+    "logo": "favicon-hsbc-co-uk.png",
+    "home": "https://hsbc.co.uk/"
   },
   "Hang Seng Bank": {
     "home": "https://www.hangseng.com/",
@@ -74,9 +325,24 @@
     "home": "https://www.hanseaticbank.de/",
     "logo": "hanseatic-bank.png"
   },
+  "Heartland Bank": {
+    "home": "https://heartland.co.nz/"
+  },
+  "Hello bank": {
+    "logo": "hello-bank.ico",
+    "home": "https://www.hellobank.fr/"
+  },
   "Hello bank!": {
     "home": "https://www.hellobank.fr/",
     "logo": "hello-bank.ico"
+  },
+  "Home Trust Company": {
+    "logo": "favicon-hometrust-ca.png",
+    "home": "https://www.hometrust.ca/"
+  },
+  "IMB Bank": {
+    "logo": "favicon-imb-com-au.png",
+    "home": "https://imb.com.au/"
   },
   "ING": {
     "home": "https://www.ing.de/",
@@ -85,29 +351,142 @@
       "ES": "https://www.ing.es/"
     }
   },
+  "Ing Bank, NV Sucursal en España": {
+    "logo": "ing.ico",
+    "home": "https://www.ing.de/"
+  },
+  "Judo Bank": {
+    "logo": "favicon-judo-bank.png",
+    "home": "https://judo.bank/"
+  },
+  "KOHO Financial Inc": {
+    "logo": "favicon-koho-ca.png",
+    "home": "https://koho.ca/"
+  },
+  "Kiwibank": {
+    "home": "https://www.kiwibank.co.nz/",
+    "logo": "kiwibank.png"
+  },
+  "Kogan Money": {
+    "logo": "favicon-koganmoney-com-au.png",
+    "home": "https://koganmoney.com.au/"
+  },
+  "LLB (Schweiz) AG": {
+    "logo": "favicon-llb-ch.png",
+    "home": "https://llb.ch/"
+  },
+  "Latitude Financial Services": {
+    "logo": "favicon-latitudefinancial-com-au.png",
+    "home": "https://latitudefinancial.com.au/"
+  },
+  "Lloyds Bank": {
+    "logo": "favicon-lloydsbank-com.png",
+    "home": "https://lloydsbank.com/"
+  },
+  "M&S Bank": {
+    "logo": "favicon-mandsbank-com.png",
+    "home": "https://mandsbank.com/"
+  },
+  "MBNA": {
+    "home": "https://www.mbna.ca/"
+  },
+  "ME Bank": {
+    "logo": "favicon-mebank-com-au.png",
+    "home": "https://mebank.com.au/"
+  },
+  "Macif": {
+    "logo": "favicon-macif-fr.png",
+    "home": "https://macif.fr/"
+  },
+  "Macquarie Bank": {
+    "home": "https://www.macquarie.com.au/",
+    "logo": "macquarie-bank.png"
+  },
+  "Marcus by Goldman Sachs": {
+    "logo": "favicon-marcus-com.png",
+    "home": "https://marcus.com/"
+  },
   "MariBank": {
     "home": "https://www.maribank.sg/",
     "logo": "maribank.png"
   },
+  "Migros Bank": {
+    "home": "https://www.migrosbank.ch/"
+  },
+  "Migros Bank AG": {
+    "home": "https://migrosbank.ch/"
+  },
+  "Milleis Banque": {
+    "logo": "favicon-milleis-fr.png",
+    "home": "https://milleis.fr/"
+  },
+  "MoCo": {
+    "home": "https://moco.ie/"
+  },
+  "Monabanq.": {
+    "logo": "favicon-monabanq-com.png",
+    "home": "https://monabanq.com/"
+  },
   "Monzo": {
     "home": "https://monzo.com/",
-    "logo": "monzo.png"
+    "logo": "monzo.png",
+    "market_homes": {
+      "IE": "https://monzo.com/ie",
+      "UK": "https://monzo.com/"
+    }
+  },
+  "Monzo Bank": {
+    "logo": "monzo.png",
+    "home": "https://monzo.com/"
   },
   "Mox Bank": {
     "home": "https://mox.com/",
     "logo": "mox-bank.png"
   },
+  "MyState Bank": {
+    "logo": "favicon-mystate-com-au.png",
+    "home": "https://mystate.com.au/"
+  },
   "N26": {
     "home": "https://n26.com/",
-    "logo": "n26.png"
+    "logo": "n26.png",
+    "market_homes": {
+      "IE": "https://n26.com/en-ie"
+    }
+  },
+  "NAB": {
+    "home": "https://www.nab.com.au/",
+    "logo": "favicon-nab-com-au.ico"
+  },
+  "NatWest": {
+    "logo": "favicon-natwest-com.png",
+    "home": "https://natwest.com/"
+  },
+  "National Bank of Canada": {
+    "home": "https://www.nbc.ca/",
+    "logo": "favicon-nbc-ca.png"
   },
   "Nationwide": {
     "home": "https://www.nationwide.co.uk/",
     "logo": "nationwide.png"
   },
+  "Nationwide Building Society": {
+    "logo": "favicon-nationwide-co-uk.png",
+    "home": "https://nationwide.co.uk/"
+  },
+  "Neo Financial": {
+    "logo": "favicon-neofinancial-com.png",
+    "home": "https://neofinancial.com/"
+  },
   "OCBC": {
     "home": "https://www.ocbc.com/personal-banking/",
-    "logo": "ocbc.ico"
+    "logo": "ocbc.ico",
+    "market_homes": {
+      "SG": "https://www.ocbc.com/personal-banking/"
+    }
+  },
+  "Oaken Financial": {
+    "home": "https://www.oaken.com/"
   },
   "Openbank by Santander": {
     "home": "https://www.openbank.de/",
@@ -116,13 +495,142 @@
       "ES": "https://www.openbank.es/"
     }
   },
+  "PTSB": {
+    "home": "https://www.ptsb.ie/",
+    "market_homes": {
+      "IE": "https://www.ptsb.ie/"
+    },
+    "logo": "favicon-ptsb-ie.png"
+  },
+  "Pibank": {
+    "home": "https://www.pibank.es/",
+    "market_homes": {
+      "ES": "https://www.pibank.es/"
+    },
+    "logo": "favicon-pibank-es.png"
+  },
+  "Poinz": {
+    "logo": "favicon-poinz-ch.png",
+    "home": "https://poinz.ch/"
+  },
+  "PostFinance": {
+    "home": "https://www.postfinance.ch/en/private.html",
+    "logo": "postfinance.png"
+  },
   "Postbank": {
     "home": "https://www.postbank.de/",
     "logo": "postbank.png"
   },
+  "President's Choice Financial": {
+    "logo": "favicon-pcfinancial-ca.png",
+    "home": "https://pcfinancial.ca/"
+  },
+  "Qantas Money": {
+    "logo": "favicon-qantasmoney-com.png",
+    "home": "https://qantasmoney.com/"
+  },
+  "RBC Royal Bank": {
+    "logo": "favicon-rbcroyalbank-com.png",
+    "home": "https://rbcroyalbank.com/"
+  },
+  "Rabobank": {
+    "logo": "favicon-rabobank-com-au.png",
+    "home": "https://rabobank.com.au/"
+  },
+  "Raiffeisen": {
+    "logo": "favicon-raiffeisen-ch.png",
+    "home": "https://raiffeisen.ch/"
+  },
+  "Raisin · BluOr Bank": {
+    "home": "https://bluorbank.lv/"
+  },
+  "Renault Bank": {
+    "home": "https://renaultbank.es/",
+    "market_homes": {
+      "ES": "https://renaultbank.es/"
+    },
+    "logo": "favicon-renaultbank-es.png"
+  },
+  "Revolut": {
+    "home": "https://www.revolut.com/en-IE/",
+    "market_homes": {
+      "IE": "https://www.revolut.com/en-IE/"
+    },
+    "logo": "favicon-revolut-com.png"
+  },
+  "Royal Bank of Scotland": {
+    "logo": "favicon-rbs-co-uk.png",
+    "home": "https://rbs.co.uk/"
+  },
+  "SBS Bank": {
+    "market_homes": {
+      "NZ": "https://www.sbsbank.co.nz/"
+    }
+  },
+  "SGKB - St. Galler Kantonalbank": {
+    "logo": "favicon-sgkb-ch.png",
+    "home": "https://sgkb.ch/"
+  },
+  "Santander": {
+    "logo": "favicon-santander-co-uk.png",
+    "home": "https://santander.co.uk/"
+  },
+  "Saven Financial": {
+    "logo": "favicon-savenfinancial-ca.png",
+    "home": "https://savenfinancial.ca/"
+  },
+  "Scotiabank": {
+    "home": "https://www.scotiabank.com/ca/en/personal.html",
+    "logo": "favicon-scotiabank-com.png"
+  },
+  "Simplii Financial": {
+    "home": "https://www.simplii.com/en/home.html",
+    "logo": "favicon-simplii-com.png"
+  },
+  "SoFi": {
+    "logo": "favicon-sofi-com.png",
+    "home": "https://sofi.com/"
+  },
+  "Società Bancaria Ticinese SA": {
+    "home": "https://www.bancaticinese.ch/"
+  },
+  "Société Générale S.A.": {
+    "home": "https://societegenerale.fr/"
+  },
+  "Société Générale S.A. FR": {
+    "home": "https://www.societegenerale.fr/"
+  },
   "Standard Chartered": {
     "home": "https://www.sc.com/",
     "logo": "standard-chartered.png"
+  },
+  "Starling Bank Limited": {
+    "logo": "favicon-starlingbank-com.png",
+    "home": "https://starlingbank.com/"
+  },
+  "Sumeria": {
+    "logo": "favicon-sumeria-eu.png",
+    "home": "https://sumeria.eu/"
+  },
+  "Swiss Bankers": {
+    "logo": "favicon-swissbankers-ch.png",
+    "home": "https://swissbankers.ch/"
+  },
+  "Swisscard": {
+    "home": "https://www.swisscard.ch/en/",
+    "logo": "swisscard.png"
+  },
+  "Swisscard AECS": {
+    "logo": "swisscard.png",
+    "home": "https://www.swisscard.ch/en/"
+  },
+  "TCS": {
+    "logo": "favicon-tcs-ch.png",
+    "home": "https://tcs.ch/"
+  },
+  "TD Bank": {
+    "logo": "td-canada-trust.ico",
+    "home": "https://www.td.com/ca/en/personal-banking/"
   },
   "TD Canada Trust": {
     "home": "https://www.td.com/ca/en/personal-banking/",
@@ -132,25 +640,114 @@
     "home": "https://tfbank.de/",
     "logo": "tf-bank.png"
   },
+  "TKB - Thurgauer Kantonalbank": {
+    "logo": "favicon-tkb-ch.png",
+    "home": "https://tkb.ch/"
+  },
+  "TSB": {
+    "logo": "favicon-tsb-co-uk.png",
+    "home": "https://tsb.co.uk/"
+  },
+  "TSB Bank": {
+    "market_homes": {
+      "NZ": "https://www.tsb.co.nz/"
+    }
+  },
   "Tangerine": {
     "home": "https://www.tangerine.ca/",
     "logo": "tangerine.png"
+  },
+  "Tesco Bank": {
+    "logo": "favicon-tescobank-com.png",
+    "home": "https://tescobank.com/"
+  },
+  "The Co-operative Bank plc": {
+    "logo": "favicon-co-operativebank-co-uk.png",
+    "home": "https://co-operativebank.co.uk/"
+  },
+  "TopCard": {
+    "logo": "favicon-topcard-ch.png",
+    "home": "https://topcard.ch/"
   },
   "Trust Bank": {
     "home": "https://trustbank.sg/",
     "logo": "trust-bank.png"
   },
+  "Tymit": {
+    "logo": "favicon-tymit-com.png",
+    "home": "https://tymit.com/"
+  },
+  "UBS": {
+    "logo": "favicon-ubs-com.png",
+    "home": "https://ubs.com/"
+  },
+  "UBS Switzerland AG": {
+    "logo": "favicon-ubs-com.png",
+    "home": "https://ubs.com/"
+  },
   "UOB": {
     "home": "https://www.uob.com.sg/personal/",
-    "logo": "uob.ico"
+    "logo": "uob.ico",
+    "market_homes": {
+      "SG": "https://www.uob.com.sg/personal/"
+    }
+  },
+  "Ubank": {
+    "logo": "favicon-ubank-com-au.png",
+    "home": "https://ubank.com.au/"
+  },
+  "Ulster Bank": {
+    "logo": "favicon-ulsterbank-co-uk.png",
+    "home": "https://ulsterbank.co.uk/"
+  },
+  "Up": {
+    "logo": "favicon-up-com-au.png",
+    "home": "https://up.com.au/"
+  },
+  "Upgrade": {
+    "logo": "favicon-upgrade-com.png",
+    "home": "https://upgrade.com/"
+  },
+  "Valiant Bank": {
+    "logo": "favicon-valiant-ch.png",
+    "home": "https://valiant.ch/"
+  },
+  "Vanquis Bank": {
+    "logo": "favicon-vanquis-co-uk.png",
+    "home": "https://vanquis.co.uk/"
+  },
+  "Viseca": {
+    "home": "https://www.viseca.ch/"
   },
   "WeLab Bank": {
     "home": "https://www.welab.bank/",
     "logo": "welab-bank.png"
   },
+  "Westpac Australia": {
+    "home": "https://www.westpac.com.au/",
+    "logo": "westpac-au.png"
+  },
+  "Westpac NZ": {
+    "home": "https://www.westpac.co.nz/"
+  },
   "ZA Bank": {
     "home": "https://bank.za.group/",
     "logo": "za-bank.png"
+  },
+  "ZKB - Zürcher Kantonalbank": {
+    "home": "https://www.zkb.ch/"
+  },
+  "ZYNLO Bank": {
+    "logo": "favicon-zynlobank-com.ico",
+    "home": "https://www.zynlobank.com/"
+  },
+  "bunq BV": {
+    "logo": "favicon-bunq-com.png",
+    "home": "https://bunq.com/"
+  },
+  "bunq BV Niederlassung Deutschland": {
+    "logo": "favicon-bunq-com.png",
+    "home": "https://bunq.com/"
   },
   "comdirect": {
     "home": "https://www.comdirect.de/",
@@ -160,113 +757,20 @@
     "home": "https://www.easybank.de/",
     "logo": "easybank.png"
   },
-  "norisbank": {
-    "home": "https://www.norisbank.de/",
-    "logo": "norisbank.png"
+  "first direct": {
+    "logo": "favicon-firstdirect-com.png",
+    "home": "https://firstdirect.com/"
   },
-  "CommBank": {
-    "home": "https://www.commbank.com.au/"
-  },
-  "Bankwest": {
-    "home": "https://www.bankwest.com.au/",
-    "logo": "bankwest.png"
-  },
-  "Macquarie Bank": {
-    "home": "https://www.macquarie.com.au/",
-    "logo": "macquarie-bank.png"
-  },
-  "Kiwibank": {
-    "home": "https://www.kiwibank.co.nz/",
-    "logo": "kiwibank.png"
-  },
-  "ASB": {
-    "home": "https://www.asb.co.nz/"
-  },
-  "AIB": {
-    "home": "https://aib.ie/"
-  },
-  "Bank of Ireland": {
-    "home": "https://personalbanking.bankofireland.com/",
-    "logo": "bank-of-ireland.png"
-  },
-  "Westpac NZ": {
-    "home": "https://www.westpac.co.nz/"
-  },
-  "ANZ New Zealand": {
-    "home": "https://www.anz.co.nz/"
+  "nbkc bank": {
+    "logo": "favicon-nbkc-com.png",
+    "home": "https://nbkc.com/"
   },
   "neon": {
     "home": "https://www.neon-free.ch/en/",
     "logo": "neon.png"
   },
-  "PostFinance": {
-    "home": "https://www.postfinance.ch/en/private.html",
-    "logo": "postfinance.png"
-  },
-  "Swisscard": {
-    "home": "https://www.swisscard.ch/en/",
-    "logo": "swisscard.png"
-  },
-  "NAB": {
-    "home": "https://www.nab.com.au/"
-  },
-  "ANZ Australia": {
-    "home": "https://www.anz.com.au/",
-    "logo": "anz-au.png"
-  },
-  "Westpac Australia": {
-    "home": "https://www.westpac.com.au/",
-    "logo": "westpac-au.png"
-  },
-  "Simplii Financial": {
-    "home": "https://www.simplii.com/en/home.html"
-  },
-  "National Bank of Canada": {
-    "home": "https://www.nbc.ca/"
-  },
-  "Scotiabank": {
-    "home": "https://www.scotiabank.com/ca/en/personal.html"
-  },
-  "PTSB": {
-    "home": "https://www.ptsb.ie/",
-    "market_homes": {
-      "IE": "https://www.ptsb.ie/"
-    }
-  },
-  "An Post Money": {
-    "home": "https://www.anpost.com/Money/Current-Account",
-    "market_homes": {
-      "IE": "https://www.anpost.com/Money/Current-Account"
-    }
-  },
-  "Revolut": {
-    "home": "https://www.revolut.com/en-IE/",
-    "market_homes": {
-      "IE": "https://www.revolut.com/en-IE/"
-    }
-  },
-  "Bankinter": {
-    "home": "https://www.bankinter.com/banca",
-    "market_homes": {
-      "ES": "https://www.bankinter.com/banca"
-    }
-  },
-  "Pibank": {
-    "home": "https://www.pibank.es/",
-    "market_homes": {
-      "ES": "https://www.pibank.es/"
-    }
-  },
-  "Renault Bank": {
-    "home": "https://renaultbank.es/",
-    "market_homes": {
-      "ES": "https://renaultbank.es/"
-    }
-  },
-  "Fortuneo": {
-    "home": "https://www.fortuneo.fr/",
-    "market_homes": {
-      "FR": "https://www.fortuneo.fr/"
-    }
+  "norisbank": {
+    "home": "https://www.norisbank.de/",
+    "logo": "norisbank.png"
   }
 }

@@ -12,19 +12,24 @@
   ],
   "CH": [
     "https://www.moneyland.ch/en/savingsaccount/list",
-    "https://www.moneyland.ch/en/credit-cards-comparison"
+    "https://www.moneyland.ch/en/credit-cards-comparison",
+    "https://thebanks.eu/compare-banking-products/current-accounts/Switzerland"
   ],
   "DE": [
     "https://www.finanzfluss.de/vergleich/girokonto/",
     "https://www.finanzfluss.de/vergleich/kreditkarte/",
-    "https://www.finanzfluss.de/vergleich/tagesgeld/"
+    "https://www.finanzfluss.de/vergleich/tagesgeld/",
+    "https://thebanks.eu/compare-banking-products/current-accounts/Germany"
   ],
   "ES": [
-    "https://www.helpmycash.com/cuentas/comparador-de-cuentas/"
+    "https://www.helpmycash.com/cuentas/comparador-de-cuentas/",
+    "https://thebanks.eu/compare-banking-products/current-accounts/Spain"
   ],
   "FR": [
     "https://www.moneyvox.fr/tarif-bancaire/banques-moins-cheres.php",
-    "https://www.comparabanques.fr/index.php/carte-bancaire"
+    "https://www.comparabanques.fr/index.php/carte-bancaire",
+    "https://thebanks.eu/compare-banking-products/current-accounts/France",
+    "https://www.moneyvox.fr/tarif-bancaire/comparatif/frais-tenue-compte-courant.php"
   ],
   "HK": [
     "https://www.moneysmart.hk/en/credit-cards"
@@ -32,24 +37,34 @@
   "IE": [
     "https://switcher.ie/current-accounts/",
     "https://www.ccpc.ie/manage-your-money/day-to-day-finances/compare-current-accounts?data=eyJ0eXBlSWQiOjEsInByb3ZpZGVyIjoiQWxsIiwiZmVhdHVyZSI6W10sInNvcnRCeSI6IiIsImNvbXBhcmUiOltdLCJzaG93Q29tcGFyZU1vZGFsIjpmYWxzZSwiZGV0YWlsTW9kYWxJZCI6IiIsInBhZ2UiOjF9",
-    "https://www.bonkers.ie/compare-credit-cards/"
+    "https://www.bonkers.ie/compare-credit-cards/",
+    "https://thebanks.eu/compare-banking-products/current-accounts/Ireland",
+    "https://cards.ie/credit-cards/",
+    "https://saver.ie/"
   ],
   "NZ": [
-    "https://www.moneyhub.co.nz/best-credit-cards.html"
+    "https://www.moneyhub.co.nz/best-credit-cards.html",
+    "https://www.interest.co.nz/saving/call-account",
+    "https://www.moneycompare.co.nz/compare/accounts-and-cards.transaction-accounts",
+    "https://www.moneyhub.co.nz/compare-best-bank-accounts.html",
+    "https://www.moneyhub.co.nz/best-savings-accounts.html"
   ],
   "SG": [
-    "https://www.moneysmart.sg/credit-cards"
+    "https://www.moneysmart.sg/credit-cards",
+    "https://dollarinterest.com/credit-cards/best-credit-cards-singapore"
   ],
   "UK": [
     "https://www.moneysavingexpert.com/banking/compare-best-bank-accounts/",
     "https://moneyweek.com/personal-finance/credit-cards/which-american-express-card-is-best",
     "https://moneyweek.com/personal-finance/savings/605506/best-easy-access-accounts",
     "https://www.finder.com/uk/credit-cards/no-annual-fee-credit-cards",
-    "https://thebanks.eu/compare-banking-products/current-accounts/United-Kingdom"
+    "https://thebanks.eu/compare-banking-products/current-accounts/United-Kingdom",
+    "https://www.banks.guide/compare/current-accounts/"
   ],
   "US": [
     "https://www.nerdwallet.com/banking/best/high-yield-online-savings-accounts",
     "https://usafinanceguides.org/compare-credit-cards/",
-    "https://www.cnbc.com/select/best-high-yield-savings-accounts-by-big-banks/"
+    "https://www.cnbc.com/select/best-high-yield-savings-accounts-by-big-banks/",
+    "https://www.nerdwallet.com/banking/best/online-checking-accounts"
   ]
 }

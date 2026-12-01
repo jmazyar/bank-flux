@@ -43,8 +43,11 @@ def fetch_with_cooldown(database, url, fetch, *, force=False):
     blocked = database.execute(
         "SELECT status, retry_at FROM blocked_sources WHERE url = ?", (key,)
     ).fetchone()
-    if not force and blocked and blocked["retry_at"] > time.time():
-        raise AccessBlocked(f"Skipping blocked URL (HTTP {blocked['status']}) until its next retry")
+    if not force and blocked:
+        if blocked["status"] == 403:
+            raise AccessBlocked("Skipping URL after HTTP 403 (automatic retries disabled)")
+        if blocked["retry_at"] > time.time():
+            raise AccessBlocked(f"Skipping blocked URL (HTTP {blocked['status']}) until its next retry")
     try:
         result = fetch(url)
     except HTTPError as error:
@@ -56,9 +59,10 @@ def fetch_with_cooldown(database, url, fetch, *, force=False):
             delay = max(delay, int(retry_after))
         with database:
             database.execute("INSERT OR REPLACE INTO blocked_sources VALUES (?, ?, ?)",
-                             (key, error.code, int(time.time()) + delay))
+                             (key, error.code, 0 if error.code == 403 else int(time.time()) + delay))
         error.close()
-        raise AccessBlocked(f"Provider returned HTTP {error.code}; retry deferred") from error
+        action = "automatic retries disabled" if error.code == 403 else "retry deferred"
+        raise AccessBlocked(f"Source returned HTTP {error.code}; {action}") from error
     if blocked:
         with database:
             database.execute("DELETE FROM blocked_sources WHERE url = ?", (key,))
@@ -713,7 +717,8 @@ TABLE_HEADERS = {
              "produit", "compte", "carte", "producto", "cuenta", "tarjeta", "prodotto", "conto", "carta", "產品", "产品", "戶口", "账户", "信用卡"},
     "checking": {"monthly fee", "monthly account fee", "monatliche gebühr", "frais mensuels", "cuota mensual", "canone mensile", "月費", "月费"},
     "cards": {"annual fee", "annual card fee", "jahresgebühr", "cotisation annuelle", "cuota anual", "canone annuale", "年費", "年费"},
-    "savings": {"apy", "standard apy", "interest rate", "standard interest rate", "zinssatz", "taux d'intérêt", "tipo de interés", "tasso di interesse", "利率"},
+    "savings": {"apy", "aer", "standard apy", "interest rate", "standard interest rate", "zinssatz", "taux d'intérêt", "tipo de interés", "tasso di interesse", "利率"},
+    "availability": {"availability"},
     "access": {"access", "withdrawals", "withdrawal access", "verfügbarkeit", "retraits", "retiros", "prelievi", "提款", "取款"},
 }
 
@@ -772,6 +777,8 @@ def structured_comparison_products(page, country):
             quote = f"{headings[column]} | {row[column]}"
             access = row[columns["access"]] if "access" in columns else None
             product = {"bank": bank, "name": name}
+            if "availability" in columns and (availability := row[columns["availability"]]):
+                product["note"] = f"The comparison site lists availability in {availability}."
             excerpt = " | ".join(part for part in (bank, name, quote, access) if part)
             yield category, product, BATCH_FIELDS[category], value, quote, access, excerpt
 
@@ -818,7 +825,7 @@ def save_comparison_page(database, country, url, page, model, products=None):
             evidence["access"] = normalize(access)
         identity = hashlib.sha256(f"{category}:{bank.casefold()}:{name.casefold()}".encode()).hexdigest()[:16]
         offer = dict(product, url=url, terms=terms, evidence=evidence, verification_source="comparison",
-                     note="Terms reported by the comparison site. Check the provider before applying.")
+                     note=product.get("note", "Terms reported by the comparison site. Check the provider before applying."))
         offers.append((prefix + identity, country, category, json.dumps(offer, ensure_ascii=False), checked))
 
     with database:
@@ -916,6 +923,14 @@ def refresh_comparisons(database, model, progress, *, deep=False):
             key = (source["country"], source["url"])
             anchored.setdefault(key, []).append(source)
     offers = 0
+
+    def blocked_candidate(url):
+        key = urlsplit(url)._replace(fragment="").geturl()
+        return database.execute(
+            "SELECT 1 FROM blocked_sources WHERE url=? AND (status=403 OR retry_at>?)",
+            (key, int(time.time())),
+        ).fetchone() is not None
+
     for processed, country in enumerate(COUNTRIES, 1):
         def download_review(url):
             return fetch_with_cooldown(database, url, fetch_review_page)
@@ -926,7 +941,7 @@ def refresh_comparisons(database, model, progress, *, deep=False):
                 database.executemany("DELETE FROM offers WHERE id LIKE ?",
                                      ((comparison_page_key(country, url) + "-%",) for url in retired))
         for _ in range(2 if deep else 1):
-            learn_comparison_page(country, download_review, qualifies_comparison)
+            learn_comparison_page(country, download_review, qualifies_comparison, skip_url=blocked_candidate)
         pages = comparison_documents(country, "", download_review, limit=0)
         for url, page in pages:
             if url not in missing:

@@ -203,7 +203,58 @@ def initialize_workspace():
                 add_comparison_defaults(destination, "UK", [
                     "https://thebanks.eu/compare-banking-products/current-accounts/United-Kingdom",
                 ])
-            write_json(version, 9)
+        if current_version < 10:
+            if existing_config:
+                for country, name in (("FR", "France"), ("DE", "Germany"), ("IE", "Ireland"),
+                                      ("ES", "Spain"), ("CH", "Switzerland")):
+                    add_comparison_defaults(destination, country, [
+                        f"https://thebanks.eu/compare-banking-products/current-accounts/{name}",
+                    ])
+                add_comparison_defaults(destination, "US", [
+                    "https://www.nerdwallet.com/banking/best/online-checking-accounts",
+                ])
+        if current_version < 11:
+            if existing_config:
+                add_comparison_defaults(destination, "UK", [
+                    "https://www.banks.guide/compare/current-accounts/",
+                ])
+                add_comparison_defaults(destination, "FR", [
+                    "https://www.moneyvox.fr/tarif-bancaire/comparatif/frais-tenue-compte-courant.php",
+                ])
+                path = destination / "config" / "providers.json"
+                providers = json.loads(path.read_text())
+                bundled = json.loads((defaults / "config" / "providers.json").read_text())
+                for bank, entry in bundled.items():
+                    if entry.get("logo"):
+                        providers.setdefault(bank, {}).setdefault("logo", entry["logo"])
+                write_json(path, providers)
+        if current_version < 12:
+            if existing_config:
+                add_comparison_defaults(destination, "IE", [
+                    "https://cards.ie/credit-cards/", "https://saver.ie/",
+                ])
+                add_comparison_defaults(destination, "NZ", [
+                    "https://www.interest.co.nz/saving/call-account",
+                    "https://www.moneycompare.co.nz/compare/accounts-and-cards.transaction-accounts",
+                    "https://www.moneyhub.co.nz/compare-best-bank-accounts.html",
+                    "https://www.moneyhub.co.nz/best-savings-accounts.html",
+                ])
+                add_comparison_defaults(destination, "SG", [
+                    "https://dollarinterest.com/credit-cards/best-credit-cards-singapore",
+                ])
+                path = destination / "config" / "providers.json"
+                providers = json.loads(path.read_text())
+                bundled = json.loads((defaults / "config" / "providers.json").read_text())
+                for bank, entry in bundled.items():
+                    provider = providers.setdefault(bank, {})
+                    if entry.get("home"):
+                        provider.setdefault("home", entry["home"])
+                    if entry.get("market_homes"):
+                        homes = provider.setdefault("market_homes", {})
+                        for country, home in entry["market_homes"].items():
+                            homes.setdefault(country, home)
+                write_json(path, providers)
+            write_json(version, 12)
 
         for name in (*LEGACY_MARKERS, ".initialized", "data/.initialized"):
             marker = destination / name

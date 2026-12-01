@@ -3,6 +3,7 @@ import json
 import os
 import re
 import time
+from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, unquote, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
@@ -27,10 +28,10 @@ MARKET_QUERIES = {
     "HK": "Hong Kong bank account credit card savings key facts fees",
 }
 REVIEW_SITES = {
-    "AU": ("finder.com.au", "mozo.com.au"), "CA": ("ratehub.ca", "nerdwallet.com", "canrates.ca", "moneysense.ca"), "CH": ("moneyland.ch",),
-    "DE": ("finanzfluss.de", "finanztip.de"), "ES": ("helpmycash.com",), "FR": ("moneyvox.fr", "comparabanques.fr"),
-    "HK": ("moneysmart.hk",), "IE": ("switcher.ie", "ccpc.ie", "bonkers.ie"), "NZ": ("moneyhub.co.nz",),
-    "SG": ("moneysmart.sg",), "UK": ("moneysavingexpert.com", "moneyweek.com", "finder.com", "thebanks.eu"), "US": ("nerdwallet.com", "usafinanceguides.org", "cnbc.com"),
+    "AU": ("finder.com.au", "mozo.com.au"), "CA": ("ratehub.ca", "nerdwallet.com", "canrates.ca", "moneysense.ca"), "CH": ("moneyland.ch", "thebanks.eu"),
+    "DE": ("finanzfluss.de", "finanztip.de", "thebanks.eu"), "ES": ("helpmycash.com", "thebanks.eu"), "FR": ("moneyvox.fr", "comparabanques.fr", "thebanks.eu"),
+    "HK": ("moneysmart.hk",), "IE": ("switcher.ie", "ccpc.ie", "bonkers.ie", "thebanks.eu"), "NZ": ("moneyhub.co.nz", "moneycompare.co.nz", "interest.co.nz"),
+    "SG": ("moneysmart.sg", "dollarinterest.com"), "UK": ("moneysavingexpert.com", "moneyweek.com", "finder.com", "thebanks.eu", "banks.guide"), "US": ("nerdwallet.com", "usafinanceguides.org", "cnbc.com"),
 }
 CONDITION_LABELS = {
     "fee": "monthly maintenance fee", "monthly_deposit": "monthly deposit", "min_balance": "minimum balance",
@@ -302,12 +303,20 @@ class ComparisonTable(ProductLinks):
             self.row = self.cell = None
 
 
-THEBANKS_UK_ACCOUNTS = "https://thebanks.eu/compare-banking-products/current-accounts/United-Kingdom"
+THEBANKS_CURRENT_ACCOUNTS = {
+    "https://thebanks.eu/compare-banking-products/current-accounts/" + country: currency
+    for country, currency in (
+        ("United-Kingdom", "GBP"), ("France", "EUR"), ("Germany", "EUR"),
+        ("Ireland", "EUR"), ("Spain", "EUR"), ("Switzerland", "CHF"),
+    )
+}
 
 
 class TheBanksAccountsTable(ComparisonTable):
-    def __init__(self):
+    def __init__(self, url, currency):
         super().__init__()
+        self.url = url
+        self.currency = currency
         self.accounts = [["Provider", "Account", "Monthly fee"]]
         self.bank = None
         self.panel_depth = 0
@@ -336,7 +345,7 @@ class TheBanksAccountsTable(ComparisonTable):
         super().handle_endtag(tag)
         if followed and self.links:
             href, label = self.links[-1]
-            link = urlsplit(urljoin(THEBANKS_UK_ACCOUNTS, href))
+            link = urlsplit(urljoin(self.url, href))
             if (link.hostname == "thebanks.eu" and re.fullmatch(r"/banks/\d+", link.path)
                     and link.fragment == "current_accounts" and label):
                 self.bank = label
@@ -347,19 +356,281 @@ class TheBanksAccountsTable(ComparisonTable):
 
     def record_account(self):
         text = " ".join(" ".join(self.panel_text).split())
-        if not self.bank or not text.casefold().startswith("customer type personal account opening"):
+        bank, self.bank = self.bank, None
+        if not bank or not text.casefold().startswith("customer type personal account opening"):
             return
         match = re.search(r"\bCurrency (.{2,100}?) is a (?:single|multi)-currency account\b", text)
         fees = {row[1] for table in self.tables[self.table_start:] for row in table
-                if len(row) == 2 and row[0] == "Monthly Fee" and re.fullmatch(r"\d+(?:\.\d{2})? GBP", row[1])}
+                if len(row) == 2 and row[0] == "Monthly Fee" and re.fullmatch(rf"\d+(?:\.\d{{2}})? {self.currency}", row[1])}
         if match and len(fees) == 1:
-            self.accounts.append([self.bank, match[1], fees.pop()])
+            fee = fees.pop()
+            if bank == "Allied Irish Banks, Plc" and match[1] == "Personal Current Account" and fee == "4.50 EUR":
+                return  # The portal still lists AIB's former quarterly fee as monthly.
+            self.accounts.append([bank, match[1], fee])
+
+
+NERDWALLET_US_CHECKING = "https://www.nerdwallet.com/banking/best/online-checking-accounts"
+NERDWALLET_CHECKING_PROVIDERS = {
+    "SoFi Checking and Savings": "SoFi",
+    "Chime® Checking Account": "Chime",
+    "Capital One 360 Checking": "Capital One",
+    "nbkc Everything Account": "nbkc bank",
+    "Upgrade - Rewards Checking Preferred": "Upgrade",
+    "American Express Rewards Checking": "American Express",
+    "Bask Bank Interest Checking": "Bask Bank",
+    "ZYNLO Bank More Spending Account": "ZYNLO Bank",
+    "Axos Checking": "Axos Bank",
+}
+
+
+def nerdwallet_checking_table(tables):
+    products = [["Provider", "Account", "Monthly fee"]]
+    for table in tables:
+        headings = table[0]
+        if headings[0] != "Bank/institution" or headings.count("Monthly fee") != 1:
+            continue
+        column = headings.index("Monthly fee")
+        for row in table[1:]:
+            if len(row) != len(headings):
+                continue
+            label = re.sub(r"^\d{4} Best Bank ", "", row[0])
+            name = re.split(r" Learn more| Read review", label, maxsplit=1)[0]
+            if bank := NERDWALLET_CHECKING_PROVIDERS.get(name):
+                products.append([bank, name, row[column]])
+    return products
+
+
+BANKS_GUIDE_UK = "https://www.banks.guide/compare/current-accounts"
+MONEYVOX_FR_FEES = "https://www.moneyvox.fr/tarif-bancaire/comparatif/frais-tenue-compte-courant.php"
+
+
+class BanksGuideAccountsTable(ComparisonTable):
+    def __init__(self):
+        super().__init__()
+        self.accounts = [["Provider", "Account", "Monthly fee", "Availability"]]
+        self.details = {}
+        self.field = None
+        self.field_tag = None
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        if self.table_depth != 1:
+            return
+        attrs = dict(attrs)
+        if tag == "tr":
+            self.details = {}
+        address = urlsplit(attrs.get("href") or "")
+        if tag == "a" and address.path.startswith("/compare/current-accounts/"):
+            field = "provider"
+        elif tag == "span" and "ct-pn" in (attrs.get("class") or "").split():
+            field = "product"
+        elif tag == "td" and attrs.get("data-label") == "Monthly fee":
+            field = "fee"
+        elif tag == "td" and attrs.get("data-label") == "Available in":
+            field = "availability"
+        else:
+            return
+        self.field, self.field_tag = field, tag
+        self.details[field] = []
+
+    def handle_data(self, data):
+        super().handle_data(data)
+        if self.field and self.table_depth == 1 and not self.hidden:
+            self.details[self.field].append(data)
+
+    def handle_endtag(self, tag):
+        if tag == self.field_tag:
+            self.field = self.field_tag = None
+        if tag == "tr" and self.table_depth == 1 and not self.row_spans:
+            if all(key in self.details for key in ("provider", "product", "fee")):
+                row = [" ".join(" ".join(self.details[key]).split()) for key in ("provider", "product", "fee")]
+                if re.fullmatch(r"£\d+(?:\.\d{2})?", row[2]):
+                    availability = " ".join(" ".join(self.details.get("availability", [])).split())
+                    self.accounts.append([*row, availability])
+        super().handle_endtag(tag)
+
+
+def moneyvox_fee_table(tables):
+    products = [["Provider", "Account", "Monthly fee"]]
+    for table in tables:
+        if table[0][:2] != ["Banque", "Frais de tenue de compte standard"]:
+            continue
+        for row in table[1:]:
+            if len(row) != len(table[0]):
+                continue
+            bank, fee = row[:2]
+            if fee.casefold() == "gratuit":
+                products.append([bank, "Standard current account", "Gratuit"])
+            elif match := re.fullmatch(r"(\d+(?:[.,]\d{1,2})?)\s*€\s*(?:/mois|par mois)", fee, re.I):
+                products.append([bank, "Standard current account", f"{match[1]} €"])
+    return products
+
+
+CARDS_IE = "https://cards.ie/credit-cards"
+SAVER_IE = "https://saver.ie"
+MONEYCOMPARE_NZ = "https://www.moneycompare.co.nz/compare/accounts-and-cards.transaction-accounts"
+INTEREST_NZ = "https://www.interest.co.nz/saving/call-account"
+DOLLARINTEREST_SG = "https://dollarinterest.com/credit-cards/best-credit-cards-singapore"
+
+
+class CardsIrelandTable(ComparisonTable):
+    def __init__(self):
+        super().__init__()
+        self.documents = []
+        self.schema = None
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        if tag == "script" and dict(attrs).get("type") == "application/ld+json":
+            self.schema = []
+
+    def handle_data(self, data):
+        super().handle_data(data)
+        if self.schema is not None and len(data) <= 128000:
+            self.schema.append(data)
+
+    def handle_endtag(self, tag):
+        super().handle_endtag(tag)
+        if tag == "script" and self.schema is not None:
+            try:
+                doc = json.loads("".join(self.schema))
+            except ValueError:
+                doc = None
+            if isinstance(doc, dict):
+                self.documents.append(doc)
+            self.schema = None
+
+    def product_table(self):
+        visible = {}
+        for table in self.tables:
+            if table[0][0] != "Card" or "Annual fee" not in table[0]:
+                continue
+            column = table[0].index("Annual fee")
+            visible.update((row[0], row[column]) for row in table[1:] if len(row) == len(table[0]))
+        products = [["Provider", "Card", "Annual fee"]]
+        for doc in self.documents:
+            if doc.get("@type") != "ItemList":
+                continue
+            for entry in doc.get("itemListElement", ()):
+                item = entry.get("item", {}) if isinstance(entry, dict) else {}
+                if (not isinstance(item, dict) or item.get("@type") != "FinancialProduct"
+                        or item.get("category") != "Credit card"):
+                    continue
+                provider = item.get("provider")
+                name = item.get("name")
+                bank = provider.get("name") if isinstance(provider, dict) else None
+                region = item.get("areaServed")
+                if not all(isinstance(value, str) and value for value in (bank, name)):
+                    continue
+                if isinstance(region, dict) and region.get("name") == "Ireland" and (fee := visible.get(f"{name} {bank}")):
+                    products.append([bank, name, fee])
+        return products
+
+
+class SaverIrelandTable(ComparisonTable):
+    def __init__(self):
+        super().__init__()
+        self.accounts = [["Provider", "Account", "AER", "Access"]]
+        self.product = None
+        self.savings_table = False
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        if self.table_depth != 1:
+            return
+        if tag == "table":
+            self.savings_table = False
+        elif tag == "tr":
+            self.product = None
+        elif tag == "a" and self.row is not None:
+            attrs = dict(attrs)
+            bank = attrs.get("data-umami-event-provider")
+            name = attrs.get("data-umami-event-product")
+            if bank and name:
+                self.product = bank, name
+
+    def handle_endtag(self, tag):
+        if tag == "tr" and self.table_depth == 1 and not self.row_spans and len(self.row or ()) >= 3:
+            label, rate, access = self.row[:3]
+            if label == "Provider & account" and rate.startswith("AER") and access == "Term / access":
+                self.savings_table = True
+            elif (self.savings_table and self.product and re.fullmatch(r"\d+(?:\.\d{1,2})?%", rate)
+                  and re.search(r"instant access", access, re.I)
+                  and not re.search(r"bonus|new customers?|no ongoing|memberships?|rate fixed|monthly limit|"
+                                    r"on the first|balances? (?:above|over|of)|12 months|3 months", label, re.I)):
+                self.accounts.append([*self.product, rate, access])
+        super().handle_endtag(tag)
+
+
+def interest_nz_table(tables):
+    products = [["Provider", "Account", "Interest rate", "Access"]]
+    banks = {"ASB", "Co-operative Bank", "Heartland Bank", "Kiwibank"}
+    for table in tables:
+        if table[0] != ["Institution", "Credit Rating", "Account type", "Minimum deposit $", "Interest rate %"]:
+            continue
+        institution = ""
+        for row in table[1:]:
+            if len(row) != 5:
+                continue
+            institution = row[0] or institution
+            if (institution in banks and re.search(r"\bcall\b", row[2], re.I)
+                    and row[3] in ("$0", "$1") and re.fullmatch(r"\d+(?:\.\d{1,2})?", row[4])):
+                products.append([institution, row[2], row[4] + "%", "On-call account; withdraw anytime"])
+    return products
+
+
+def dollarinterest_card_table(tables):
+    products = [["Provider", "Card", "Annual fee"]]
+    for table in tables:
+        headers = table[0]
+        if headers[:2] != ["Card", "Issuer"] or headers.count("Annual fee") != 1:
+            continue
+        column = headers.index("Annual fee")
+        for row in table[1:]:
+            if len(row) != len(headers):
+                continue
+            name, issuer = row[:2]
+            fee = row[column]
+            if fee == "None":
+                products.append([issuer, name, "No annual fee"])
+            elif match := re.fullmatch(r"(\$\d+(?:\.\d{2})?), (?:first year|two years) waived", fee):
+                products.append([issuer, name, match[1]])
+    return products
+
+
+def moneycompare_accounts(html):
+    products = [["Provider", "Account", "Monthly fee"]]
+    for card in re.split(r'<div class="plans-single transaction-account">', html)[1:]:
+        front = card.split('class="plans-single-footer"', 1)[0]
+        provider = re.search(r'<a href="/company/[^"]+"[^>]*>\s*<img[^>]* alt="([^"]+)"', front)
+        name = re.search(r'<a href="/plan/[^"]+"[^>]*>\s*([^<]+)</a>', front)
+        fee = re.search(r'Account fee\s*</p>\s*<p[^>]*>\s*FREE\s*</p>', front)
+        balance = re.search(r'Balance free month\s*</p>\s*<p[^>]*>\s*N/A\s*</p>', front)
+        if provider and name and fee and balance:
+            products.append([unescape(provider[1]), unescape(name[1].strip()), "$0"])
+    return products
 
 
 def comparison_layout(url):
     address = urlsplit(url)
-    if canonical(url) == THEBANKS_UK_ACCOUNTS:
-        return "thebanks-uk"
+    if canonical(url) in THEBANKS_CURRENT_ACCOUNTS:
+        return "thebanks-current"
+    if canonical(url) == NERDWALLET_US_CHECKING:
+        return "nerdwallet-us-checking"
+    if canonical(url) == BANKS_GUIDE_UK:
+        return "banks-guide-uk"
+    if canonical(url) == MONEYVOX_FR_FEES:
+        return "moneyvox-fr-fees"
+    if canonical(url) == CARDS_IE:
+        return "cards-ie"
+    if canonical(url) == SAVER_IE:
+        return "saver-ie"
+    if canonical(url) == MONEYCOMPARE_NZ:
+        return "moneycompare-nz"
+    if canonical(url) == INTEREST_NZ:
+        return "interest-nz"
+    if canonical(url) == DOLLARINTEREST_SG:
+        return "dollarinterest-sg"
     if address.hostname == "www.finder.com" and address.path.rstrip("/") == "/uk/credit-cards/no-annual-fee-credit-cards":
         return "finder-uk"
     if address.hostname == "usafinanceguides.org" and address.path.rstrip("/") == "/compare-credit-cards":
@@ -461,12 +732,21 @@ def comparison_page(country, url, download_review):
     if ("tables" in cached and time.time() - cached.get("saved_at", 0) < 86400
             and (not layout or cached.get("layout") == layout)):
         return cached
-    if layout == "thebanks-uk":
-        parser = TheBanksAccountsTable()
+    if layout == "thebanks-current":
+        parser = TheBanksAccountsTable(url, THEBANKS_CURRENT_ACCOUNTS[canonical(url)])
+    elif layout == "banks-guide-uk":
+        parser = BanksGuideAccountsTable()
+    elif layout == "cards-ie":
+        parser = CardsIrelandTable()
+    elif layout == "saver-ie":
+        parser = SaverIrelandTable()
+    elif layout in ("finder-uk", "usa-finance-guides"):
+        parser = CardComparisonTable(layout)
     else:
-        parser = CardComparisonTable(layout) if layout else ComparisonTable()
+        parser = ComparisonTable()
     try:
-        parser.feed(download_review(url))
+        html = download_review(url)
+        parser.feed(html)
     except (OSError, ValueError):
         return None
     cached = {"saved_at": int(time.time()), "links": [
@@ -474,7 +754,24 @@ def comparison_page(country, url, download_review):
     ], "tables": parser.tables, "rows": parser.rows[:300], "text": " ".join(" ".join(parser.text).split())[:16000]}
     if layout:
         cached["layout"] = layout
-        table = parser.accounts if layout == "thebanks-uk" else parser.cards
+        if layout in ("thebanks-current", "banks-guide-uk"):
+            table = parser.accounts
+        elif layout == "moneyvox-fr-fees":
+            table = moneyvox_fee_table(parser.tables)
+        elif layout == "nerdwallet-us-checking":
+            table = nerdwallet_checking_table(parser.tables)
+        elif layout == "saver-ie":
+            table = parser.accounts
+        elif layout == "cards-ie":
+            table = parser.product_table()
+        elif layout == "moneycompare-nz":
+            table = moneycompare_accounts(html)
+        elif layout == "interest-nz":
+            table = interest_nz_table(parser.tables)
+        elif layout == "dollarinterest-sg":
+            table = dollarinterest_card_table(parser.tables)
+        else:
+            table = parser.cards
         if len(table) > 1:
             cached["tables"].append(table)
     write_json(path, cached)
@@ -520,7 +817,7 @@ def review_learned_comparisons(country, download_review, qualifies):
     return retired, missing
 
 
-def learn_comparison_page(country, download_review, qualifies):
+def learn_comparison_page(country, download_review, qualifies, *, skip_url=None):
     folder = country_workspace(country)
     learned = learned_comparisons(country)
     hosts = comparison_hosts(country, learned)
@@ -530,7 +827,7 @@ def learn_comparison_page(country, download_review, qualifies):
     for category, urls in keyword_pages(country):
         for url in urls:
             host = urlsplit(url).hostname
-            if not host or host in hosts or url in attempted:
+            if not host or host in hosts or url in attempted or (skip_url and skip_url(url)):
                 continue
             attempted[url] = timestamp
             write_json(trials, attempted)
